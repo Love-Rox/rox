@@ -16,6 +16,7 @@ import { SqliteUserRepository } from "../../repositories/sqlite/SqliteUserReposi
 import { SqliteSessionRepository } from "../../repositories/sqlite/SqliteSessionRepository.js";
 import { SqliteFollowRepository } from "../../repositories/sqlite/SqliteFollowRepository.js";
 import { SqliteInstanceBlockRepository } from "../../repositories/sqlite/SqliteInstanceBlockRepository.js";
+import { SqliteReactionRepository } from "../../repositories/sqlite/SqliteReactionRepository.js";
 import { randomUUID } from "crypto";
 import type { User, Session, Follow, Note } from "shared";
 
@@ -257,6 +258,17 @@ describe("SQLite Repository Integration Tests", () => {
         reason TEXT,
         blocked_by_id TEXT NOT NULL REFERENCES users(id),
         created_at INTEGER NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS reactions (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id),
+        note_id TEXT NOT NULL REFERENCES notes(id),
+        reaction TEXT NOT NULL,
+        custom_emoji_url TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        UNIQUE(user_id, note_id, reaction)
       );
     `);
   });
@@ -896,6 +908,75 @@ describe("SQLite Repository Integration Tests", () => {
 
       const limited = await noteRepo.getConversationPartners(me, 2);
       expect(limited.map((p) => p.partnerId)).toEqual([carol, alice]);
+    });
+  });
+
+  describe("SqliteReactionRepository batch queries", () => {
+    let reactionRepo: SqliteReactionRepository;
+
+    beforeAll(() => {
+      reactionRepo = new SqliteReactionRepository(db);
+    });
+
+    beforeEach(async () => {
+      sqlite.exec("DELETE FROM reactions");
+      sqlite.exec("DELETE FROM notes");
+      sqlite.exec("DELETE FROM sessions");
+      sqlite.exec("DELETE FROM follows");
+      sqlite.exec("DELETE FROM users");
+
+      const userRepo = new SqliteUserRepository(db);
+      const noteRepo = new SqliteNoteRepository(db);
+      for (const id of ["r-a", "r-b", "r-c"]) {
+        await userRepo.create(
+          createTestUser({ id, username: id, email: `${id}@example.com`, passwordHash: "hash" }),
+        );
+      }
+      for (const id of ["rn-1", "rn-2", "rn-3"]) {
+        await noteRepo.create(createTestNote({ id, userId: "r-a", text: id }));
+      }
+
+      const add = (userId: string, noteId: string, reaction: string, url?: string) =>
+        reactionRepo.create({ id: uuidv4(), userId, noteId, reaction, customEmojiUrl: url });
+      await add("r-a", "rn-1", "👍");
+      await add("r-b", "rn-1", "👍");
+      await add("r-b", "rn-1", ":wave:", "https://example.com/wave.png");
+      await add("r-c", "rn-1", ":wave:");
+      await add("r-a", "rn-2", ":party:", "https://example.com/party.png");
+      // rn-3 has no reactions
+    });
+
+    test("countWithEmojisByNoteIds aggregates counts and emoji URLs per note", async () => {
+      const result = await reactionRepo.countWithEmojisByNoteIds(["rn-1", "rn-2", "rn-3"]);
+
+      expect(result.get("rn-1")).toEqual({
+        counts: { "👍": 2, ":wave:": 2 },
+        emojis: { ":wave:": "https://example.com/wave.png" },
+      });
+      expect(result.get("rn-2")).toEqual({
+        counts: { ":party:": 1 },
+        emojis: { ":party:": "https://example.com/party.png" },
+      });
+      expect(result.has("rn-3")).toBe(false);
+    });
+
+    test("countWithEmojisByNoteIds matches countByNoteIdWithEmojis for each note", async () => {
+      const batch = await reactionRepo.countWithEmojisByNoteIds(["rn-1", "rn-2"]);
+      for (const id of ["rn-1", "rn-2"]) {
+        expect(batch.get(id)).toEqual(await reactionRepo.countByNoteIdWithEmojis(id));
+      }
+    });
+
+    test("findReactionsByUserAndNoteIds returns only that user's reactions", async () => {
+      const result = await reactionRepo.findReactionsByUserAndNoteIds("r-b", ["rn-1", "rn-2"]);
+
+      expect(result.get("rn-1")?.sort()).toEqual([":wave:", "👍"].sort());
+      expect(result.has("rn-2")).toBe(false);
+    });
+
+    test("empty ID lists return empty maps", async () => {
+      expect((await reactionRepo.countWithEmojisByNoteIds([])).size).toBe(0);
+      expect((await reactionRepo.findReactionsByUserAndNoteIds("r-a", [])).size).toBe(0);
     });
   });
 

@@ -12,6 +12,7 @@ import type { IDriveFileRepository } from "../interfaces/repositories/IDriveFile
 import type { IFollowRepository } from "../interfaces/repositories/IFollowRepository.js";
 import type { IUserRepository } from "../interfaces/repositories/IUserRepository.js";
 import type { IListRepository } from "../interfaces/repositories/IListRepository.js";
+import type { IReactionRepository } from "../interfaces/repositories/IReactionRepository.js";
 import type { ICacheService } from "../interfaces/ICacheService.js";
 import { type Note, type User, type Visibility, generateId } from "shared";
 import type { ActivityPubDeliveryService } from "./ap/ActivityPubDeliveryService.js";
@@ -109,6 +110,7 @@ export class NoteService {
     private readonly notificationService?: NotificationService,
     private readonly listRepository?: IListRepository,
     private readonly eventBus?: EventBus,
+    private readonly reactionRepository?: IReactionRepository,
   ) {
     this.cacheService = cacheService ?? null;
   }
@@ -417,7 +419,12 @@ export class NoteService {
 
     // Hydrate file information
     const [hydratedNote] = await this.hydrateFiles([note]);
-    return hydratedNote ?? null;
+    if (!hydratedNote) return null;
+
+    // Reaction data is only attached for viewer-facing lookups
+    if (!options) return hydratedNote;
+    const [withReactions] = await this.attachReactions([hydratedNote], options.viewerId);
+    return withReactions ?? null;
   }
 
   /**
@@ -579,6 +586,69 @@ export class NoteService {
   }
 
   /**
+   * Attach reaction data to notes and their embedded renote/reply notes.
+   *
+   * Collects the IDs of all notes (parents and embedded `renote` / `reply`)
+   * and resolves them with a constant number of queries: one aggregate for
+   * counts and custom emoji URLs, plus one for the viewer's own reactions
+   * when a viewer is given. Adds `reactions`, `reactionEmojis` and (for
+   * signed-in viewers) `myReactions` to every note; notes without reactions
+   * get empty values so clients can tell the data is present.
+   *
+   * Counts come from locally stored reactions only (remote servers are not
+   * queried). If the lookup fails, notes are returned unchanged.
+   *
+   * @param notesList - Hydrated notes (may contain `renote` / `reply`)
+   * @param viewerId - Viewing user ID, or null for unauthenticated viewers
+   * @returns Notes with reaction fields attached
+   *
+   * @private
+   */
+  private async attachReactions(notesList: Note[], viewerId: string | null): Promise<Note[]> {
+    if (!this.reactionRepository || notesList.length === 0) {
+      return notesList;
+    }
+
+    type WithEmbeds = Note & { renote?: Note; reply?: Note };
+    const ids = new Set<string>();
+    for (const note of notesList as WithEmbeds[]) {
+      ids.add(note.id);
+      if (note.renote) ids.add(note.renote.id);
+      if (note.reply) ids.add(note.reply.id);
+    }
+    const noteIds = [...ids];
+
+    try {
+      const [counts, mine] = await Promise.all([
+        this.reactionRepository.countWithEmojisByNoteIds(noteIds),
+        viewerId
+          ? this.reactionRepository.findReactionsByUserAndNoteIds(viewerId, noteIds)
+          : Promise.resolve(null),
+      ]);
+
+      const decorate = <T extends Note>(note: T): T => {
+        const entry = counts.get(note.id);
+        return {
+          ...note,
+          reactions: entry?.counts ?? {},
+          reactionEmojis: entry?.emojis ?? {},
+          ...(mine ? { myReactions: mine.get(note.id) ?? [] } : {}),
+        };
+      };
+
+      return (notesList as WithEmbeds[]).map((note) => {
+        const result: WithEmbeds = decorate(note);
+        if (note.renote) result.renote = decorate(note.renote);
+        if (note.reply) result.reply = decorate(note.reply);
+        return result;
+      });
+    } catch (error) {
+      logger.warn({ err: error }, "Failed to attach reactions to notes");
+      return notesList;
+    }
+  }
+
+  /**
    * Hydrate notes with renote, reply, and file information
    *
    * This is a public method that can be used by other services (like ListService)
@@ -595,7 +665,8 @@ export class NoteService {
     viewerId: string | null = null,
   ): Promise<Note[]> {
     const hydratedNotes = await this.hydrateRenotes(notesList, viewerId);
-    return await this.hydrateFiles(hydratedNotes);
+    const notesWithFiles = await this.hydrateFiles(hydratedNotes);
+    return await this.attachReactions(notesWithFiles, viewerId);
   }
 
   /**
@@ -709,7 +780,8 @@ export class NoteService {
     if (isFirstPage && this.cacheService?.isAvailable()) {
       const cached = await this.cacheService.get<Note[]>(cacheKey);
       if (cached) {
-        return cached;
+        // Reaction data is per-viewer and changes often, so it is never cached
+        return await this.attachReactions(cached, options.viewerId ?? null);
       }
     }
 
@@ -729,7 +801,7 @@ export class NoteService {
       await this.cacheService.set(cacheKey, notesWithFiles, { ttl: CacheTTL.SHORT });
     }
 
-    return notesWithFiles;
+    return await this.attachReactions(notesWithFiles, options.viewerId ?? null);
   }
 
   /**
@@ -767,9 +839,9 @@ export class NoteService {
       visibleTo: { viewerId: userId },
     });
 
-    // Hydrate renote and file information
+    // Hydrate renote, file and reaction information
     const hydratedNotes = await this.hydrateRenotes(notes, userId);
-    return await this.hydrateFiles(hydratedNotes);
+    return await this.attachReactions(await this.hydrateFiles(hydratedNotes), userId);
   }
 
   /**
@@ -810,9 +882,9 @@ export class NoteService {
       visibleTo: { viewerId: userId },
     });
 
-    // Hydrate renote and file information
+    // Hydrate renote, file and reaction information
     const hydratedNotes = await this.hydrateRenotes(notes, userId);
-    return await this.hydrateFiles(hydratedNotes);
+    return await this.attachReactions(await this.hydrateFiles(hydratedNotes), userId);
   }
 
   /**
@@ -841,7 +913,8 @@ export class NoteService {
     if (isFirstPage && this.cacheService?.isAvailable()) {
       const cached = await this.cacheService.get<Note[]>(cacheKey);
       if (cached) {
-        return cached;
+        // Reaction data is per-viewer and changes often, so it is never cached
+        return await this.attachReactions(cached, options.viewerId ?? null);
       }
     }
 
@@ -861,7 +934,7 @@ export class NoteService {
       await this.cacheService.set(cacheKey, notesWithFiles, { ttl: CacheTTL.SHORT });
     }
 
-    return notesWithFiles;
+    return await this.attachReactions(notesWithFiles, options.viewerId ?? null);
   }
 
   /**
@@ -895,9 +968,9 @@ export class NoteService {
       visibleTo: { viewerId },
     });
 
-    // Hydrate renote and file information
+    // Hydrate renote, file and reaction information
     const hydratedNotes = await this.hydrateRenotes(notes, viewerId);
-    return await this.hydrateFiles(hydratedNotes);
+    return await this.attachReactions(await this.hydrateFiles(hydratedNotes), viewerId);
   }
 
   /**
@@ -935,9 +1008,9 @@ export class NoteService {
       visibleTo: { viewerId },
     });
 
-    // Hydrate renote and file information
+    // Hydrate renote, file and reaction information
     const hydratedNotes = await this.hydrateRenotes(replies, viewerId);
-    return await this.hydrateFiles(hydratedNotes);
+    return await this.attachReactions(await this.hydrateFiles(hydratedNotes), viewerId);
   }
 
   /**
@@ -1229,12 +1302,17 @@ export class NoteService {
       }
     }
 
+    // Attach reaction counts to the note and its embedded reply/renote.
+    // Stream channels are shared, so no per-viewer data (myReactions) is added.
+    const [withReactions] = await this.attachReactions([noteWithUser as unknown as Note], null);
+    const streamNote = (withReactions ?? noteWithUser) as Record<string, unknown>;
+
     // Push to local timeline (all local public notes)
-    streamService.pushToLocalTimeline(noteWithUser);
+    streamService.pushToLocalTimeline(streamNote);
 
     // Push to global timeline (local-only notes are excluded, as in the REST endpoint)
     if (!localOnly) {
-      streamService.pushToGlobalTimeline(noteWithUser);
+      streamService.pushToGlobalTimeline(streamNote);
     }
 
     // Get followers to push to home/social timelines
@@ -1245,18 +1323,18 @@ export class NoteService {
     // Push to home timeline of the author themselves and their followers
     // The author should see their own notes in their home timeline
     const homeTimelineUserIds = [authorId, ...followerIds];
-    streamService.pushToHomeTimelines(homeTimelineUserIds, noteWithUser);
+    streamService.pushToHomeTimelines(homeTimelineUserIds, streamNote);
 
     // Push to social timelines (author + followers)
     // Social timeline = home timeline + local timeline for local users
-    streamService.pushToSocialTimelines(homeTimelineUserIds, noteWithUser);
+    streamService.pushToSocialTimelines(homeTimelineUserIds, streamNote);
 
     // Push to list timelines containing the author
     if (this.listRepository) {
       const lists = await this.listRepository.findListsForMember(authorId);
       const listIds = lists.map((list) => list.id);
       if (listIds.length > 0) {
-        streamService.pushToListTimelines(listIds, noteWithUser);
+        streamService.pushToListTimelines(listIds, streamNote);
       }
     }
   }

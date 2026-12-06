@@ -180,6 +180,73 @@ export class SqliteReactionRepository implements IReactionRepository {
     return map;
   }
 
+  async countWithEmojisByNoteIds(
+    noteIds: string[],
+  ): Promise<Map<string, { counts: Record<string, number>; emojis: Record<string, string> }>> {
+    const result = new Map<
+      string,
+      { counts: Record<string, number>; emojis: Record<string, string> }
+    >();
+    if (noteIds.length === 0) {
+      return result;
+    }
+
+    // One row per (note, reaction); MAX picks any stored custom emoji URL for the group
+    const rows = this.db
+      .select({
+        noteId: reactions.noteId,
+        reaction: reactions.reaction,
+        count: sql<number>`COUNT(*)`,
+        customEmojiUrl: sql<string | null>`MAX(${reactions.customEmojiUrl})`,
+      })
+      .from(reactions)
+      .where(inArray(reactions.noteId, noteIds))
+      .groupBy(reactions.noteId, reactions.reaction)
+      .all();
+
+    for (const row of rows) {
+      if (!row.reaction) continue;
+      let entry = result.get(row.noteId);
+      if (!entry) {
+        entry = { counts: {}, emojis: {} };
+        result.set(row.noteId, entry);
+      }
+      entry.counts[row.reaction] = Number(row.count);
+      if (row.customEmojiUrl) {
+        entry.emojis[row.reaction] = row.customEmojiUrl;
+      }
+    }
+
+    return result;
+  }
+
+  async findReactionsByUserAndNoteIds(
+    userId: string,
+    noteIds: string[],
+  ): Promise<Map<string, string[]>> {
+    const result = new Map<string, string[]>();
+    if (noteIds.length === 0) {
+      return result;
+    }
+
+    const rows = this.db
+      .select({ noteId: reactions.noteId, reaction: reactions.reaction })
+      .from(reactions)
+      .where(and(eq(reactions.userId, userId), inArray(reactions.noteId, noteIds)))
+      .all();
+
+    for (const row of rows) {
+      const list = result.get(row.noteId);
+      if (list) {
+        list.push(row.reaction);
+      } else {
+        result.set(row.noteId, [row.reaction]);
+      }
+    }
+
+    return result;
+  }
+
   async delete(userId: string, noteId: string): Promise<void> {
     this.db
       .delete(reactions)

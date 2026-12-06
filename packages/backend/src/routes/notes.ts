@@ -33,6 +33,7 @@ function createNoteService(c: Context, includeNotification = false): NoteService
   const deliveryService = c.get("activityPubDeliveryService");
   const cacheService = c.get("cacheService");
   const eventBus = c.get("eventBus");
+  const reactionRepository = c.get("reactionRepository");
 
   if (includeNotification) {
     const notificationService = c.get("notificationService");
@@ -47,6 +48,7 @@ function createNoteService(c: Context, includeNotification = false): NoteService
       notificationService,
       listRepository,
       eventBus,
+      reactionRepository,
     );
   }
 
@@ -60,6 +62,7 @@ function createNoteService(c: Context, includeNotification = false): NoteService
     undefined, // notificationService
     undefined, // listRepository
     eventBus,
+    reactionRepository,
   );
 }
 
@@ -186,6 +189,7 @@ notes.post("/delete", requireAuth(), userRateLimit(RateLimitPresets.write), asyn
  * @returns {Note[]} List of notes
  */
 notes.get("/local-timeline", optionalAuth(), async (c: Context) => {
+  const user = c.get("user");
   const noteService = createNoteService(c);
   const limit = c.req.query("limit") ? Number.parseInt(c.req.query("limit")!, 10) : undefined;
   const sinceId = c.req.query("sinceId");
@@ -195,6 +199,7 @@ notes.get("/local-timeline", optionalAuth(), async (c: Context) => {
     limit,
     sinceId,
     untilId,
+    viewerId: user?.id ?? null,
   });
 
   return c.json(timeline);
@@ -272,6 +277,7 @@ notes.get("/social-timeline", optionalAuth(), async (c: Context) => {
  * @returns {Note[]} List of notes
  */
 notes.get("/global-timeline", optionalAuth(), async (c: Context) => {
+  const user = c.get("user");
   const noteService = createNoteService(c);
   const limit = c.req.query("limit") ? Number.parseInt(c.req.query("limit")!, 10) : undefined;
   const sinceId = c.req.query("sinceId");
@@ -281,6 +287,7 @@ notes.get("/global-timeline", optionalAuth(), async (c: Context) => {
     limit,
     sinceId,
     untilId,
+    viewerId: user?.id ?? null,
   });
 
   return c.json(timeline);
