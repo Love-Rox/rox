@@ -35,6 +35,12 @@
         "matcher": "permission_prompt|agent_needs_input|idle_prompt|elicitation_dialog",
         "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/taskboard-relay.mjs\"", "timeout": 10 }]
       }
+    ],
+    "PreToolUse": [
+      { "matcher": "AskUserQuestion", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/taskboard-relay.mjs\"", "timeout": 900 }] }
+    ],
+    "PermissionRequest": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/taskboard-relay.mjs\"", "timeout": 900 }] }
     ]
   }
 }
