@@ -84,7 +84,7 @@ describe("TimelineStreamService reaction event scoping", () => {
   const react = (audience: Parameters<typeof service.pushNoteReacted>[1]) =>
     service.pushNoteReacted("note-x", audience, "👍", "add", { "👍": 1 }, {});
 
-  test.each(["home", "followers", "specified"])(
+  test.each(["followers", "specified"])(
     "%s notes are not sent to anonymous local/global subscribers",
     (visibility) => {
       const local = collect((cb) => service.subscribeLocal(cb));
@@ -96,6 +96,29 @@ describe("TimelineStreamService reaction event scoping", () => {
       expect(global).toEqual([]);
     },
   );
+
+  test.each(["public", "home"])(
+    "%s notes reach anonymous local and global subscribers",
+    (visibility) => {
+      const local = collect((cb) => service.subscribeLocal(cb));
+      const global = collect((cb) => service.subscribeGlobal(cb));
+
+      react({ authorId: "author", visibility, localOnly: false });
+
+      expect(local).toHaveLength(1);
+      expect(global).toHaveLength(1);
+    },
+  );
+
+  test("home local-only notes reach local but not global subscribers", () => {
+    const local = collect((cb) => service.subscribeLocal(cb));
+    const global = collect((cb) => service.subscribeGlobal(cb));
+
+    react({ authorId: "author", visibility: "home", localOnly: true });
+
+    expect(local).toHaveLength(1);
+    expect(global).toEqual([]);
+  });
 
   test("public local-only notes reach local but not global subscribers", () => {
     const local = collect((cb) => service.subscribeLocal(cb));

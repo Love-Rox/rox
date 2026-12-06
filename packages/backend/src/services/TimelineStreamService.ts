@@ -14,6 +14,7 @@
  */
 
 import { EventEmitter } from "events";
+import { isPubliclyVisible } from "../lib/noteVisibility.js";
 
 /**
  * Timeline event types
@@ -374,10 +375,13 @@ export class TimelineStreamService {
    * This allows real-time updates of reaction counts without polling.
    *
    * Delivery is scoped by the note's visibility so that reaction activity on
-   * non-public notes never reaches anonymous or unauthorized subscribers:
-   * - shared `local` channel: only `public` notes
-   * - shared `global` channel: only `public` notes that are not local-only
-   * - per-user home/social channels: everyone for `public`/`home` notes;
+   * `followers` / `specified` notes never reaches anonymous or unauthorized
+   * subscribers. Notes viewable by anyone (`public` / `home`, see
+   * {@link isPubliclyVisible}) are delivered to the shared channels too, so that
+   * e.g. a `home` note embedded in a quote card on the global timeline updates:
+   * - shared `local` channel: `public` / `home` notes
+   * - shared `global` channel: `public` / `home` notes that are not local-only
+   * - per-user home/social channels: everyone for `public` / `home` notes;
    *   otherwise only the author and `audience.allowedUserIds`
    *
    * @param noteId - ID of the note that was reacted to
@@ -401,11 +405,10 @@ export class TimelineStreamService {
     };
 
     const { authorId, visibility, localOnly, allowedUserIds } = audience;
-    const isPublic = visibility === "public";
-    const isLinkVisible = isPublic || visibility === "home";
+    const isLinkVisible = isPubliclyVisible({ visibility });
 
-    // Shared channels are anonymous: only public notes
-    if (isPublic) {
+    // Shared channels are anonymous: only notes anyone can view (public / home)
+    if (isLinkVisible) {
       this.emitter.emit("local", event);
       if (!localOnly) {
         this.emitter.emit("global", event);
