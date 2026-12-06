@@ -603,12 +603,10 @@ export class MysqlNoteRepository implements INoteRepository {
   }
 
   async findMentionsAndReplies(_userId: string, _options: TimelineOptions): Promise<Note[]> {
-    // TODO: Implement MySQL-specific query for mentions and replies
     throw new Error("Not implemented for MySQL");
   }
 
   async findDirectMessages(_userId: string, _options: TimelineOptions): Promise<Note[]> {
-    // TODO: Implement MySQL-specific query for direct messages
     throw new Error("Not implemented for MySQL");
   }
 
@@ -617,7 +615,6 @@ export class MysqlNoteRepository implements INoteRepository {
     _partnerId: string,
     _options: TimelineOptions,
   ): Promise<Note[]> {
-    // TODO: Implement MySQL-specific query for DM thread
     throw new Error("Not implemented for MySQL");
   }
 
@@ -637,7 +634,6 @@ export class MysqlNoteRepository implements INoteRepository {
       lastNoteCreatedAt: Date;
     }>
   > {
-    // TODO: Implement MySQL-specific query for conversation partners
     throw new Error("Not implemented for MySQL");
   }
 }
