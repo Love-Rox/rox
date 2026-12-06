@@ -43,4 +43,10 @@ export interface NoteWithRelations extends Note {
   }>;
   reactionCounts?: Record<string, number>;
   myReaction?: string | null;
+  /** Reaction counts by reaction (emoji or `:custom:` name), from locally stored reactions */
+  reactions?: Record<string, number>;
+  /** Custom emoji image URLs by reaction name, for reactions in `reactions` */
+  reactionEmojis?: Record<string, string>;
+  /** The viewer's own reactions on this note; present only for signed-in viewers */
+  myReactions?: string[];
 }

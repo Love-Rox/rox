@@ -318,6 +318,20 @@ describe("CreateHandler", () => {
         ),
       });
       map.set("followRepository", { findByFolloweeId: mock(() => Promise.resolve([])) });
+      map.set("reactionRepository", {
+        countWithEmojisByNoteIds: mock((ids: string[]) =>
+          Promise.resolve(
+            new Map(
+              ids
+                .filter((id) => id !== "note-g1")
+                .map((id) => [
+                  id,
+                  { counts: { ":wave:": 3 }, emojis: { ":wave:": `https://e/${id}.png` } },
+                ]),
+            ),
+          ),
+        ),
+      });
       map.set("driveFileRepository", {
         findByIds: mock(() =>
           Promise.resolve([
@@ -413,6 +427,22 @@ describe("CreateHandler", () => {
       expect(data.renote).toBeUndefined();
       expect(data.reply).toBeUndefined();
       expect(data.renoteId).toBe("secret-1");
+    });
+
+    test("attaches reaction counts to the streamed note and embedded notes in one query", async () => {
+      setup({
+        renoteId: "quoted-1",
+        referenced: { "quoted-1": { userId: "local-alice", visibility: "public" } },
+      });
+      await handler.handle(activity, mockContext);
+
+      const data = globalEvents[0]!.data as any;
+      // The new note itself has no reactions yet
+      expect(data.reactions).toEqual({});
+      expect(data.reactionEmojis).toEqual({});
+      expect(data.renote.reactions).toEqual({ ":wave:": 3 });
+      expect(data.renote.reactionEmojis).toEqual({ ":wave:": "https://e/quoted-1.png" });
+      expect(data.myReactions).toBeUndefined();
     });
 
     test("still streams the note when the referenced note is missing", async () => {

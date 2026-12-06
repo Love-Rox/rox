@@ -57,6 +57,29 @@ export interface IReactionRepository {
   countByNoteIds(noteIds: string[]): Promise<Map<string, Record<string, number>>>;
 
   /**
+   * Batch-aggregate reaction counts and custom emoji URLs for many notes in one query.
+   *
+   * Notes without reactions are absent from the returned map.
+   *
+   * @param noteIds - Note IDs to aggregate
+   * @returns Map of note ID to `{ counts, emojis }` (same shape as `countByNoteIdWithEmojis`)
+   */
+  countWithEmojisByNoteIds(
+    noteIds: string[],
+  ): Promise<Map<string, { counts: Record<string, number>; emojis: Record<string, string> }>>;
+
+  /**
+   * Batch-fetch the reactions a user has put on many notes in one query.
+   *
+   * Notes the user has not reacted to are absent from the returned map.
+   *
+   * @param userId - Reacting user ID
+   * @param noteIds - Note IDs to check
+   * @returns Map of note ID to the user's reaction strings on that note
+   */
+  findReactionsByUserAndNoteIds(userId: string, noteIds: string[]): Promise<Map<string, string[]>>;
+
+  /**
    * リアクションを削除（ユーザーとノートの組み合わせで最初の1つ）
    * @deprecated 複数リアクション対応のため、deleteByUserNoteAndReactionを使用してください
    */

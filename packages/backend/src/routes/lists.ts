@@ -41,6 +41,7 @@ function getListService(c: Context): ListService {
     undefined, // notificationService
     undefined, // listRepository
     eventBus,
+    c.get("reactionRepository"),
   );
 
   return new ListService(

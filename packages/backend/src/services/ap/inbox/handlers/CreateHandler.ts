@@ -119,6 +119,8 @@ export class CreateHandler extends BaseHandler {
               if (renote) noteWithUser.renote = renote;
             }
 
+            await this.attachStreamReactions(c, noteWithUser);
+
             const streamService = getTimelineStreamService();
 
             if (localFollowerIds.length > 0) {
@@ -189,6 +191,40 @@ export class CreateHandler extends BaseHandler {
       host: user.host,
       profileEmojis: user.profileEmojis,
     };
+  }
+
+  /**
+   * Attach locally stored reaction counts and custom emoji URLs to a streamed
+   * note and its embedded `reply` / `renote`, using a single batch query.
+   *
+   * Stream channels are shared, so no per-viewer data is added. Failures are
+   * ignored and leave the note unchanged.
+   *
+   * @param c - Hono context
+   * @param streamNote - Note object about to be streamed (mutated in place)
+   */
+  private async attachStreamReactions(
+    c: Context,
+    streamNote: Record<string, unknown>,
+  ): Promise<void> {
+    const reactionRepository = c.get("reactionRepository");
+    if (!reactionRepository) return;
+
+    const targets = [streamNote, streamNote.reply, streamNote.renote].filter(
+      (n): n is Record<string, unknown> & { id: string } =>
+        typeof n === "object" && n !== null && typeof (n as { id?: unknown }).id === "string",
+    );
+
+    try {
+      const counts = await reactionRepository.countWithEmojisByNoteIds(targets.map((n) => n.id));
+      for (const target of targets) {
+        const entry = counts.get(target.id);
+        target.reactions = entry?.counts ?? {};
+        target.reactionEmojis = entry?.emojis ?? {};
+      }
+    } catch (err) {
+      this.warn(`Failed to attach reactions to streamed note: ${err}`);
+    }
   }
 
   /**

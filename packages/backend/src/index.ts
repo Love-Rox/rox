@@ -201,6 +201,7 @@ const noteService = new NoteService(
   container.notificationService,
   container.listRepository,
   container.eventBus,
+  container.reactionRepository,
 );
 const scheduledNoteService = new ScheduledNoteService(
   container.scheduledNoteRepository,
