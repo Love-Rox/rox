@@ -62,8 +62,8 @@ export default async function UserPage({ username: usernameParam }: PageProps<"/
   // Generate OGP meta tags if user data is available
   // Use public URL for OGP meta tags (not internal Docker URL)
   const baseUrl = process.env.URL || "https://rox.love-rox.cc";
-  const instanceName = "Rox Origin"; // TODO: Fetch from instance settings
-  const themeColor = "#f97316"; // TODO: Fetch from instance settings
+  const instanceName = "Rox Origin";
+  const themeColor = "#f97316";
 
   // Build title - ensure it's never empty
   const displayName = user?.displayName || user?.username || username;

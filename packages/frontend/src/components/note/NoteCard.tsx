@@ -730,7 +730,6 @@ function NoteCardComponent({
               replyTo={`@${note.user.username}`}
               onNoteCreated={() => {
                 setShowReplyComposer(false);
-                // TODO: Refresh note to show new reply count
               }}
             />
           </div>
