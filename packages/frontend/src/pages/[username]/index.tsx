@@ -1,5 +1,6 @@
 import type { PageProps } from "waku/router";
 import { UserProfileWrapper } from "../../components/user/UserProfileWrapper";
+import { getInstanceOgpMeta } from "../../lib/api/instanceOgp";
 
 /**
  * Parse username parameter to extract username and host
@@ -46,6 +47,9 @@ export default async function UserPage({ username: usernameParam }: PageProps<"/
 
   const { username, host } = parseUserParam(usernameParam);
 
+  // Instance name / theme color for OGP tags (fetched in parallel; never throws)
+  const instanceMetaPromise = getInstanceOgpMeta();
+
   // Fetch user data for OGP meta tags (Server Component can fetch directly)
   let user: Awaited<
     ReturnType<typeof import("../../lib/api/users").usersApi.getByUsername>
@@ -62,8 +66,7 @@ export default async function UserPage({ username: usernameParam }: PageProps<"/
   // Generate OGP meta tags if user data is available
   // Use public URL for OGP meta tags (not internal Docker URL)
   const baseUrl = process.env.URL || "https://rox.love-rox.cc";
-  const instanceName = "Rox Origin";
-  const themeColor = "#f97316";
+  const { instanceName, themeColor } = await instanceMetaPromise;
 
   // Build title - ensure it's never empty
   const displayName = user?.displayName || user?.username || username;

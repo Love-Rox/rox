@@ -2,6 +2,7 @@ import type { PageProps } from "waku/router";
 import { NoteDetailPageClient } from "../../components/pages/NoteDetailPageClient";
 import { notesApi } from "../../lib/api/notes";
 import { usersApi } from "../../lib/api/users";
+import { getInstanceOgpMeta } from "../../lib/api/instanceOgp";
 
 /**
  * Note detail page (Server Component)
@@ -17,6 +18,9 @@ export default async function NoteDetailPage({ noteId }: PageProps<"/notes/[note
       </div>
     );
   }
+
+  // Instance name / theme color for OGP tags (fetched in parallel; never throws)
+  const instanceMetaPromise = getInstanceOgpMeta();
 
   // Fetch note data for OGP meta tags (Server Component can fetch directly)
   // Note: Server-side rendering needs to use internal Docker network
@@ -37,8 +41,7 @@ export default async function NoteDetailPage({ noteId }: PageProps<"/notes/[note
   // Generate OGP meta tags if note data is available
   // Use public URL for OGP meta tags (not internal Docker URL)
   const baseUrl = process.env.URL || "https://rox.love-rox.cc";
-  const instanceName = "Rox Origin";
-  const themeColor = "#f97316";
+  const { instanceName, themeColor } = await instanceMetaPromise;
 
   // Build title from author info (Misskey style: "DisplayName (@username)")
   const authorDisplayName = user?.displayName || user?.username || note?.user?.username || "User";
