@@ -3,7 +3,7 @@
  */
 
 import { describe, test, expect } from "bun:test";
-import { applyNoteReactionUpdate } from "../lib/utils/noteReactions";
+import { applyNoteReactionUpdate, getReactionFetchPlan } from "../lib/utils/noteReactions";
 import type { Note } from "../lib/types/note";
 
 function makeNote(id: string, extra: Partial<Note> = {}): Note {
@@ -67,5 +67,31 @@ describe("applyNoteReactionUpdate", () => {
 
     expect(note.renote).toBe(renote);
     expect(renote.reactions).toEqual({ "👍": 1 });
+  });
+});
+
+describe("getReactionFetchPlan", () => {
+  test("included local note needs no individual requests", () => {
+    expect(
+      getReactionFetchPlan({ hasIncludedReactions: true, isRemoteNote: false, isSignedIn: true }),
+    ).toEqual({ fetchCounts: false, fetchMyReactions: false });
+  });
+
+  test("included remote note still fetches counts but not my reactions", () => {
+    expect(
+      getReactionFetchPlan({ hasIncludedReactions: true, isRemoteNote: true, isSignedIn: true }),
+    ).toEqual({ fetchCounts: true, fetchMyReactions: false });
+  });
+
+  test("note without included reactions falls back to fetching everything when signed in", () => {
+    expect(
+      getReactionFetchPlan({ hasIncludedReactions: false, isRemoteNote: false, isSignedIn: true }),
+    ).toEqual({ fetchCounts: true, fetchMyReactions: true });
+  });
+
+  test("note without included reactions does not fetch my reactions when signed out", () => {
+    expect(
+      getReactionFetchPlan({ hasIncludedReactions: false, isRemoteNote: false, isSignedIn: false }),
+    ).toEqual({ fetchCounts: true, fetchMyReactions: false });
   });
 });

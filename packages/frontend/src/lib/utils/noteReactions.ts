@@ -1,5 +1,6 @@
 /**
- * Helpers for applying realtime reaction updates to notes.
+ * Helpers for note reaction data: applying realtime updates and deciding
+ * which reaction data still has to be fetched.
  *
  * @module lib/utils/noteReactions
  */
@@ -51,5 +52,65 @@ export function applyNoteReactionUpdate(note: Note, update: NoteReactionUpdate):
     ...(matchesSelf ? reactionFields : {}),
     ...(matchesRenote && note.renote ? { renote: { ...note.renote, ...reactionFields } } : {}),
     ...(matchesReply && note.reply ? { reply: { ...note.reply, ...reactionFields } } : {}),
+  };
+}
+
+/**
+ * Which reaction data a note card still has to fetch individually.
+ */
+export interface ReactionFetchPlan {
+  /** Fetch reaction counts and custom emoji URLs (`counts-with-emojis`) */
+  fetchCounts: boolean;
+  /** Fetch the viewer's own reactions (`my-reactions`) */
+  fetchMyReactions: boolean;
+}
+
+/**
+ * Inputs for {@link getReactionFetchPlan}.
+ */
+export interface ReactionFetchPlanInput {
+  /** Whether the note came with `reactions` from the API or stream */
+  hasIncludedReactions: boolean;
+  /** Whether the note is from a remote server */
+  isRemoteNote: boolean;
+  /** Whether the viewer is signed in */
+  isSignedIn: boolean;
+}
+
+/**
+ * Decides which reaction data must still be fetched for a note.
+ *
+ * Timeline and note APIs include `reactions` (always, `{}` when empty),
+ * `reactionEmojis`, and `myReactions` (signed-in viewers only) on notes and
+ * their embedded renote/reply. A note without `reactions` comes from an older
+ * or partial response (e.g., the backend failed to load reactions), so it falls
+ * back to fetching everything individually.
+ *
+ * Remote notes still fetch counts with `fetchRemote`, because the included
+ * counts only cover reactions stored on this server.
+ *
+ * Streamed new notes include `reactions` but not `myReactions`; the viewer's
+ * reactions are treated as empty in that case.
+ *
+ * @param input - Whether reactions were included, whether the note is remote, and sign-in state
+ * @returns Which individual requests are still needed
+ *
+ * @example
+ * ```ts
+ * const { fetchCounts, fetchMyReactions } = getReactionFetchPlan({
+ *   hasIncludedReactions: note.reactions !== undefined,
+ *   isRemoteNote: Boolean(note.user.host),
+ *   isSignedIn: Boolean(token),
+ * });
+ * ```
+ */
+export function getReactionFetchPlan({
+  hasIncludedReactions,
+  isRemoteNote,
+  isSignedIn,
+}: ReactionFetchPlanInput): ReactionFetchPlan {
+  return {
+    fetchCounts: !hasIncludedReactions || isRemoteNote,
+    fetchMyReactions: isSignedIn && !hasIncludedReactions,
   };
 }

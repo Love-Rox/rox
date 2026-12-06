@@ -40,6 +40,7 @@ import { tokenAtom, currentUserAtom } from "../../lib/atoms/auth";
 import { MfmRenderer } from "../mfm/MfmRenderer";
 import { addToastAtom } from "../../lib/atoms/toast";
 import { useEmbeddedNoteReactions } from "../../hooks/useEmbeddedNoteReactions";
+import { getReactionFetchPlan } from "../../lib/utils/noteReactions";
 
 /**
  * Props for the NoteCard component
@@ -87,7 +88,7 @@ function NoteCardComponent({
   const token = useAtomValue(tokenAtom);
   const currentUser = useAtomValue(currentUserAtom);
   const addToast = useSetAtom(addToastAtom);
-  const [myReactions, setMyReactions] = useState<string[]>([]);
+  const [myReactions, setMyReactions] = useState<string[]>(note.myReactions ?? []);
   const [localReactions, setLocalReactions] = useState<Record<string, number>>(
     note.reactions || {},
   );
@@ -118,42 +119,58 @@ function NoteCardComponent({
     setRepliesCount(note.repliesCount || 0);
   }, [note.repliesCount]);
 
-  // Callback to load reaction data when card becomes visible
+  // Whether the API already included reaction data for this note. Decided from
+  // the initial props only: a realtime update can add `reactions` later, but it
+  // carries counts only, not the viewer's own reactions.
+  const [hasIncludedReactions] = useState(() => note.reactions !== undefined);
+  const includedMyReactions = note.myReactions;
+
+  // Callback to load reaction data when card becomes visible.
+  // Only fetches what the API did not include (see getReactionFetchPlan).
   const loadReactionData = useCallback(async () => {
     if (hasLoadedReactionData.current) return;
     hasLoadedReactionData.current = true;
 
+    const { fetchCounts, fetchMyReactions } = getReactionFetchPlan({
+      hasIncludedReactions,
+      isRemoteNote: Boolean(note.user.host),
+      isSignedIn: Boolean(token),
+    });
+    if (!fetchCounts && !fetchMyReactions) return;
+
     try {
-      // Load user's own reactions first if logged in
-      let userReactions: string[] = [];
-      if (token) {
+      // Load user's own reactions first if logged in and not included
+      let userReactions: string[] = includedMyReactions ?? [];
+      if (fetchMyReactions && token) {
         const reactions = await getMyReactions(note.id, token);
         userReactions = reactions.map((r) => r.reaction);
         setMyReactions(userReactions);
       }
 
-      // Load custom emoji URLs
-      // For remote user notes, fetch reactions from remote server
-      const isRemoteNote = Boolean(note.user.host);
-      const reactionData = await getReactionCountsWithEmojis(note.id, isRemoteNote);
+      if (fetchCounts) {
+        // Load custom emoji URLs
+        // For remote user notes, fetch reactions from remote server
+        const isRemoteNote = Boolean(note.user.host);
+        const reactionData = await getReactionCountsWithEmojis(note.id, isRemoteNote);
 
-      if (Object.keys(reactionData.counts).length > 0) {
-        // Merge with user's own reactions to prevent count from jumping back
-        const merged = { ...reactionData.counts };
-        for (const reaction of userReactions) {
-          if (merged[reaction] === undefined || merged[reaction] < 1) {
-            merged[reaction] = Math.max(merged[reaction] || 0, 1);
+        if (Object.keys(reactionData.counts).length > 0) {
+          // Merge with user's own reactions to prevent count from jumping back
+          const merged = { ...reactionData.counts };
+          for (const reaction of userReactions) {
+            if (merged[reaction] === undefined || merged[reaction] < 1) {
+              merged[reaction] = Math.max(merged[reaction] || 0, 1);
+            }
           }
+          setLocalReactions(merged);
         }
-        setLocalReactions(merged);
-      }
-      if (Object.keys(reactionData.emojis).length > 0) {
-        setReactionEmojis(reactionData.emojis);
+        if (Object.keys(reactionData.emojis).length > 0) {
+          setReactionEmojis(reactionData.emojis);
+        }
       }
     } catch (error) {
       console.error("Failed to load reaction data:", error);
     }
-  }, [note.id, note.user.host, token]);
+  }, [note.id, note.user.host, token, hasIncludedReactions, includedMyReactions]);
 
   // Callback to load remote instance info when card becomes visible
   const loadInstanceInfo = useCallback(async () => {
@@ -178,6 +195,12 @@ function NoteCardComponent({
       setReactionEmojis(note.reactionEmojis);
     }
   }, [note.reactionEmojis]);
+
+  useEffect(() => {
+    if (note.myReactions) {
+      setMyReactions(note.myReactions);
+    }
+  }, [note.myReactions]);
 
   // Lazy load reaction data and instance info when card becomes visible
   useEffect(() => {
