@@ -24,6 +24,9 @@ function projectSlug() {
   return undefined; // the server falls back to the folder name
 }
 
+/** Hook events whose answer may come from a human on the board, so the request can take minutes. */
+const HELD = new Set(['PreToolUse', 'PermissionRequest']);
+
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 
@@ -36,12 +39,16 @@ try {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(event),
-    signal: AbortSignal.timeout(5000),
+    // a question or permission prompt waits on the board for a human (the board gives up first, after ASK_WAIT_MINUTES);
+    // everything else must never hold Claude up
+    signal: AbortSignal.timeout(HELD.has(event.hook_event_name) ? 30 * 60_000 : 5000),
   });
   if (res.ok) {
     const out = await res.json();
     // TeammateIdle: keep the teammate working with this instruction.
     if (out.block) process.stdout.write(JSON.stringify({ decision: 'block', reason: out.block }));
+    // PreToolUse (AskUserQuestion) / PermissionRequest: the human's answer from the board.
+    else if (out.output) process.stdout.write(JSON.stringify(out.output));
   }
 } catch {
   // board unreachable or bad input → do nothing
