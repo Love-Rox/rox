@@ -18,9 +18,10 @@ import { timelineNotesAtom } from "../lib/atoms/timeline";
 import {
   prependColumnNotesAtomFamily,
   removeColumnNoteAtomFamily,
-  updateColumnNoteAtomFamily,
+  mapColumnNotesAtomFamily,
 } from "../lib/atoms/column";
 import type { Note } from "../lib/types/note";
+import { applyNoteReactionUpdate } from "../lib/utils/noteReactions";
 
 /**
  * Timeline type
@@ -294,7 +295,7 @@ export function useTimelineStream(
   // Column-scoped atom setters (for deck view)
   const prependColumnNotes = useSetAtom(prependColumnNotesAtomFamily(columnId ?? ""));
   const removeColumnNote = useSetAtom(removeColumnNoteAtomFamily(columnId ?? ""));
-  const updateColumnNote = useSetAtom(updateColumnNoteAtomFamily(columnId ?? ""));
+  const mapColumnNotes = useSetAtom(mapColumnNotesAtomFamily(columnId ?? ""));
 
   const isAuthenticated = useAtomValue(isAuthenticatedAtom);
   const token = useAtomValue(tokenAtom);
@@ -311,7 +312,7 @@ export function useTimelineStream(
   const setGlobalNotesRef = useRef(setGlobalNotes);
   const prependColumnNotesRef = useRef(prependColumnNotes);
   const removeColumnNoteRef = useRef(removeColumnNote);
-  const updateColumnNoteRef = useRef(updateColumnNote);
+  const mapColumnNotesRef = useRef(mapColumnNotes);
   const onNewNoteRef = useRef(onNewNote);
   const isInitializedRef = useRef(false);
 
@@ -331,8 +332,8 @@ export function useTimelineStream(
   useEffect(() => {
     prependColumnNotesRef.current = prependColumnNotes;
     removeColumnNoteRef.current = removeColumnNote;
-    updateColumnNoteRef.current = updateColumnNote;
-  }, [prependColumnNotes, removeColumnNote, updateColumnNote]);
+    mapColumnNotesRef.current = mapColumnNotes;
+  }, [prependColumnNotes, removeColumnNote, mapColumnNotes]);
 
   useEffect(() => {
     onNewNoteRef.current = onNewNote;
@@ -394,29 +395,15 @@ export function useTimelineStream(
     connection.callbacks.onNoteReacted = (event: NoteReactedEvent) => {
       if (!isActiveRef.current) return;
 
+      // Match the note itself and its embedded renote/reply
+      const applyUpdate = (note: Note) => applyNoteReactionUpdate(note, event);
+
       if (columnIdRef.current) {
         // Deck view: update column-scoped atom
-        updateColumnNoteRef.current({
-          noteId: event.noteId,
-          updates: {
-            reactions: event.counts,
-            reactionEmojis: event.emojis,
-          },
-        });
+        mapColumnNotesRef.current(applyUpdate);
       } else {
         // Regular view: update global atom
-        setGlobalNotesRef.current((prev) =>
-          prev.map((note) => {
-            if (note.id === event.noteId) {
-              return {
-                ...note,
-                reactions: event.counts,
-                reactionEmojis: event.emojis,
-              };
-            }
-            return note;
-          }),
-        );
+        setGlobalNotesRef.current((prev) => prev.map(applyUpdate));
       }
     };
 
