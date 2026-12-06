@@ -39,7 +39,7 @@ import oembedRoute from "./routes/oembed.js";
 import profileRoute from "./routes/profile.js";
 import proxyRoute from "./routes/proxy.js";
 import healthRoute from "./routes/health.js";
-import adminRoute from "./routes/admin.js";
+import adminRoute from "./routes/admin/index.js";
 import reportsRoute from "./routes/reports.js";
 import invitationsRoute from "./routes/invitations.js";
 import instanceRoute from "./routes/instance.js";
