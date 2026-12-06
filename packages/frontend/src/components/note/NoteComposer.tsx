@@ -1,27 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import {
-  Image as ImageIcon,
-  X,
-  Globe,
-  Home as HomeIcon,
-  Lock,
-  Mail,
-  ChevronDown,
-  Eye,
-  Save,
-  HardDrive,
-  AtSign,
-  UserPlus,
-  Search,
-} from "lucide-react";
+import { Image as ImageIcon, Eye, Save, HardDrive } from "lucide-react";
 import { NOTE_TEXT_MAX_LENGTH } from "shared";
 import { MfmRenderer } from "../mfm/MfmRenderer";
-import { Select, Button as RACButton, Popover, ListBox, ListBoxItem } from "react-aria-components";
 import { Button } from "../ui/Button";
 import { Card, CardContent } from "../ui/Card";
 import { Avatar } from "../ui/Avatar";
@@ -35,19 +19,24 @@ import { addToastAtom } from "../../lib/atoms/toast";
 import { notificationSoundAtom, notificationVolumeAtom } from "../../lib/atoms/uiSettings";
 import { notesApi } from "../../lib/api/notes";
 import { playPostSound } from "../../lib/utils/notificationSound";
-import { getModalContainer } from "../../lib/utils/modalContainer";
 import type { NoteVisibility } from "../../lib/api/notes";
-import { uploadFile, type DriveFile } from "../../lib/api/drive";
-import { useDraft } from "../../hooks/useDraft";
+import { uploadFile } from "../../lib/api/drive";
+import { useNoteDraft } from "../../hooks/useNoteDraft";
+import { useNoteAttachments } from "../../hooks/useNoteAttachments";
+import { useDmRecipients } from "../../hooks/useDmRecipients";
 import { useMentionSuggestions } from "../../hooks/useMentionSuggestions";
 import { useEmojiSuggestions } from "../../hooks/useEmojiSuggestions";
 import { scheduledNotesApi } from "../../lib/api/scheduled-notes";
 import { DrivePickerDialog } from "../drive/DrivePickerDialog";
-import { getProxiedImageUrl } from "../../lib/utils/imageProxy";
-import { usersApi, type User } from "../../lib/api/users";
 import { NoteComposerAttachments } from "./NoteComposerAttachments";
 import { NoteComposerDrafts } from "./NoteComposerDrafts";
 import { NoteComposerSchedulePicker } from "./NoteComposerSchedulePicker";
+import { NoteComposerDraftBanner } from "./NoteComposerDraftBanner";
+import { NoteComposerRecipientPicker } from "./NoteComposerRecipientPicker";
+import { NoteComposerCharCounter } from "./NoteComposerCharCounter";
+import { NoteComposerMentionSuggestions } from "./NoteComposerMentionSuggestions";
+import { NoteComposerEmojiSuggestions } from "./NoteComposerEmojiSuggestions";
+import { NoteComposerVisibilitySelect } from "./NoteComposerVisibilitySelect";
 
 export interface NoteComposerProps {
   /**
@@ -102,8 +91,19 @@ export function NoteComposer({
   const [visibility, setVisibility] = useState<NoteVisibility>(
     initialVisibility === "specified" ? "direct" : initialVisibility || "public",
   );
-  const [files, setFiles] = useState<File[]>([]);
-  const [driveFiles, setDriveFiles] = useState<DriveFile[]>([]);
+  const {
+    files,
+    setFiles,
+    driveFiles,
+    setDriveFiles,
+    totalFileCount,
+    handleFileSelect,
+    removeFile,
+    removeDriveFile,
+    handleDriveFilesSelect,
+    handleDragOver,
+    handleDrop,
+  } = useNoteAttachments();
   const [showDrivePicker, setShowDrivePicker] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -113,32 +113,6 @@ export function NoteComposer({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const handleSubmitRef = useRef<() => void>(() => {});
-
-  // DM recipient selection state
-  const [dmRecipients, setDmRecipients] = useState<User[]>([]);
-  const [showRecipientSearch, setShowRecipientSearch] = useState(false);
-  const [recipientSearchQuery, setRecipientSearchQuery] = useState("");
-  const [recipientSearchResults, setRecipientSearchResults] = useState<User[]>([]);
-  const [isSearchingRecipients, setIsSearchingRecipients] = useState(false);
-  const recipientSearchRef = useRef<HTMLInputElement>(null);
-
-  // Total file count (new uploads + drive files)
-  const totalFileCount = files.length + driveFiles.length;
-
-  // Draft management
-  const {
-    loadDraft,
-    clearDraft,
-    hasDraft,
-    saveAsNewDraft,
-    loadDraftById,
-    deleteDraft,
-    startNewDraft,
-    drafts,
-    currentDraftId,
-  } = useDraft();
-  const [showDraftBanner, setShowDraftBanner] = useState(false);
-  const [showDraftList, setShowDraftList] = useState(false);
 
   // Scheduled post state
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
@@ -168,12 +142,32 @@ export function NoteComposer({
     closeSuggestions: closeEmojiSuggestions,
   } = useEmojiSuggestions();
 
-  // Load draft on mount (only if not replying)
-  useEffect(() => {
-    if (!replyId && hasDraft) {
-      setShowDraftBanner(true);
-    }
-  }, [replyId, hasDraft]);
+  // Draft management
+  const {
+    clearDraft,
+    drafts,
+    currentDraftId,
+    showDraftBanner,
+    showDraftList,
+    setShowDraftList,
+    handleRestoreDraft,
+    handleDiscardDraft,
+    handleSaveAsNewDraft,
+    handleLoadDraft,
+    handleDeleteDraft,
+    handleNewDraft,
+  } = useNoteDraft({
+    text,
+    cw,
+    showCw,
+    visibility,
+    setText,
+    setCw,
+    setShowCw,
+    setVisibility,
+    textareaRef,
+    replyId,
+  });
 
   // Auto-focus textarea when requested
   useEffect(() => {
@@ -185,165 +179,22 @@ export function NoteComposer({
     return () => clearTimeout(timeoutId);
   }, [autoFocus]);
 
-  // Search for DM recipients
-  useEffect(() => {
-    if (!recipientSearchQuery.trim()) {
-      setRecipientSearchResults([]);
-      return;
-    }
-
-    const searchTimeout = setTimeout(async () => {
-      setIsSearchingRecipients(true);
-      try {
-        const query = recipientSearchQuery.trim();
-        let results: User[] = [];
-
-        // Check if query looks like a remote user (user@host format)
-        const remoteUserMatch = query.match(/^@?([^@\s]+)@([^@\s]+)$/);
-        if (remoteUserMatch && remoteUserMatch[1] && remoteUserMatch[2]) {
-          // Try to resolve remote user
-          const username = remoteUserMatch[1];
-          const host = remoteUserMatch[2];
-          try {
-            const remoteUser = await usersApi.getByUsername(username, host);
-            if (remoteUser) {
-              results = [remoteUser];
-            }
-          } catch {
-            // Remote user not found, fall back to local search
-            results = await usersApi.search(query, { limit: 10 });
-          }
-        } else {
-          // Regular local search
-          results = await usersApi.search(query, { limit: 10 });
-        }
-
-        // Filter out already selected recipients and current user
-        setRecipientSearchResults(
-          results.filter(
-            (u) => u.id !== currentUser?.id && !dmRecipients.some((r) => r.id === u.id),
-          ),
-        );
-      } catch (err) {
-        console.error("Failed to search users:", err);
-      } finally {
-        setIsSearchingRecipients(false);
-      }
-    }, 300);
-
-    return () => clearTimeout(searchTimeout);
-  }, [recipientSearchQuery, currentUser?.id, dmRecipients]);
-
-  // Auto-show recipient picker when switching to direct visibility
-  useEffect(() => {
-    if (visibility === "direct" && dmRecipients.length === 0) {
-      setShowRecipientSearch(true);
-    }
-  }, [visibility, dmRecipients.length]);
-
-  const addRecipient = (user: User) => {
-    setDmRecipients((prev) => [...prev, user]);
-    setRecipientSearchQuery("");
-    setRecipientSearchResults([]);
-  };
-
-  const removeRecipient = (userId: string) => {
-    setDmRecipients((prev) => prev.filter((r) => r.id !== userId));
-  };
-
-  const handleRestoreDraft = () => {
-    const draft = loadDraft();
-    if (draft) {
-      setText(draft.text);
-      setCw(draft.cw);
-      setShowCw(draft.showCw);
-      setVisibility(draft.visibility);
-      setShowDraftBanner(false);
-
-      // Auto-resize textarea
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
-        textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
-      }
-
-      addToast({
-        type: "success",
-        message: t`Draft restored`,
-      });
-    }
-  };
-
-  const handleDiscardDraft = () => {
-    clearDraft();
-    setShowDraftBanner(false);
-    addToast({
-      type: "info",
-      message: t`Draft discarded`,
-    });
-  };
-
-  const handleSaveAsNewDraft = () => {
-    if (!text.trim() && !cw.trim()) {
-      addToast({
-        type: "error",
-        message: t`Cannot save empty draft`,
-      });
-      return;
-    }
-
-    saveAsNewDraft({ text, cw, showCw, visibility });
-    addToast({
-      type: "success",
-      message: t`Draft saved`,
-    });
-  };
-
-  const handleLoadDraft = (id: string) => {
-    const draft = loadDraftById(id);
-    if (draft) {
-      setText(draft.text);
-      setCw(draft.cw);
-      setShowCw(draft.showCw);
-      setVisibility(draft.visibility);
-      setShowDraftList(false);
-
-      // Auto-resize textarea
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
-        textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
-      }
-
-      addToast({
-        type: "success",
-        message: t`Draft loaded`,
-      });
-    }
-  };
-
-  const handleDeleteDraft = (id: string) => {
-    // React Aria Button stops propagation by default
-    deleteDraft(id);
-    addToast({
-      type: "info",
-      message: t`Draft deleted`,
-    });
-  };
-
-  const handleNewDraft = () => {
-    startNewDraft();
-    setText("");
-    setCw("");
-    setShowCw(false);
-    setVisibility("public");
-    setShowDraftList(false);
-
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
-  };
+  // DM recipient selection
+  const {
+    dmRecipients,
+    setDmRecipients,
+    showRecipientSearch,
+    setShowRecipientSearch,
+    recipientSearchQuery,
+    setRecipientSearchQuery,
+    recipientSearchResults,
+    isSearchingRecipients,
+    recipientSearchRef,
+    addRecipient,
+    removeRecipient,
+  } = useDmRecipients(currentUser?.id, visibility);
 
   const maxLength = NOTE_TEXT_MAX_LENGTH;
-  const remainingChars = maxLength - text.length;
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newText = e.target.value;
@@ -469,48 +320,6 @@ export function NoteComposer({
     },
     [emojiSuggestions, selectEmojiSuggestion],
   );
-
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(e.target.files || []);
-    // Limit to 4 files total (including drive files)
-    const remainingSlots = 4 - totalFileCount;
-    setFiles((prev) => [...prev, ...selectedFiles.slice(0, remainingSlots)]);
-  };
-
-  const removeDriveFile = (fileId: string) => {
-    setDriveFiles((prev) => prev.filter((f) => f.id !== fileId));
-  };
-
-  const handleDriveFilesSelect = (selectedFiles: DriveFile[]) => {
-    setDriveFiles((prev) => {
-      // Combine and limit to remaining slots
-      const remainingSlots = 4 - files.length;
-      return [...prev, ...selectedFiles].slice(0, remainingSlots);
-    });
-  };
-
-  const removeFile = (index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const droppedFiles = Array.from(e.dataTransfer.files).filter((file) =>
-      file.type.startsWith("image/"),
-    );
-
-    if (droppedFiles.length > 0) {
-      const remainingSlots = 4 - totalFileCount;
-      setFiles((prev) => [...prev, ...droppedFiles.slice(0, remainingSlots)]);
-    }
-  };
 
   const handleEmojiSelect = (emoji: string) => {
     const textarea = textareaRef.current;
@@ -674,13 +483,6 @@ export function NoteComposer({
     }
   };
 
-  const visibilityOptions: { value: NoteVisibility; label: ReactNode; icon: ReactNode }[] = [
-    { value: "public", label: <Trans>Public</Trans>, icon: <Globe className="w-4 h-4" /> },
-    { value: "home", label: <Trans>Home</Trans>, icon: <HomeIcon className="w-4 h-4" /> },
-    { value: "followers", label: <Trans>Followers</Trans>, icon: <Lock className="w-4 h-4" /> },
-    { value: "direct", label: <Trans>Direct</Trans>, icon: <Mail className="w-4 h-4" /> },
-  ];
-
   if (!currentUser) {
     return null;
   }
@@ -699,46 +501,7 @@ export function NoteComposer({
       <CardContent className="p-4">
         {/* Draft banner */}
         {showDraftBanner && !replyId && (
-          <div className="mb-4 rounded-md bg-blue-50 dark:bg-blue-900/30 p-3 border border-blue-200 dark:border-blue-800">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <svg
-                  className="w-5 h-5 text-blue-600 dark:text-blue-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-                <span className="text-sm font-medium text-blue-900 dark:text-blue-100">
-                  <Trans>You have an unsaved draft</Trans>
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onPress={handleRestoreDraft}
-                  className="text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200"
-                >
-                  <Trans>Restore</Trans>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onPress={handleDiscardDraft}
-                  className="text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                >
-                  <Trans>Discard</Trans>
-                </Button>
-              </div>
-            </div>
-          </div>
+          <NoteComposerDraftBanner onRestore={handleRestoreDraft} onDiscard={handleDiscardDraft} />
         )}
 
         <div className="flex gap-3">
@@ -762,115 +525,18 @@ export function NoteComposer({
 
             {/* DM Recipient Selection - shown when visibility is "direct" */}
             {visibility === "direct" && (
-              <div className="space-y-2 p-3 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                <div className="flex items-center gap-2 text-sm font-medium text-blue-900 dark:text-blue-100">
-                  <Mail className="w-4 h-4" />
-                  <Trans>Direct Message Recipients</Trans>
-                </div>
-
-                {/* Selected recipients */}
-                {dmRecipients.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {dmRecipients.map((recipient) => (
-                      <div
-                        key={recipient.id}
-                        className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 text-sm"
-                      >
-                        <Avatar
-                          src={recipient.avatarUrl}
-                          alt={recipient.name || recipient.username}
-                          fallback={recipient.username.slice(0, 2).toUpperCase()}
-                          size="sm"
-                          className="w-5! h-5!"
-                        />
-                        <span className="text-gray-900 dark:text-gray-100">
-                          @{recipient.username}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeRecipient(recipient.id)}
-                          className="p-0.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700"
-                          aria-label={t`Remove ${recipient.username}`}
-                        >
-                          <X className="w-3 h-3 text-gray-500" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Recipient search input */}
-                {showRecipientSearch && (
-                  <div className="relative">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input
-                        ref={recipientSearchRef}
-                        type="text"
-                        value={recipientSearchQuery}
-                        onChange={(e) => setRecipientSearchQuery(e.target.value)}
-                        placeholder={t`Search users...`}
-                        className="w-full pl-9 pr-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      />
-                    </div>
-
-                    {/* Search results dropdown */}
-                    {(recipientSearchResults.length > 0 || isSearchingRecipients) && (
-                      <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg overflow-hidden z-50 max-h-48 overflow-y-auto">
-                        {isSearchingRecipients ? (
-                          <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                            <Spinner size="xs" />
-                            <Trans>Searching...</Trans>
-                          </div>
-                        ) : (
-                          recipientSearchResults.map((user) => (
-                            <div
-                              key={user.id}
-                              onClick={() => addRecipient(user)}
-                              onKeyDown={(e) => e.key === "Enter" && addRecipient(user)}
-                              className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
-                              role="button"
-                              tabIndex={0}
-                            >
-                              <Avatar
-                                src={user.avatarUrl}
-                                alt={user.name || user.username}
-                                fallback={user.username.slice(0, 2).toUpperCase()}
-                                size="sm"
-                              />
-                              <div className="flex-1 min-w-0">
-                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                                  {user.name || user.username}
-                                </div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                  @{user.username}
-                                  {user.host && `@${user.host}`}
-                                </div>
-                              </div>
-                              <UserPlus className="w-4 h-4 text-gray-400" />
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Add recipient button */}
-                {!showRecipientSearch && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowRecipientSearch(true);
-                      setTimeout(() => recipientSearchRef.current?.focus(), 0);
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-800/30 rounded-md transition-colors"
-                  >
-                    <UserPlus className="w-4 h-4" />
-                    <Trans>Add recipient</Trans>
-                  </button>
-                )}
-              </div>
+              <NoteComposerRecipientPicker
+                dmRecipients={dmRecipients}
+                removeRecipient={removeRecipient}
+                addRecipient={addRecipient}
+                showRecipientSearch={showRecipientSearch}
+                setShowRecipientSearch={setShowRecipientSearch}
+                recipientSearchQuery={recipientSearchQuery}
+                setRecipientSearchQuery={setRecipientSearchQuery}
+                recipientSearchResults={recipientSearchResults}
+                isSearchingRecipients={isSearchingRecipients}
+                recipientSearchRef={recipientSearchRef}
+              />
             )}
 
             {/* Content Warning */}
@@ -907,140 +573,26 @@ export function NoteComposer({
                 disabled={isSubmitting}
               />
               {/* Character counter - fixed position in textarea corner */}
-              <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
-                <span
-                  className={`text-xs font-medium tabular-nums transition-colors ${
-                    remainingChars < 0
-                      ? "text-red-500"
-                      : remainingChars < 100
-                        ? "text-yellow-600 dark:text-yellow-400"
-                        : "text-gray-400 dark:text-gray-500"
-                  }`}
-                >
-                  {remainingChars}
-                </span>
-                {/* Small circular indicator */}
-                <svg className="w-4 h-4 -rotate-90" viewBox="0 0 16 16">
-                  <circle
-                    cx="8"
-                    cy="8"
-                    r="6"
-                    fill="none"
-                    strokeWidth="2"
-                    className="text-gray-200 dark:text-gray-600"
-                    stroke="currentColor"
-                  />
-                  <circle
-                    cx="8"
-                    cy="8"
-                    r="6"
-                    fill="none"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeDasharray={`${Math.min(Math.max((text.length / maxLength) * 37.7, 0), 37.7)} 37.7`}
-                    className={`transition-all duration-150 ${
-                      remainingChars < 0
-                        ? "text-red-500"
-                        : remainingChars < 100
-                          ? "text-yellow-500"
-                          : "text-green-500"
-                    }`}
-                    stroke="currentColor"
-                  />
-                </svg>
-              </div>
+              <NoteComposerCharCounter textLength={text.length} maxLength={maxLength} />
 
               {/* Mention suggestions popup */}
               {showMentionSuggestions && (
-                <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg overflow-hidden z-50 max-h-60 overflow-y-auto">
-                  {isMentionLoading ? (
-                    <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                      <span className="animate-spin">⏳</span>
-                      <Trans>Loading...</Trans>
-                    </div>
-                  ) : mentionSuggestions.length === 0 ? (
-                    <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
-                      <Trans>No users found</Trans>
-                    </div>
-                  ) : (
-                    mentionSuggestions.map((suggestion, index) => (
-                      <div
-                        key={suggestion.user.id}
-                        onClick={() => handleMentionClick(index)}
-                        onMouseDown={(e) => e.preventDefault()} // Prevent blur
-                        className={`flex items-center gap-2 px-3 py-2 cursor-pointer ${
-                          index === mentionSelectedIndex
-                            ? "bg-primary-50 dark:bg-primary-900/30"
-                            : "hover:bg-gray-50 dark:hover:bg-gray-700"
-                        }`}
-                        role="option"
-                        aria-selected={index === mentionSelectedIndex}
-                      >
-                        <Avatar
-                          src={suggestion.user.avatarUrl}
-                          alt={suggestion.user.name || suggestion.user.username}
-                          fallback={suggestion.user.username.slice(0, 2).toUpperCase()}
-                          size="sm"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                            {suggestion.label}
-                          </div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                            {suggestion.value}
-                          </div>
-                        </div>
-                        <AtSign className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" />
-                      </div>
-                    ))
-                  )}
-                </div>
+                <NoteComposerMentionSuggestions
+                  isMentionLoading={isMentionLoading}
+                  mentionSuggestions={mentionSuggestions}
+                  mentionSelectedIndex={mentionSelectedIndex}
+                  handleMentionClick={handleMentionClick}
+                />
               )}
 
               {/* Emoji suggestions popup */}
               {showEmojiSuggestions && !showMentionSuggestions && (
-                <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg overflow-hidden z-50 max-h-60 overflow-y-auto">
-                  {isEmojiLoading ? (
-                    <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                      <span className="animate-spin">⏳</span>
-                      <Trans>Loading...</Trans>
-                    </div>
-                  ) : emojiSuggestions.length === 0 ? (
-                    <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
-                      <Trans>No emojis found</Trans>
-                    </div>
-                  ) : (
-                    emojiSuggestions.map((suggestion, index) => (
-                      <div
-                        key={`${suggestion.name}-${index}`}
-                        onClick={() => handleEmojiClick(index)}
-                        onMouseDown={(e) => e.preventDefault()} // Prevent blur
-                        className={`flex items-center gap-2 px-3 py-2 cursor-pointer ${
-                          index === emojiSelectedIndex
-                            ? "bg-primary-50 dark:bg-primary-900/30"
-                            : "hover:bg-gray-50 dark:hover:bg-gray-700"
-                        }`}
-                        role="option"
-                        aria-selected={index === emojiSelectedIndex}
-                      >
-                        {suggestion.isCustom && suggestion.url ? (
-                          <img
-                            src={getProxiedImageUrl(suggestion.url) || suggestion.url}
-                            alt={suggestion.name}
-                            className="w-6 h-6 object-contain"
-                          />
-                        ) : (
-                          <span className="text-2xl leading-none">{suggestion.emoji}</span>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                            :{suggestion.name}:
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
+                <NoteComposerEmojiSuggestions
+                  isEmojiLoading={isEmojiLoading}
+                  emojiSuggestions={emojiSuggestions}
+                  emojiSelectedIndex={emojiSelectedIndex}
+                  handleEmojiClick={handleEmojiClick}
+                />
               )}
             </div>
 
@@ -1174,36 +726,11 @@ export function NoteComposer({
                 />
 
                 {/* Visibility selector */}
-                <Select
-                  selectedKey={visibility}
-                  onSelectionChange={(key) => setVisibility(key as NoteVisibility)}
-                  isDisabled={isSubmitting}
-                >
-                  <RACButton className="flex items-center gap-1 px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 text-sm hover:border-gray-400 dark:hover:border-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed bg-white dark:bg-gray-800">
-                    {visibilityOptions.find((opt) => opt.value === visibility)?.icon}
-                    <span className="text-sm text-gray-900 dark:text-gray-100">
-                      {visibilityOptions.find((opt) => opt.value === visibility)?.label}
-                    </span>
-                    <ChevronDown className="w-3 h-3 text-gray-500 dark:text-gray-400 ml-1" />
-                  </RACButton>
-                  <Popover
-                    UNSTABLE_portalContainer={getModalContainer()}
-                    className="mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg overflow-hidden min-w-35"
-                  >
-                    <ListBox className="outline-none py-1">
-                      {visibilityOptions.map((option) => (
-                        <ListBoxItem
-                          key={option.value}
-                          id={option.value}
-                          className="flex items-center gap-2 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 focus:bg-gray-100 dark:focus:bg-gray-700 focus:outline-none data-selected:bg-primary-50 dark:data-selected:bg-primary-900/30 data-selected:text-primary-900 dark:data-selected:text-primary-100"
-                        >
-                          {option.icon}
-                          <span>{option.label}</span>
-                        </ListBoxItem>
-                      ))}
-                    </ListBox>
-                  </Popover>
-                </Select>
+                <NoteComposerVisibilitySelect
+                  visibility={visibility}
+                  setVisibility={setVisibility}
+                  isSubmitting={isSubmitting}
+                />
 
                 {/* Schedule post button (not available for replies) */}
                 {!replyId && (
