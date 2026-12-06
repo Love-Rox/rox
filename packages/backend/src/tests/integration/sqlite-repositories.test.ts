@@ -655,6 +655,250 @@ describe("SQLite Repository Integration Tests", () => {
     });
   });
 
+  describe("SqliteNoteRepository mentions and direct messages", () => {
+    let noteRepo: SqliteNoteRepository;
+    const me = "dm-me";
+    const alice = "dm-alice";
+    const bob = "dm-bob";
+    const carol = "dm-carol";
+
+    const idsOf = (list: Note[]) => list.map((n) => n.id).sort();
+
+    beforeAll(() => {
+      noteRepo = new SqliteNoteRepository(db);
+    });
+
+    beforeEach(async () => {
+      sqlite.exec("DELETE FROM notes");
+      sqlite.exec("DELETE FROM sessions");
+      sqlite.exec("DELETE FROM follows");
+      sqlite.exec("DELETE FROM users");
+
+      const userRepo = new SqliteUserRepository(db);
+      for (const id of [me, alice, bob, carol]) {
+        await userRepo.create(
+          createTestUser({ id, username: id, email: `${id}@example.com`, passwordHash: "hash" }),
+        );
+      }
+    });
+
+    test("findMentionsAndReplies returns mentions and replies to my notes, excluding my own", async () => {
+      await noteRepo.create(createTestNote({ id: "m-mine", userId: me, text: "mine" }));
+      await noteRepo.create(
+        createTestNote({ id: "m-mention", userId: alice, text: "@me", mentions: [me] }),
+      );
+      await noteRepo.create(
+        createTestNote({ id: "m-reply", userId: bob, text: "reply", replyId: "m-mine" }),
+      );
+      await noteRepo.create(createTestNote({ id: "m-other", userId: carol, text: "unrelated" }));
+      await noteRepo.create(
+        createTestNote({ id: "m-self-mention", userId: me, text: "@me", mentions: [me] }),
+      );
+
+      const notes = await noteRepo.findMentionsAndReplies(me, {});
+      expect(idsOf(notes)).toEqual(["m-mention", "m-reply"]);
+      expect((notes.find((n) => n.id === "m-mention") as NoteWithUser)?.user?.username).toBe(alice);
+    });
+
+    test("findMentionsAndReplies applies the visibility filter", async () => {
+      await noteRepo.create(createTestNote({ id: "m-mine", userId: me, text: "mine" }));
+      // A reply to my note that is addressed only to bob: matches "reply to my note"
+      // but must be hidden from me by the visibility filter
+      await noteRepo.create(
+        createTestNote({
+          id: "m-dm-to-bob",
+          userId: alice,
+          text: "@bob",
+          visibility: "specified",
+          mentions: [bob],
+          replyId: "m-mine",
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "m-dm-to-me",
+          userId: alice,
+          text: "@me",
+          visibility: "specified",
+          mentions: [me],
+        }),
+      );
+
+      // Without a filter the reply is included; with the viewer filter it is not
+      const unfiltered = await noteRepo.findMentionsAndReplies(me, {});
+      expect(idsOf(unfiltered)).toEqual(["m-dm-to-bob", "m-dm-to-me"]);
+
+      const notes = await noteRepo.findMentionsAndReplies(me, { visibleTo: { viewerId: me } });
+      expect(idsOf(notes)).toEqual(["m-dm-to-me"]);
+    });
+
+    test("findDirectMessages returns specified notes I sent or received", async () => {
+      await noteRepo.create(
+        createTestNote({
+          id: "d-1",
+          userId: me,
+          text: "hi",
+          visibility: "specified",
+          mentions: [alice],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "d-2",
+          userId: bob,
+          text: "yo",
+          visibility: "specified",
+          mentions: [me],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "d-3",
+          userId: alice,
+          text: "x",
+          visibility: "specified",
+          mentions: [bob],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({ id: "d-4", userId: alice, text: "@me", mentions: [me] }),
+      );
+
+      const notes = await noteRepo.findDirectMessages(me, {});
+      expect(idsOf(notes)).toEqual(["d-1", "d-2"]);
+    });
+
+    test("findDirectMessages skips deleted notes and honours sinceId/untilId", async () => {
+      for (const id of ["d-a", "d-b", "d-c"]) {
+        await noteRepo.create(
+          createTestNote({ id, userId: alice, text: id, visibility: "specified", mentions: [me] }),
+        );
+      }
+      sqlite.exec("UPDATE notes SET is_deleted = 1 WHERE id = 'd-c'");
+
+      expect(idsOf(await noteRepo.findDirectMessages(me, {}))).toEqual(["d-a", "d-b"]);
+      expect(idsOf(await noteRepo.findDirectMessages(me, { sinceId: "d-a" }))).toEqual(["d-b"]);
+      expect(idsOf(await noteRepo.findDirectMessages(me, { untilId: "d-b" }))).toEqual(["d-a"]);
+    });
+
+    test("findDirectMessageThread returns only messages between the two users", async () => {
+      await noteRepo.create(
+        createTestNote({
+          id: "t-1",
+          userId: me,
+          text: "a",
+          visibility: "specified",
+          mentions: [alice],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "t-2",
+          userId: alice,
+          text: "b",
+          visibility: "specified",
+          mentions: [me],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "t-3",
+          userId: me,
+          text: "c",
+          visibility: "specified",
+          mentions: [bob],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "t-4",
+          userId: bob,
+          text: "d",
+          visibility: "specified",
+          mentions: [alice],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({ id: "t-5", userId: alice, text: "e", mentions: [me] }),
+      );
+
+      const notes = await noteRepo.findDirectMessageThread(me, alice, {});
+      expect(idsOf(notes)).toEqual(["t-1", "t-2"]);
+    });
+
+    test("getConversationPartners returns the latest message per partner", async () => {
+      await noteRepo.create(
+        createTestNote({
+          id: "c-1",
+          userId: me,
+          text: "to alice 1",
+          visibility: "specified",
+          mentions: [alice],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "c-2",
+          userId: bob,
+          text: "from bob",
+          visibility: "specified",
+          mentions: [me],
+        }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "c-3",
+          userId: alice,
+          text: "from alice",
+          visibility: "specified",
+          mentions: [me],
+        }),
+      );
+      // Self-mention in my own DM must not make me my own partner
+      await noteRepo.create(
+        createTestNote({
+          id: "c-4",
+          userId: me,
+          text: "to carol",
+          visibility: "specified",
+          mentions: [me, carol],
+        }),
+      );
+      // Not a DM / not involving me
+      await noteRepo.create(
+        createTestNote({ id: "c-5", userId: bob, text: "public", mentions: [me] }),
+      );
+      await noteRepo.create(
+        createTestNote({
+          id: "c-6",
+          userId: alice,
+          text: "x",
+          visibility: "specified",
+          mentions: [bob],
+        }),
+      );
+      // Same-second inserts: make created_at strictly increasing so ordering is deterministic
+      sqlite.exec(
+        "UPDATE notes SET created_at = 1700000000 + CAST(substr(id, 3) AS INTEGER) WHERE id LIKE 'c-%'",
+      );
+
+      const partners = await noteRepo.getConversationPartners(me, 10);
+      expect(partners.map((p) => [p.partnerId, p.lastNoteId])).toEqual([
+        [carol, "c-4"],
+        [alice, "c-3"],
+        [bob, "c-2"],
+      ]);
+
+      const alicePartner = partners.find((p) => p.partnerId === alice)!;
+      expect(alicePartner.partnerUsername).toBe(alice);
+      expect(alicePartner.lastNoteText).toBe("from alice");
+      expect(alicePartner.lastNoteCreatedAt).toEqual(new Date(1700000003 * 1000));
+
+      const limited = await noteRepo.getConversationPartners(me, 2);
+      expect(limited.map((p) => p.partnerId)).toEqual([carol, alice]);
+    });
+  });
+
   describe("SqliteSessionRepository", () => {
     let sessionRepo: SqliteSessionRepository;
     let testUserId: string;
