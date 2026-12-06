@@ -784,7 +784,9 @@ export class MysqlNoteRepository implements INoteRepository {
         u.profile_emojis AS partner_profile_emojis,
         l.note_id AS last_note_id,
         l.note_text AS last_note_text,
-        l.created_at AS last_note_created_at
+        -- Format as UTC ISO-8601 in SQL: Drizzle stores datetime values as UTC, but
+        -- mysql2 converts raw DATETIME results using the process time zone
+        DATE_FORMAT(l.created_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS last_note_created_at
       FROM latest_per_partner l
       INNER JOIN users u ON u.id = l.partner_id
       WHERE l.rn = 1
@@ -802,7 +804,7 @@ export class MysqlNoteRepository implements INoteRepository {
       partner_profile_emojis: string | Array<{ name: string; url: string }> | null;
       last_note_id: string;
       last_note_text: string | null;
-      last_note_created_at: Date | string;
+      last_note_created_at: string;
     }>;
 
     return rows.map((row) => ({
