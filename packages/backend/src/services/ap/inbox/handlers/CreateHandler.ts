@@ -6,6 +6,8 @@
  * @module services/ap/inbox/handlers/CreateHandler
  */
 
+import type { Context } from "hono";
+import type { Note } from "../../../../db/schema/pg.js";
 import type { Activity, HandlerContext, HandlerResult } from "../types.js";
 import { BaseHandler } from "./BaseHandler.js";
 import { getTimelineStreamService } from "../../../TimelineStreamService.js";
@@ -65,6 +67,10 @@ export class CreateHandler extends BaseHandler {
         `Create: Receiving ${objectType} from ${activity.actor} | to: ${JSON.stringify(apObject.to)} | cc: ${JSON.stringify(apObject.cc)}`,
       );
 
+      // Remember whether the note was already stored, so that re-delivered or
+      // previously fetched notes are not streamed to the global timeline again
+      const alreadyKnown = await this.isKnownNote(c, apObject.id);
+
       // Process the note using injected service
       const remoteNoteService = this.getRemoteNoteService(c);
       // Cast to the expected APNote type - validation already done above
@@ -77,24 +83,27 @@ export class CreateHandler extends BaseHandler {
         `Note created: ${note.id} (URI: ${note.uri}) | visibility: ${note.visibility} | mentions: ${JSON.stringify(note.mentions)}`,
       );
 
-      // Push to social timelines of local users who follow this remote user
+      // Push to the global timeline and to timelines of local followers
       if (note.visibility === "public") {
         try {
           const followRepository = this.getFollowRepository(c);
           const userRepository = this.getUserRepository(c);
 
+          const author = await userRepository.findById(note.userId);
+
           // Find local users who follow this remote user
           const followers = await followRepository.findByFolloweeId(note.userId, 10000);
           const localFollowerIds = followers.map((f) => f.followerId);
 
-          if (localFollowerIds.length > 0) {
-            // Fetch user data to include in the note for frontend rendering
-            const author = await userRepository.findById(note.userId);
+          // Only newly received remote notes go to the global timeline.
+          // Local notes are already streamed by NoteService when they are created.
+          const pushToGlobal = !alreadyKnown && !note.localOnly && Boolean(author?.host);
 
-            // Create note with user data for WebSocket push
+          if (localFollowerIds.length > 0 || pushToGlobal) {
+            // Create note with user and file data for WebSocket push
             // Include both 'name' and 'displayName' for frontend compatibility
             const noteWithUser = {
-              ...note,
+              ...(await this.hydrateFiles(c, note)),
               user: author
                 ? {
                     id: author.id,
@@ -109,9 +118,16 @@ export class CreateHandler extends BaseHandler {
             };
 
             const streamService = getTimelineStreamService();
-            streamService.pushToSocialTimelines(localFollowerIds, noteWithUser);
-            streamService.pushToHomeTimelines(localFollowerIds, noteWithUser);
-            this.log("📡", `Pushed to ${localFollowerIds.length} followers' timelines`);
+
+            if (localFollowerIds.length > 0) {
+              streamService.pushToSocialTimelines(localFollowerIds, noteWithUser);
+              streamService.pushToHomeTimelines(localFollowerIds, noteWithUser);
+              this.log("📡", `Pushed to ${localFollowerIds.length} followers' timelines`);
+            }
+
+            if (pushToGlobal) {
+              streamService.pushToGlobalTimeline(noteWithUser);
+            }
           }
         } catch (err) {
           // Don't fail the activity if timeline push fails
@@ -124,5 +140,57 @@ export class CreateHandler extends BaseHandler {
       this.error("Failed to handle Create activity:", error as Error);
       return this.failure("Failed to handle Create activity", error as Error);
     }
+  }
+
+  /**
+   * Check whether a note with the given URI is already stored.
+   *
+   * Lookup failures are treated as "known" so that the note is not streamed
+   * to the global timeline; they never fail the activity itself.
+   *
+   * @param c - Hono context
+   * @param uri - ActivityPub object id of the note
+   * @returns true if the note exists or the lookup failed
+   */
+  private async isKnownNote(c: Context, uri: string | undefined): Promise<boolean> {
+    if (!uri) return true;
+    try {
+      return (await this.getNoteRepository(c).findByUri(uri)) !== null;
+    } catch (err) {
+      this.warn(`Failed to check for existing note: ${err}`);
+      return true;
+    }
+  }
+
+  /**
+   * Attach file metadata to a note for timeline streaming.
+   *
+   * @param c - Hono context
+   * @param note - Note whose `fileIds` should be resolved
+   * @returns The note with a `files` array when it has attachments
+   */
+  private async hydrateFiles(c: Context, note: Note): Promise<Note & { files?: unknown[] }> {
+    if (!note.fileIds || note.fileIds.length === 0) {
+      return note;
+    }
+    const files = await c.get("driveFileRepository").findByIds(note.fileIds);
+    const fileMap = new Map(files.map((f) => [f.id, f]));
+    return {
+      ...note,
+      files: note.fileIds
+        .map((id) => fileMap.get(id))
+        .filter((f) => f !== undefined)
+        .map((f) => ({
+          id: f.id,
+          url: f.url,
+          thumbnailUrl: f.thumbnailUrl,
+          type: f.type,
+          name: f.name,
+          size: f.size,
+          blurhash: f.blurhash,
+          isSensitive: f.isSensitive,
+          comment: f.comment,
+        })),
+    };
   }
 }

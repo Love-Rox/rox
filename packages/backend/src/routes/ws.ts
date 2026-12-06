@@ -322,9 +322,8 @@ ws.get(
  * WebSocket endpoint for global timeline
  *
  * Public endpoint, no authentication required.
- * Streams public notes.
- * Note: Currently limited to local public notes only.
- * Remote note streaming will be implemented in a future update.
+ * Streams public notes from local and remote users
+ * (local-only notes are excluded, as in `GET /api/notes/global-timeline`).
  */
 ws.get(
   "/global-timeline",
@@ -336,8 +335,8 @@ ws.get(
       onOpen(_event, ws) {
         const streamService = getTimelineStreamService();
 
-        // Subscribe to local timeline (includes public notes)
-        unsubscribe = streamService.subscribeLocal((event) => {
+        // Subscribe to global timeline (local + remote public notes)
+        unsubscribe = streamService.subscribeGlobal((event) => {
           try {
             ws.send(JSON.stringify({ event: event.type, data: event.data }));
           } catch {
