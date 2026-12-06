@@ -289,4 +289,123 @@ describe("RemoteLikesService cache", () => {
     cache.available = false;
     await RemoteLikesService.invalidateCache(cache, NOTE_ID);
   });
+
+  describe("Misskey API path", () => {
+    let httpFetch: ReturnType<typeof mock>;
+    let misskeyResponse: () => Promise<Response>;
+
+    const createMisskeyService = (cacheService?: ICacheService) => {
+      const service = createService(cacheService);
+      (service as unknown as { httpFetch: unknown }).httpFetch = httpFetch;
+      return service;
+    };
+
+    beforeEach(() => {
+      // Note object without a likes collection -> Misskey API fallback
+      noteFetchResult = { success: true, data: {} };
+      misskeyResponse = () =>
+        Promise.resolve(
+          Response.json([
+            { id: "r1", createdAt: "", user: { id: "u1", username: "a", host: null }, type: "🎉" },
+            { id: "r2", createdAt: "", user: { id: "u2", username: "b", host: null }, type: "🎉" },
+          ]),
+        );
+      httpFetch = mock((url: string) => {
+        if (url.endsWith("/api/notes/reactions")) return misskeyResponse();
+        return Promise.resolve(new Response("not found", { status: 404 }));
+      });
+    });
+
+    test("caches remote counts and stores a last-known copy", async () => {
+      const service = createMisskeyService(cache);
+
+      const first = await service.fetchRemoteLikes(NOTE_ID);
+      resetRateLimits();
+      const second = await service.fetchRemoteLikes(NOTE_ID);
+
+      expect(first).toEqual({ counts: { "🎉": 2 }, emojis: {} });
+      expect(second).toEqual(first);
+      expect(httpFetch).toHaveBeenCalledTimes(1);
+      const last = cache.setCalls.find(
+        (c) => c.key === RemoteLikesService.lastKnownCacheKey(NOTE_ID),
+      );
+      expect(last?.ttl).toBe(RemoteLikesService.LAST_KNOWN_CACHE_TTL);
+      expect(RemoteLikesService.LAST_KNOWN_CACHE_TTL).toBe(3600);
+    });
+
+    test("passes a timeout signal to the Misskey API request", async () => {
+      const service = createMisskeyService(cache);
+
+      await service.fetchRemoteLikes(NOTE_ID);
+
+      const init = httpFetch.mock.calls[0]![1] as RequestInit;
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+    });
+
+    test("serves last-known counts when a later fetch fails", async () => {
+      const service = createMisskeyService(cache);
+      await service.fetchRemoteLikes(NOTE_ID);
+
+      // Fresh entry expires, then the remote starts failing
+      cache.advance(RemoteLikesService.SUCCESS_CACHE_TTL + 1);
+      misskeyResponse = () => Promise.resolve(new Response("down", { status: 503 }));
+      resetRateLimits();
+      const failed = await service.fetchRemoteLikes(NOTE_ID);
+      expect(failed).toEqual({ counts: { "🎉": 2 }, emojis: {} });
+      expect(httpFetch).toHaveBeenCalledTimes(2);
+
+      // Negative cache hit also serves last-known counts without fetching
+      resetRateLimits();
+      const negativeHit = await service.fetchRemoteLikes(NOTE_ID);
+      expect(negativeHit).toEqual({ counts: { "🎉": 2 }, emojis: {} });
+      expect(httpFetch).toHaveBeenCalledTimes(2);
+    });
+
+    test("treats a timed-out request as a failure and falls back", async () => {
+      const service = createMisskeyService(cache);
+      await service.fetchRemoteLikes(NOTE_ID);
+
+      cache.advance(RemoteLikesService.SUCCESS_CACHE_TTL + 1);
+      misskeyResponse = () =>
+        Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
+      resetRateLimits();
+      const result = await service.fetchRemoteLikes(NOTE_ID);
+
+      expect(result).toEqual({ counts: { "🎉": 2 }, emojis: {} });
+      const negative = cache.setCalls.at(-1);
+      expect(negative?.key).toBe(RemoteLikesService.cacheKey(NOTE_ID));
+      expect(negative?.ttl).toBe(RemoteLikesService.FAILURE_CACHE_TTL);
+    });
+
+    test("falls back to local counts when no last-known copy exists", async () => {
+      misskeyResponse = () => Promise.resolve(new Response("down", { status: 503 }));
+      const service = createMisskeyService(cache);
+
+      const result = await service.fetchRemoteLikes(NOTE_ID);
+
+      expect(result).toEqual(localCounts);
+    });
+
+    test("falls back to local counts after the last-known copy expires", async () => {
+      const service = createMisskeyService(cache);
+      await service.fetchRemoteLikes(NOTE_ID);
+
+      cache.advance(RemoteLikesService.LAST_KNOWN_CACHE_TTL + 1);
+      misskeyResponse = () => Promise.resolve(new Response("down", { status: 503 }));
+      resetRateLimits();
+      const result = await service.fetchRemoteLikes(NOTE_ID);
+
+      expect(result).toEqual(localCounts);
+    });
+
+    test("invalidateCache keeps the last-known copy", async () => {
+      const service = createMisskeyService(cache);
+      await service.fetchRemoteLikes(NOTE_ID);
+
+      await RemoteLikesService.invalidateCache(cache, NOTE_ID);
+
+      expect(cache.store.has(RemoteLikesService.cacheKey(NOTE_ID))).toBe(false);
+      expect(cache.store.has(RemoteLikesService.lastKnownCacheKey(NOTE_ID))).toBe(true);
+    });
+  });
 });

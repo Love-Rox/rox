@@ -195,6 +195,25 @@ export class RemoteLikesService {
   static readonly FAILURE_CACHE_TTL = 60;
 
   /**
+   * TTL for the last successful remote counts (seconds)
+   * Served when a later fetch fails so Misskey-API notes do not drop to
+   * local-only counts during a remote outage.
+   */
+  static readonly LAST_KNOWN_CACHE_TTL = CacheTTL.LONG;
+
+  /**
+   * Timeout for Misskey API requests (ms)
+   * Matches RemoteFetchService's default so a hung remote cannot stall
+   * requests coalesced onto the same in-flight fetch.
+   */
+  static readonly MISSKEY_API_TIMEOUT = 10000;
+
+  /**
+   * HTTP client for Misskey API requests (overridable in tests)
+   */
+  private httpFetch: typeof safeFetch = safeFetch;
+
+  /**
    * In-flight fetches keyed by note ID.
    * Concurrent requests for the same note share a single remote fetch.
    */
@@ -231,6 +250,16 @@ export class RemoteLikesService {
    */
   static cacheKey(noteId: string): string {
     return `${CachePrefix.REMOTE_LIKES}:${noteId}`;
+  }
+
+  /**
+   * Build the cache key for a note's last successful remote counts
+   *
+   * @param noteId - Local note ID
+   * @returns Cache key
+   */
+  static lastKnownCacheKey(noteId: string): string {
+    return `${CachePrefix.REMOTE_LIKES}:last:${noteId}`;
   }
 
   /**
@@ -387,6 +416,9 @@ export class RemoteLikesService {
         if (cached.status === "remote") {
           return cached.result;
         }
+        if (cached.status === "failed") {
+          return this.fallbackResult(cache, noteId);
+        }
         return this.reactionRepository.countByNoteIdWithEmojis(noteId);
       }
     }
@@ -413,14 +445,56 @@ export class RemoteLikesService {
       });
     }
 
+    // Keep the last remote counts around longer as a fallback for failures.
+    // A synced outcome means counts now live in the database, so drop it.
+    const lastKey = RemoteLikesService.lastKnownCacheKey(noteId);
+    if (cache && outcome.kind === "remote") {
+      await cache
+        .set(lastKey, outcome.result, { ttl: RemoteLikesService.LAST_KNOWN_CACHE_TTL })
+        .catch((err) => {
+          logger.debug({ err, noteId }, "Failed to cache last known remote likes");
+        });
+    } else if (cache && outcome.kind === "synced") {
+      await cache.delete(lastKey).catch(() => {});
+    }
+
     switch (outcome.kind) {
       case "none":
         return null;
       case "remote":
         return outcome.result;
+      case "failed":
+      case "skipped":
+        return this.fallbackResult(cache, noteId);
       default:
         return this.reactionRepository.countByNoteIdWithEmojis(noteId);
     }
+  }
+
+  /**
+   * Result to show when no fresh remote data is available
+   *
+   * Returns the last successful remote counts if they are still cached,
+   * otherwise the local database counts.
+   *
+   * @param cache - Available cache service, or null
+   * @param noteId - Local note ID
+   * @returns Reaction counts and emojis
+   */
+  private async fallbackResult(
+    cache: ICacheService | null,
+    noteId: string,
+  ): Promise<RemoteLikesResult> {
+    if (cache) {
+      const lastKnown = await cache
+        .get<RemoteLikesResult>(RemoteLikesService.lastKnownCacheKey(noteId))
+        .catch(() => null);
+      if (lastKnown) {
+        logger.debug({ noteId }, "Serving last known remote likes");
+        return lastKnown;
+      }
+    }
+    return this.reactionRepository.countByNoteIdWithEmojis(noteId);
   }
 
   /**
@@ -541,7 +615,7 @@ export class RemoteLikesService {
 
       // Try Misskey API endpoint
       const apiUrl = `${url.origin}/api/notes/reactions`;
-      const response = await safeFetch(apiUrl, {
+      const response = await this.httpFetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -551,6 +625,7 @@ export class RemoteLikesService {
           noteId: remoteNoteId,
           limit: 100,
         }),
+        signal: AbortSignal.timeout(RemoteLikesService.MISSKEY_API_TIMEOUT),
       });
 
       if (!response.ok) {
@@ -614,13 +689,14 @@ export class RemoteLikesService {
   ): Promise<Record<string, string>> {
     try {
       const apiUrl = `${baseUrl}/api/emojis`;
-      const response = await safeFetch(apiUrl, {
+      const response = await this.httpFetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "User-Agent": "Rox/1.0 (ActivityPub)",
         },
         body: JSON.stringify({}),
+        signal: AbortSignal.timeout(RemoteLikesService.MISSKEY_API_TIMEOUT),
       });
 
       if (!response.ok) {
