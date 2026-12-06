@@ -67,6 +67,7 @@ reactions.post(
       deliveryService,
       notificationService,
       customEmojiRepository,
+      c.get("followRepository"),
     );
 
     const body = await c.req.json();
@@ -124,6 +125,9 @@ reactions.post(
       noteRepository,
       userRepository,
       deliveryService,
+      undefined,
+      undefined,
+      c.get("followRepository"),
     );
 
     const body = await c.req.json();
