@@ -53,6 +53,6 @@
     "packages/*"
   ],
   "dependencies": {
-    "waku": "^1.0.0-rc.3"
+    "waku": "^1.0.0-rc.5"
   }
 }
