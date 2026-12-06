@@ -60,6 +60,7 @@ export function useEmbeddedNoteReactions(embeddedNote: Note | undefined) {
 
     const { fetchCounts } = getReactionFetchPlan({
       hasIncludedReactions,
+      hasIncludedMyReactions: true,
       isRemoteNote: Boolean(embeddedHost),
       isSignedIn: false, // the viewer's reactions are not shown on embedded notes
     });

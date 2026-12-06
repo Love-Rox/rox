@@ -71,6 +71,8 @@ export interface ReactionFetchPlan {
 export interface ReactionFetchPlanInput {
   /** Whether the note came with `reactions` from the API or stream */
   hasIncludedReactions: boolean;
+  /** Whether the note came with `myReactions` from the API */
+  hasIncludedMyReactions: boolean;
   /** Whether the note is from a remote server */
   isRemoteNote: boolean;
   /** Whether the viewer is signed in */
@@ -89,16 +91,18 @@ export interface ReactionFetchPlanInput {
  * Remote notes still fetch counts with `fetchRemote`, because the included
  * counts only cover reactions stored on this server.
  *
- * Streamed new notes include `reactions` but not `myReactions`; the viewer's
- * reactions are treated as empty in that case.
+ * A missing `myReactions` means "not loaded", not "no reactions": streamed new
+ * notes include `reactions` but not `myReactions`, so signed-in viewers fetch
+ * their own reactions individually in that case.
  *
- * @param input - Whether reactions were included, whether the note is remote, and sign-in state
+ * @param input - Which reaction fields were included, whether the note is remote, and sign-in state
  * @returns Which individual requests are still needed
  *
  * @example
  * ```ts
  * const { fetchCounts, fetchMyReactions } = getReactionFetchPlan({
  *   hasIncludedReactions: note.reactions !== undefined,
+ *   hasIncludedMyReactions: note.myReactions !== undefined,
  *   isRemoteNote: Boolean(note.user.host),
  *   isSignedIn: Boolean(token),
  * });
@@ -106,11 +110,37 @@ export interface ReactionFetchPlanInput {
  */
 export function getReactionFetchPlan({
   hasIncludedReactions,
+  hasIncludedMyReactions,
   isRemoteNote,
   isSignedIn,
 }: ReactionFetchPlanInput): ReactionFetchPlan {
   return {
     fetchCounts: !hasIncludedReactions || isRemoteNote,
-    fetchMyReactions: isSignedIn && !hasIncludedReactions,
+    fetchMyReactions: isSignedIn && !hasIncludedMyReactions,
   };
+}
+
+/**
+ * Returns reaction entries in a stable display order: highest count first,
+ * then by reaction key.
+ *
+ * Reaction counts come from several sources (batched timeline counts,
+ * per-note counts, realtime stream updates) whose key order differs, so the
+ * display order must not depend on object key order.
+ *
+ * @param reactions - Reaction counts keyed by reaction
+ * @returns `[reaction, count]` pairs sorted by count (descending), then key
+ *
+ * @example
+ * ```ts
+ * sortReactionEntries({ "👍": 1, "❤": 3 }); // [["❤", 3], ["👍", 1]]
+ * ```
+ */
+export function sortReactionEntries(reactions: Record<string, number>): [string, number][] {
+  return Object.entries(reactions).sort(([keyA, countA], [keyB, countB]) => {
+    if (countA !== countB) return countB - countA;
+    if (keyA < keyB) return -1;
+    if (keyA > keyB) return 1;
+    return 0;
+  });
 }

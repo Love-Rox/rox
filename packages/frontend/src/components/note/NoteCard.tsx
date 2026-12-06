@@ -121,8 +121,10 @@ function NoteCardComponent({
 
   // Whether the API already included reaction data for this note. Decided from
   // the initial props only: a realtime update can add `reactions` later, but it
-  // carries counts only, not the viewer's own reactions.
+  // carries counts only, not the viewer's own reactions. A missing
+  // `myReactions` (e.g., streamed new notes) means "not loaded yet".
   const [hasIncludedReactions] = useState(() => note.reactions !== undefined);
+  const [hasIncludedMyReactions] = useState(() => note.myReactions !== undefined);
   const includedMyReactions = note.myReactions;
 
   // Callback to load reaction data when card becomes visible.
@@ -133,6 +135,7 @@ function NoteCardComponent({
 
     const { fetchCounts, fetchMyReactions } = getReactionFetchPlan({
       hasIncludedReactions,
+      hasIncludedMyReactions,
       isRemoteNote: Boolean(note.user.host),
       isSignedIn: Boolean(token),
     });
@@ -170,7 +173,14 @@ function NoteCardComponent({
     } catch (error) {
       console.error("Failed to load reaction data:", error);
     }
-  }, [note.id, note.user.host, token, hasIncludedReactions, includedMyReactions]);
+  }, [
+    note.id,
+    note.user.host,
+    token,
+    hasIncludedReactions,
+    hasIncludedMyReactions,
+    includedMyReactions,
+  ]);
 
   // Callback to load remote instance info when card becomes visible
   const loadInstanceInfo = useCallback(async () => {
