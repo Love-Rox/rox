@@ -36,6 +36,23 @@ export interface TimelineEvent {
 }
 
 /**
+ * Audience of a reaction event, derived from the reacted note's visibility.
+ */
+export interface ReactionAudience {
+  /** Note author's user ID (always allowed), or null if unknown */
+  authorId: string | null;
+  /** Note visibility (public, home, followers, specified) */
+  visibility: string;
+  /** Whether the note is local-only (excluded from the global channel) */
+  localOnly: boolean;
+  /**
+   * Connected users (besides the author) allowed to see a non-public note.
+   * Ignored for `public` / `home` notes.
+   */
+  allowedUserIds?: ReadonlySet<string>;
+}
+
+/**
  * Connection metrics for monitoring
  */
 export interface TimelineConnectionMetrics {
@@ -356,8 +373,15 @@ export class TimelineStreamService {
    * Notifies connected clients that a note's reactions have changed.
    * This allows real-time updates of reaction counts without polling.
    *
+   * Delivery is scoped by the note's visibility so that reaction activity on
+   * non-public notes never reaches anonymous or unauthorized subscribers:
+   * - shared `local` channel: only `public` notes
+   * - shared `global` channel: only `public` notes that are not local-only
+   * - per-user home/social channels: everyone for `public`/`home` notes;
+   *   otherwise only the author and `audience.allowedUserIds`
+   *
    * @param noteId - ID of the note that was reacted to
-   * @param noteAuthorId - User ID of the note author (for home/social timelines)
+   * @param audience - Who may receive the event (derived from the note's visibility)
    * @param reaction - The reaction emoji that was added/removed
    * @param action - Whether the reaction was added or removed
    * @param counts - Updated reaction counts for the note
@@ -365,7 +389,7 @@ export class TimelineStreamService {
    */
   pushNoteReacted(
     noteId: string,
-    noteAuthorId: string | null,
+    audience: ReactionAudience,
     reaction: string,
     action: "add" | "remove",
     counts: Record<string, number>,
@@ -376,28 +400,42 @@ export class TimelineStreamService {
       data: { noteId, reaction, action, counts, emojis },
     };
 
-    // Push to local and global timelines
-    this.emitter.emit("local", event);
-    this.emitter.emit("global", event);
+    const { authorId, visibility, localOnly, allowedUserIds } = audience;
+    const isPublic = visibility === "public";
+    const isLinkVisible = isPublic || visibility === "home";
 
-    // Push to home/social timelines of note author's followers
-    if (noteAuthorId) {
-      // Note author sees their own note's reactions in their timeline
-      this.emitter.emit(`home:${noteAuthorId}`, event);
-      this.emitter.emit(`social:${noteAuthorId}`, event);
+    // Shared channels are anonymous: only public notes
+    if (isPublic) {
+      this.emitter.emit("local", event);
+      if (!localOnly) {
+        this.emitter.emit("global", event);
+      }
     }
 
-    // Also broadcast to all connected users (they may have the note in their timeline)
+    const canReceive = (userId: string): boolean =>
+      isLinkVisible || userId === authorId || (allowedUserIds?.has(userId) ?? false);
+
     for (const userId of this.homeUsers.keys()) {
-      if (userId !== noteAuthorId) {
+      if (canReceive(userId)) {
         this.emitter.emit(`home:${userId}`, event);
       }
     }
     for (const userId of this.socialUsers.keys()) {
-      if (userId !== noteAuthorId) {
+      if (canReceive(userId)) {
         this.emitter.emit(`social:${userId}`, event);
       }
     }
+  }
+
+  /**
+   * Get IDs of users with at least one open home or social timeline connection.
+   *
+   * Used to resolve which connected users may receive events for non-public notes.
+   *
+   * @returns Unique user IDs
+   */
+  getConnectedUserIds(): string[] {
+    return [...new Set([...this.homeUsers.keys(), ...this.socialUsers.keys()])];
   }
 
   /**

@@ -11,10 +11,12 @@ import type { IReactionRepository } from "../interfaces/repositories/IReactionRe
 import type { INoteRepository } from "../interfaces/repositories/INoteRepository.js";
 import type { IUserRepository } from "../interfaces/repositories/IUserRepository.js";
 import type { ICustomEmojiRepository } from "../interfaces/repositories/ICustomEmojiRepository.js";
+import type { IFollowRepository } from "../interfaces/repositories/IFollowRepository.js";
 import { type Reaction, generateId } from "shared";
 import type { ActivityPubDeliveryService } from "./ap/ActivityPubDeliveryService.js";
 import type { NotificationService } from "./NotificationService.js";
 import { getTimelineStreamService } from "./TimelineStreamService.js";
+import { canViewNote, isNoteVisibleTo, isPubliclyVisible } from "../lib/noteVisibility.js";
 import { logger } from "../lib/logger.js";
 
 /**
@@ -56,6 +58,9 @@ export class ReactionService {
    * @param deliveryService - ActivityPub delivery service (injected via DI)
    * @param notificationService - Notification service (optional, for notifications)
    * @param customEmojiRepository - Custom emoji repository (optional, for emoji URL lookup)
+   * @param followRepository - Follow repository (optional). Used to deliver real-time
+   *   reaction events on `followers` notes to connected followers; without it only the
+   *   author and mentioned users receive them.
    */
   constructor(
     private readonly reactionRepository: IReactionRepository,
@@ -64,6 +69,7 @@ export class ReactionService {
     private readonly deliveryService: ActivityPubDeliveryService,
     private readonly notificationService?: NotificationService,
     private readonly customEmojiRepository?: ICustomEmojiRepository,
+    private readonly followRepository?: Pick<IFollowRepository, "exists">,
   ) {}
 
   /**
@@ -195,7 +201,7 @@ export class ReactionService {
     }
 
     // Push reaction event to timeline streams for real-time updates
-    this.pushReactionEvent(noteId, note.userId, reaction, "add");
+    this.pushReactionEvent(note, reaction, "add");
 
     return newReaction;
   }
@@ -203,23 +209,61 @@ export class ReactionService {
   /**
    * Push reaction event to timeline streams
    *
-   * @param noteId - Note ID
-   * @param noteAuthorId - Note author's user ID
+   * The event is scoped to the note's audience: anonymous shared channels only
+   * receive events for public notes, and events for `followers` / `specified`
+   * notes only reach connected users who can view the note.
+   *
+   * @param note - The reacted note (visibility fields are used to scope delivery)
    * @param reaction - Reaction emoji
    * @param action - "add" or "remove"
    */
   private async pushReactionEvent(
-    noteId: string,
-    noteAuthorId: string,
+    note: {
+      id: string;
+      userId: string;
+      visibility: string;
+      localOnly?: boolean | null;
+      mentions?: string[] | null;
+      replyId?: string | null;
+    },
     reaction: string,
     action: "add" | "remove",
   ): Promise<void> {
     try {
-      const { counts, emojis } = await this.getReactionCountsWithEmojis(noteId);
+      const { counts, emojis } = await this.getReactionCountsWithEmojis(note.id);
       const streamService = getTimelineStreamService();
-      streamService.pushNoteReacted(noteId, noteAuthorId, reaction, action, counts, emojis);
+
+      let allowedUserIds: Set<string> | undefined;
+      if (!isPubliclyVisible(note)) {
+        allowedUserIds = new Set();
+        for (const userId of streamService.getConnectedUserIds()) {
+          const visible = this.followRepository
+            ? await isNoteVisibleTo(note, userId, {
+                followRepository: this.followRepository,
+                noteRepository: this.noteRepository,
+              })
+            : canViewNote(note, userId, false);
+          if (visible) {
+            allowedUserIds.add(userId);
+          }
+        }
+      }
+
+      streamService.pushNoteReacted(
+        note.id,
+        {
+          authorId: note.userId,
+          visibility: note.visibility,
+          localOnly: note.localOnly ?? false,
+          allowedUserIds,
+        },
+        reaction,
+        action,
+        counts,
+        emojis,
+      );
     } catch (error) {
-      logger.error({ err: error, noteId, reaction }, "Failed to push reaction event");
+      logger.error({ err: error, noteId: note.id, reaction }, "Failed to push reaction event");
     }
   }
 
@@ -270,7 +314,7 @@ export class ReactionService {
 
     // Push reaction event to timeline streams for real-time updates
     if (note) {
-      this.pushReactionEvent(noteId, note.userId, reaction, "remove");
+      this.pushReactionEvent(note, reaction, "remove");
     }
   }
 
