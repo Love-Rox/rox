@@ -11,71 +11,27 @@ import { useState, useEffect, useCallback } from "react";
 import { useAtom } from "jotai";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import {
-  Trash2,
-  Plus,
-  RefreshCw,
-  Smile,
-  Edit2,
-  X,
-  Upload,
-  Download,
-  Globe,
-  Archive,
-  CheckSquare,
-  Square,
-  FolderInput,
-} from "lucide-react";
+import { Plus, RefreshCw, X, CheckSquare } from "lucide-react";
 import { currentUserAtom } from "../../lib/atoms/auth";
 import { useApi } from "../../hooks/useApi";
-import { getProxiedImageUrl } from "../../lib/utils/imageProxy";
-import { Button } from "../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Spinner } from "../../components/ui/Spinner";
 import { InlineError } from "../../components/ui/ErrorMessage";
 import { addToastAtom } from "../../lib/atoms/toast";
 import { AdminLayout } from "../../components/admin/AdminLayout";
-
-interface CustomEmoji {
-  id: string;
-  name: string;
-  category: string | null;
-  aliases: string[];
-  url: string;
-  isSensitive: boolean;
-  license: string | null;
-  host?: string | null;
-}
-
-interface EmojisResponse {
-  emojis: CustomEmoji[];
-  total: number;
-  limit: number;
-  offset: number;
-}
-
-interface CategoriesResponse {
-  categories: string[];
-}
-
-interface RemoteEmojisResponse {
-  emojis: CustomEmoji[];
-  hosts: string[];
-  total: number;
-}
-
-interface ImportResult {
-  success: number;
-  skipped: number;
-  failed: number;
-  details: Array<{
-    name: string;
-    status: "success" | "skipped" | "failed";
-    reason?: string;
-  }>;
-}
-
-type TabType = "local" | "remote" | "import";
+import { EmojiForm } from "../../components/admin/emojis/EmojiForm";
+import { LocalEmojisTab } from "../../components/admin/emojis/LocalEmojisTab";
+import { RemoteEmojisTab } from "../../components/admin/emojis/RemoteEmojisTab";
+import { ImportTab } from "../../components/admin/emojis/ImportTab";
+import { BulkCategoryModal } from "../../components/admin/emojis/BulkCategoryModal";
+import type {
+  CustomEmoji,
+  EmojisResponse,
+  CategoriesResponse,
+  RemoteEmojisResponse,
+  ImportResult,
+  TabType,
+} from "../../components/admin/emojis/types";
 
 export default function AdminEmojisPage() {
   const [, setCurrentUser] = useAtom(currentUserAtom);
@@ -821,787 +777,83 @@ export default function AdminEmojisPage() {
           <CardContent>
             {/* Add/Edit Form */}
             {showAddForm && (
-              <div className="mb-6 p-4 bg-(--bg-tertiary) rounded-lg">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">
-                    {editingEmoji ? <Trans>Edit Emoji</Trans> : <Trans>Add New Emoji</Trans>}
-                  </h3>
-                  <button
-                    onClick={resetForm}
-                    className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      <Trans>Name</Trans> *
-                    </label>
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) =>
-                        setName(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))
-                      }
-                      placeholder={t`emoji_name`}
-                      className="w-full px-3 py-2 border rounded-md"
-                      pattern="[a-z0-9_-]+"
-                    />
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      <Trans>Lowercase letters, numbers, underscores, and hyphens only</Trans>
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      <Trans>Image</Trans> *
-                    </label>
-                    {editingEmoji ? (
-                      <div className="flex items-center gap-2 px-3 py-2 border rounded-md bg-gray-50 dark:bg-gray-700 dark:border-gray-600">
-                        <img
-                          src={getProxiedImageUrl(url) || ""}
-                          alt=""
-                          className="w-6 h-6 object-contain"
-                        />
-                        <span className="text-sm text-gray-500 dark:text-gray-400 truncate">
-                          {url}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed rounded-md cursor-pointer hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors">
-                          <input
-                            type="file"
-                            accept="image/png,image/gif,image/webp"
-                            onChange={handleFileSelect}
-                            className="hidden"
-                            disabled={isUploading}
-                          />
-                          {isUploading ? (
-                            <>
-                              <Spinner size="xs" />
-                              <span className="text-sm">
-                                <Trans>Uploading...</Trans>
-                              </span>
-                            </>
-                          ) : selectedFile ? (
-                            <>
-                              <img
-                                src={getProxiedImageUrl(url) || ""}
-                                alt=""
-                                className="w-6 h-6 object-contain"
-                              />
-                              <span className="text-sm text-green-600">{selectedFile.name}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Upload className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
-                                <Trans>Click to upload (PNG, GIF, WebP, max 256KB)</Trans>
-                              </span>
-                            </>
-                          )}
-                        </label>
-                        {url && !selectedFile && (
-                          <input
-                            type="url"
-                            value={url}
-                            onChange={(e) => setUrl(e.target.value)}
-                            placeholder="https://example.com/emoji.png"
-                            className="w-full px-3 py-2 border rounded-md text-sm"
-                          />
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      <Trans>Category</Trans>
-                    </label>
-                    <input
-                      type="text"
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      placeholder={t`e.g., reactions, animals`}
-                      className="w-full px-3 py-2 border rounded-md"
-                      list="category-list"
-                    />
-                    <datalist id="category-list">
-                      {categories.map((cat) => (
-                        <option key={cat} value={cat} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      <Trans>Aliases</Trans>
-                    </label>
-                    <input
-                      type="text"
-                      value={aliases}
-                      onChange={(e) => setAliases(e.target.value)}
-                      placeholder={t`comma, separated, aliases`}
-                      className="w-full px-3 py-2 border rounded-md"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      <Trans>License</Trans>
-                    </label>
-                    <input
-                      type="text"
-                      value={license}
-                      onChange={(e) => setLicense(e.target.value)}
-                      placeholder={t`e.g., CC BY 4.0`}
-                      className="w-full px-3 py-2 border rounded-md"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="isSensitive"
-                      checked={isSensitive}
-                      onChange={(e) => setIsSensitive(e.target.checked)}
-                      className="w-4 h-4"
-                    />
-                    <label htmlFor="isSensitive" className="text-sm">
-                      <Trans>Sensitive content (NSFW)</Trans>
-                    </label>
-                  </div>
-                </div>
-
-                {/* Preview */}
-                {url && (
-                  <div className="mt-4 p-3 bg-white dark:bg-gray-800 rounded border dark:border-gray-600">
-                    <p className="text-sm font-medium mb-2">
-                      <Trans>Preview</Trans>
-                    </p>
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={getProxiedImageUrl(url) || ""}
-                        alt={`:${name}:`}
-                        className="w-8 h-8 object-contain"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
-                        }}
-                      />
-                      <span className="text-gray-600 dark:text-gray-400">
-                        :{name || "emoji_name"}:
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-4 flex gap-2">
-                  <Button
-                    variant="primary"
-                    onPress={editingEmoji ? handleUpdateEmoji : handleAddEmoji}
-                    isDisabled={isAdding || !name.trim() || (!editingEmoji && !url.trim())}
-                  >
-                    {isAdding ? (
-                      <Spinner size="xs" />
-                    ) : editingEmoji ? (
-                      <Trans>Update Emoji</Trans>
-                    ) : (
-                      <Trans>Add Emoji</Trans>
-                    )}
-                  </Button>
-                  <Button variant="secondary" onPress={resetForm}>
-                    <Trans>Cancel</Trans>
-                  </Button>
-                </div>
-              </div>
+              <EmojiForm
+                editingEmoji={editingEmoji}
+                categories={categories}
+                name={name}
+                setName={setName}
+                url={url}
+                setUrl={setUrl}
+                category={category}
+                setCategory={setCategory}
+                aliases={aliases}
+                setAliases={setAliases}
+                license={license}
+                setLicense={setLicense}
+                isSensitive={isSensitive}
+                setIsSensitive={setIsSensitive}
+                isUploading={isUploading}
+                selectedFile={selectedFile}
+                isAdding={isAdding}
+                onFileSelect={handleFileSelect}
+                onAdd={handleAddEmoji}
+                onUpdate={handleUpdateEmoji}
+                onClose={resetForm}
+              />
             )}
 
             {/* LOCAL EMOJIS TAB */}
             {activeTab === "local" && (
-              <>
-                {/* Bulk Actions Bar */}
-                {isBulkMode && (
-                  <div className="mb-4 p-3 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-lg">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="text-sm font-medium text-primary-700 dark:text-primary-300">
-                        {selectedEmojis.size > 0 ? (
-                          <Trans>{selectedEmojis.size} selected</Trans>
-                        ) : (
-                          <Trans>Click emojis to select</Trans>
-                        )}
-                      </span>
-                      <div className="flex gap-2 ml-auto">
-                        {emojis.length < totalEmojis ? (
-                          <>
-                            <Button variant="secondary" size="sm" onPress={selectAllFiltered}>
-                              <CheckSquare className="w-4 h-4 mr-1" />
-                              <Trans>Select Visible ({filteredEmojis.length})</Trans>
-                            </Button>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onPress={loadAndSelectAll}
-                              isDisabled={isLoadingMore}
-                            >
-                              {isLoadingMore ? (
-                                <Spinner size="xs" />
-                              ) : (
-                                <>
-                                  <CheckSquare className="w-4 h-4 mr-1" />
-                                  <Trans>Select All ({totalEmojis})</Trans>
-                                </>
-                              )}
-                            </Button>
-                          </>
-                        ) : (
-                          <Button variant="secondary" size="sm" onPress={selectAllFiltered}>
-                            <CheckSquare className="w-4 h-4 mr-1" />
-                            <Trans>Select All</Trans>
-                          </Button>
-                        )}
-                        {selectedEmojis.size > 0 && (
-                          <>
-                            <Button variant="secondary" size="sm" onPress={deselectAll}>
-                              <Square className="w-4 h-4 mr-1" />
-                              <Trans>Deselect</Trans>
-                            </Button>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onPress={() => setShowBulkCategoryModal(true)}
-                            >
-                              <FolderInput className="w-4 h-4 mr-1" />
-                              <Trans>Set Category</Trans>
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              onPress={handleBulkDelete}
-                              isDisabled={isBulkDeleting}
-                            >
-                              {isBulkDeleting ? (
-                                <Spinner size="xs" />
-                              ) : (
-                                <>
-                                  <Trash2 className="w-4 h-4 mr-1" />
-                                  <Trans>Delete</Trans>
-                                </>
-                              )}
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Filters */}
-                <div className="mb-4 flex flex-wrap gap-4">
-                  <div className="flex-1 min-w-50">
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={t`Search emojis...`}
-                      className="w-full px-3 py-2 border rounded-md"
-                    />
-                  </div>
-                  <div>
-                    <select
-                      value={filterCategory}
-                      onChange={(e) => setFilterCategory(e.target.value)}
-                      className="px-3 py-2 border rounded-md"
-                    >
-                      <option value="">{t`All Categories`}</option>
-                      {categories.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Emoji List */}
-                {emojis.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Smile className="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
-                    <p className="text-gray-500 dark:text-gray-400">
-                      <Trans>No custom emojis yet</Trans>
-                    </p>
-                    <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
-                      <Trans>Add your first custom emoji to get started</Trans>
-                    </p>
-                  </div>
-                ) : filteredEmojis.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                    <Trans>No emojis match your search</Trans>
-                  </div>
-                ) : (
-                  <div className="space-y-6">
-                    {Object.entries(groupedEmojis)
-                      .sort(([a], [b]) => a.localeCompare(b))
-                      .map(([categoryName, categoryEmojis]) => (
-                        <div key={categoryName}>
-                          <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
-                            {categoryName}
-                          </h3>
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                              <thead className="text-left text-gray-500 dark:text-gray-400 bg-(--bg-tertiary)">
-                                <tr>
-                                  {isBulkMode && <th className="px-3 py-2 w-10"></th>}
-                                  <th className="px-3 py-2 w-16">
-                                    <Trans>Image</Trans>
-                                  </th>
-                                  <th className="px-3 py-2">
-                                    <Trans>Name</Trans>
-                                  </th>
-                                  <th className="px-3 py-2 hidden sm:table-cell">
-                                    <Trans>Aliases</Trans>
-                                  </th>
-                                  <th className="px-3 py-2 hidden md:table-cell">
-                                    <Trans>License</Trans>
-                                  </th>
-                                  <th className="px-3 py-2 w-16 text-center">
-                                    <Trans>NSFW</Trans>
-                                  </th>
-                                  {!isBulkMode && (
-                                    <th className="px-3 py-2 w-20 text-right">
-                                      <Trans>Actions</Trans>
-                                    </th>
-                                  )}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {categoryEmojis.map((emoji) => {
-                                  const isSelected = selectedEmojis.has(emoji.id);
-                                  return (
-                                    <tr
-                                      key={emoji.id}
-                                      onClick={
-                                        isBulkMode
-                                          ? () => toggleEmojiSelection(emoji.id)
-                                          : undefined
-                                      }
-                                      className={`border-t border-(--border-color) transition-colors ${
-                                        isBulkMode
-                                          ? `cursor-pointer ${
-                                              isSelected
-                                                ? "bg-primary-50 dark:bg-primary-900/30"
-                                                : "hover:bg-(--bg-secondary)"
-                                            }`
-                                          : "hover:bg-(--bg-secondary)"
-                                      }`}
-                                    >
-                                      {isBulkMode && (
-                                        <td className="px-3 py-2">
-                                          {isSelected ? (
-                                            <CheckSquare className="w-5 h-5 text-primary-500" />
-                                          ) : (
-                                            <Square className="w-5 h-5 text-gray-400" />
-                                          )}
-                                        </td>
-                                      )}
-                                      <td className="px-3 py-2">
-                                        <img
-                                          src={getProxiedImageUrl(emoji.url) || ""}
-                                          alt={`:${emoji.name}:`}
-                                          className="w-8 h-8 object-contain"
-                                        />
-                                      </td>
-                                      <td className="px-3 py-2 font-mono text-xs">
-                                        :{emoji.name}:
-                                      </td>
-                                      <td className="px-3 py-2 hidden sm:table-cell text-gray-500 dark:text-gray-400 text-xs">
-                                        {emoji.aliases.length > 0 ? emoji.aliases.join(", ") : "-"}
-                                      </td>
-                                      <td className="px-3 py-2 hidden md:table-cell text-gray-500 dark:text-gray-400 text-xs">
-                                        {emoji.license || "-"}
-                                      </td>
-                                      <td className="px-3 py-2 text-center">
-                                        {emoji.isSensitive && (
-                                          <span className="text-xs text-orange-500 bg-orange-100 dark:bg-orange-900/30 px-1.5 py-0.5 rounded">
-                                            NSFW
-                                          </span>
-                                        )}
-                                      </td>
-                                      {!isBulkMode && (
-                                        <td className="px-3 py-2 text-right">
-                                          <div className="flex gap-1 justify-end">
-                                            <button
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleEditEmoji(emoji);
-                                              }}
-                                              className="p-1.5 hover:bg-(--bg-tertiary) rounded"
-                                              title={t`Edit`}
-                                            >
-                                              <Edit2 className="w-4 h-4" />
-                                            </button>
-                                            <button
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleDeleteEmoji(emoji);
-                                              }}
-                                              className="p-1.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
-                                              title={t`Delete`}
-                                            >
-                                              <Trash2 className="w-4 h-4" />
-                                            </button>
-                                          </div>
-                                        </td>
-                                      )}
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                )}
-
-                {/* Stats and Load More */}
-                <div className="mt-6 pt-4 border-t dark:border-gray-700 flex flex-wrap items-center justify-between gap-4">
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
-                    {emojis.length < totalEmojis ? (
-                      <Trans>
-                        Showing {emojis.length} of {totalEmojis} emojis
-                      </Trans>
-                    ) : (
-                      <Trans>Total: {totalEmojis} emojis</Trans>
-                    )}
-                    {categories.length > 0 && (
-                      <span className="ml-4">
-                        <Trans>{categories.length} categories</Trans>
-                      </span>
-                    )}
-                  </div>
-                  {emojis.length < totalEmojis && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onPress={() => loadEmojis(true)}
-                      isDisabled={isLoadingMore}
-                    >
-                      {isLoadingMore ? (
-                        <>
-                          <Spinner size="xs" />
-                          <span className="ml-1">
-                            <Trans>Loading...</Trans>
-                          </span>
-                        </>
-                      ) : (
-                        <Trans>Load All ({totalEmojis - emojis.length} more)</Trans>
-                      )}
-                    </Button>
-                  )}
-                </div>
-              </>
+              <LocalEmojisTab
+                emojis={emojis}
+                filteredEmojis={filteredEmojis}
+                groupedEmojis={groupedEmojis}
+                totalEmojis={totalEmojis}
+                categories={categories}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                filterCategory={filterCategory}
+                setFilterCategory={setFilterCategory}
+                isBulkMode={isBulkMode}
+                selectedEmojis={selectedEmojis}
+                isLoadingMore={isLoadingMore}
+                isBulkDeleting={isBulkDeleting}
+                onSelectAllFiltered={selectAllFiltered}
+                onLoadAndSelectAll={loadAndSelectAll}
+                onDeselectAll={deselectAll}
+                onOpenBulkCategory={() => setShowBulkCategoryModal(true)}
+                onBulkDelete={handleBulkDelete}
+                onToggleSelection={toggleEmojiSelection}
+                onEdit={handleEditEmoji}
+                onDelete={handleDeleteEmoji}
+                onLoadAll={() => loadEmojis(true)}
+              />
             )}
 
             {/* REMOTE EMOJIS TAB */}
             {activeTab === "remote" && (
-              <>
-                <div className="mb-4">
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                    <Trans>
-                      Remote emojis are collected from reactions received from other servers. You
-                      can adopt them as local emojis to use on your instance.
-                    </Trans>
-                  </p>
-
-                  {/* Host filter */}
-                  {remoteHosts.length > 0 && (
-                    <div className="flex gap-4">
-                      <select
-                        value={filterHost}
-                        onChange={(e) => {
-                          setFilterHost(e.target.value);
-                        }}
-                        className="px-3 py-2 border rounded-md"
-                      >
-                        <option value="">{t`All Servers`}</option>
-                        {remoteHosts.map((host) => (
-                          <option key={host} value={host}>
-                            {host}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-
-                {isLoadingRemote ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Spinner size="lg" />
-                  </div>
-                ) : remoteEmojis.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Globe className="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
-                    <p className="text-gray-500 dark:text-gray-400">
-                      <Trans>No remote emojis collected yet</Trans>
-                    </p>
-                    <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
-                      <Trans>
-                        Remote emojis will appear here when users from other servers react with
-                        custom emojis
-                      </Trans>
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead className="text-left text-gray-500 dark:text-gray-400 bg-(--bg-tertiary)">
-                          <tr>
-                            <th className="px-3 py-2 w-16">
-                              <Trans>Image</Trans>
-                            </th>
-                            <th className="px-3 py-2">
-                              <Trans>Name</Trans>
-                            </th>
-                            <th className="px-3 py-2">
-                              <Trans>Host</Trans>
-                            </th>
-                            <th className="px-3 py-2 w-24 text-right">
-                              <Trans>Actions</Trans>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {remoteEmojis
-                            .filter((emoji) => !filterHost || emoji.host === filterHost)
-                            .map((emoji) => (
-                              <tr
-                                key={emoji.id}
-                                className="border-t border-(--border-color) hover:bg-(--bg-secondary) transition-colors"
-                              >
-                                <td className="px-3 py-2">
-                                  <img
-                                    src={getProxiedImageUrl(emoji.url) || ""}
-                                    alt={`:${emoji.name}:`}
-                                    className="w-8 h-8 object-contain"
-                                  />
-                                </td>
-                                <td className="px-3 py-2 font-mono text-xs">:{emoji.name}:</td>
-                                <td className="px-3 py-2 text-gray-500 dark:text-gray-400 text-xs">
-                                  {emoji.host}
-                                </td>
-                                <td className="px-3 py-2 text-right">
-                                  <button
-                                    onClick={() => handleAdoptEmoji(emoji)}
-                                    disabled={adoptingEmoji === emoji.id}
-                                    className="px-2 py-1 text-xs bg-primary-500 hover:bg-primary-600 text-white rounded inline-flex items-center gap-1 disabled:opacity-50"
-                                    title={t`Adopt as local emoji`}
-                                  >
-                                    {adoptingEmoji === emoji.id ? (
-                                      <Spinner size="xs" />
-                                    ) : (
-                                      <Download className="w-3 h-3" />
-                                    )}
-                                    <Trans>Adopt</Trans>
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* Stats */}
-                    <div className="mt-6 pt-4 border-t dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
-                      <Trans>
-                        Total: {remoteEmojis.length} remote emojis from {remoteHosts.length} servers
-                      </Trans>
-                    </div>
-                  </>
-                )}
-              </>
+              <RemoteEmojisTab
+                remoteEmojis={remoteEmojis}
+                remoteHosts={remoteHosts}
+                isLoadingRemote={isLoadingRemote}
+                filterHost={filterHost}
+                setFilterHost={setFilterHost}
+                adoptingEmoji={adoptingEmoji}
+                onAdopt={handleAdoptEmoji}
+              />
             )}
 
             {/* BULK IMPORT TAB */}
             {activeTab === "import" && (
-              <>
-                <div className="mb-6">
-                  <h3 className="font-semibold mb-2">
-                    <Trans>Bulk Import Emojis</Trans>
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                    <Trans>
-                      Upload a ZIP file containing emoji images. You can optionally include a
-                      meta.json file to specify emoji names, categories, and other metadata.
-                    </Trans>
-                  </p>
-
-                  {/* ZIP format info */}
-                  <div className="p-4 bg-(--bg-tertiary) rounded-lg mb-4">
-                    <h4 className="font-medium text-sm mb-2">
-                      <Trans>ZIP Format</Trans>
-                    </h4>
-                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
-                      <li>
-                        <Trans>Supported formats: PNG, GIF, WebP, APNG</Trans>
-                      </li>
-                      <li>
-                        <Trans>Maximum file size per emoji: 256KB</Trans>
-                      </li>
-                      <li>
-                        <Trans>Maximum ZIP size: 50MB</Trans>
-                      </li>
-                      <li>
-                        <Trans>
-                          Emoji names are derived from filenames if no meta.json is provided
-                        </Trans>
-                      </li>
-                    </ul>
-
-                    <div className="mt-3 p-3 bg-white dark:bg-gray-800 rounded border dark:border-gray-600">
-                      <p className="text-xs font-mono text-gray-600 dark:text-gray-400 mb-1">
-                        meta.json (optional):
-                      </p>
-                      <pre className="text-xs font-mono text-gray-500 dark:text-gray-500 overflow-x-auto">
-                        {`[
-  {
-    "name": "emoji_name",
-    "file": "emoji_name.png",
-    "category": "reactions",
-    "aliases": ["alias1", "alias2"],
-    "license": "CC BY 4.0",
-    "isSensitive": false
-  }
-]`}
-                      </pre>
-                    </div>
-                  </div>
-
-                  {/* Upload area */}
-                  <label
-                    className={`flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
-                      isDragging
-                        ? "border-primary-500 bg-primary-50 dark:bg-primary-900/30"
-                        : "hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/30"
-                    }`}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                  >
-                    <input
-                      type="file"
-                      accept=".zip"
-                      onChange={handleZipImport}
-                      className="hidden"
-                      disabled={isImporting}
-                    />
-                    {isImporting ? (
-                      <>
-                        <Spinner size="lg" />
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          <Trans>Importing emojis...</Trans>
-                        </span>
-                      </>
-                    ) : isDragging ? (
-                      <>
-                        <Archive className="w-12 h-12 text-primary-500" />
-                        <span className="text-sm text-primary-500 font-medium">
-                          <Trans>Drop ZIP file here</Trans>
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Archive className="w-12 h-12 text-gray-400 dark:text-gray-500" />
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          <Trans>Click to select a ZIP file or drag and drop</Trans>
-                        </span>
-                      </>
-                    )}
-                  </label>
-                </div>
-
-                {/* Import results */}
-                {importResult && (
-                  <div className="p-4 bg-(--bg-tertiary) rounded-lg">
-                    <h4 className="font-medium mb-3">
-                      <Trans>Import Results</Trans>
-                    </h4>
-                    <div className="flex gap-4 mb-4">
-                      <div className="text-center px-4 py-2 bg-green-100 dark:bg-green-900/30 rounded">
-                        <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                          {importResult.success}
-                        </div>
-                        <div className="text-xs text-green-600 dark:text-green-400">
-                          <Trans>Added</Trans>
-                        </div>
-                      </div>
-                      <div className="text-center px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 rounded">
-                        <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                          {importResult.skipped}
-                        </div>
-                        <div className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <Trans>Skipped</Trans>
-                        </div>
-                      </div>
-                      <div className="text-center px-4 py-2 bg-red-100 dark:bg-red-900/30 rounded">
-                        <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-                          {importResult.failed}
-                        </div>
-                        <div className="text-xs text-red-600 dark:text-red-400">
-                          <Trans>Failed</Trans>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Details */}
-                    {importResult.details.length > 0 && (
-                      <div className="max-h-48 overflow-y-auto">
-                        <table className="w-full text-sm">
-                          <thead className="text-left text-gray-500 dark:text-gray-400">
-                            <tr>
-                              <th className="pb-2">
-                                <Trans>Emoji</Trans>
-                              </th>
-                              <th className="pb-2">
-                                <Trans>Status</Trans>
-                              </th>
-                              <th className="pb-2">
-                                <Trans>Reason</Trans>
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {importResult.details.map((detail, index) => (
-                              <tr key={index} className="border-t dark:border-gray-700">
-                                <td className="py-1">:{detail.name}:</td>
-                                <td className="py-1">
-                                  <span
-                                    className={`text-xs px-2 py-0.5 rounded ${
-                                      detail.status === "success"
-                                        ? "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
-                                        : detail.status === "skipped"
-                                          ? "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                          : "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400"
-                                    }`}
-                                  >
-                                    {detail.status}
-                                  </span>
-                                </td>
-                                <td className="py-1 text-gray-500 dark:text-gray-400">
-                                  {detail.reason || "-"}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
+              <ImportTab
+                isImporting={isImporting}
+                isDragging={isDragging}
+                importResult={importResult}
+                onZipImport={handleZipImport}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              />
             )}
           </CardContent>
         </Card>
@@ -1609,74 +861,18 @@ export default function AdminEmojisPage() {
 
       {/* Bulk Category Modal */}
       {showBulkCategoryModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">
-                <Trans>Set Category</Trans>
-              </h3>
-              <button
-                onClick={() => {
-                  setShowBulkCategoryModal(false);
-                  setBulkCategory("");
-                }}
-                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-              <Trans>Set category for {selectedEmojis.size} selected emojis</Trans>
-            </p>
-
-            <div className="mb-4">
-              <label className="block text-sm font-medium mb-1">
-                <Trans>Category</Trans>
-              </label>
-              <div className="flex gap-2">
-                <select
-                  value={bulkCategory}
-                  onChange={(e) => setBulkCategory(e.target.value)}
-                  className="flex-1 px-3 py-2 border rounded-md dark:bg-gray-700 dark:border-gray-600"
-                >
-                  <option value="">{t`Uncategorized`}</option>
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  value={bulkCategory}
-                  onChange={(e) => setBulkCategory(e.target.value)}
-                  placeholder={t`Or enter new category`}
-                  className="flex-1 px-3 py-2 border rounded-md dark:bg-gray-700 dark:border-gray-600"
-                />
-              </div>
-            </div>
-
-            <div className="flex gap-2 justify-end">
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  setShowBulkCategoryModal(false);
-                  setBulkCategory("");
-                }}
-              >
-                <Trans>Cancel</Trans>
-              </Button>
-              <Button
-                variant="primary"
-                onPress={handleBulkCategoryUpdate}
-                isDisabled={isBulkUpdating}
-              >
-                {isBulkUpdating ? <Spinner size="xs" /> : <Trans>Apply</Trans>}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <BulkCategoryModal
+          selectedEmojis={selectedEmojis}
+          categories={categories}
+          bulkCategory={bulkCategory}
+          setBulkCategory={setBulkCategory}
+          isBulkUpdating={isBulkUpdating}
+          onClose={() => {
+            setShowBulkCategoryModal(false);
+            setBulkCategory("");
+          }}
+          onApply={handleBulkCategoryUpdate}
+        />
       )}
     </AdminLayout>
   );
