@@ -143,3 +143,12 @@ See `.claude/workflows/github-workflow.md` for the complete issue-driven develop
 - `docs/implementation/archive/` - Completed task summaries
 - `docs/project/v1.md` - Original specification (Japanese)
 - `docs/project/v1.en.md` - Original specification (English)
+
+## チーム開発（taskboard + Agent Teams）
+
+- 人間とAIが共有するタスクボードがMCPサーバー `taskboard` として接続されている。ボードのツールを呼ぶときは `as` に自分の名前（リードは "lead"、メンバーはチームメイト名）を入れる。
+- チーム内の作業分担は Agent Teams の共有タスクリスト（TaskCreate / TaskUpdate）で行う。内容は hooks で自動的にボードへ反映される。
+- 人間や別セッションが起票したタスク・バグはボードにある。手が空くと hooks が自動で次のボードのタスクを割り当てる。
+- 各メンバーは必ず自分の git worktree（`../wt-<名前>`）で作業し、1タスク1PRにする。
+- 人間の判断が必要なときは推測せず `board_ask_human` を使い、回答を待たずに別の作業へ移る。回答は `board_read_messages` で届く。
+- マージは人間が行う（許可がボードに書かれた場合を除く）。

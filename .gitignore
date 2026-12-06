@@ -46,6 +46,12 @@ bun.lockb
 !.claude/instruction.md
 !.claude/rules/
 !.claude/workflows/
+# claude-taskboard (worktree / Remote Control sessions read committed files only)
+!.claude/settings.json
+!.claude/taskboard.json
+!.claude/agents/
+!.claude/hooks/
+!.claude/skills/
 *.suo
 *.ntvs*
 *.njsproj
