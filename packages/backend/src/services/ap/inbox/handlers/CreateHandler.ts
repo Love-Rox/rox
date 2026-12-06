@@ -12,6 +12,7 @@ import type { Activity, HandlerContext, HandlerResult } from "../types.js";
 import { BaseHandler } from "./BaseHandler.js";
 import { getTimelineStreamService } from "../../../TimelineStreamService.js";
 import { extractRefUri, isHttpUrl, isSameOrigin } from "../../../../utils/federationUrl.js";
+import { isPubliclyVisible } from "../../../../lib/noteVisibility.js";
 
 /**
  * Handler for Create activities
@@ -102,20 +103,21 @@ export class CreateHandler extends BaseHandler {
           if (localFollowerIds.length > 0 || pushToGlobal) {
             // Create note with user and file data for WebSocket push
             // Include both 'name' and 'displayName' for frontend compatibility
-            const noteWithUser = {
+            const noteWithUser: Record<string, unknown> = {
               ...(await this.hydrateFiles(c, note)),
-              user: author
-                ? {
-                    id: author.id,
-                    username: author.username,
-                    name: author.displayName || author.username,
-                    displayName: author.displayName,
-                    avatarUrl: author.avatarUrl,
-                    host: author.host,
-                    profileEmojis: author.profileEmojis,
-                  }
-                : null,
+              user: author ? this.toStreamUser(author) : null,
             };
+
+            // Embed replied-to / renoted notes so streamed quotes and replies render
+            // without a reload (same as NoteService.pushToTimelineStreams)
+            if (note.replyId) {
+              const reply = await this.hydrateReferencedNote(c, note.replyId);
+              if (reply) noteWithUser.reply = reply;
+            }
+            if (note.renoteId) {
+              const renote = await this.hydrateReferencedNote(c, note.renoteId);
+              if (renote) noteWithUser.renote = renote;
+            }
 
             const streamService = getTimelineStreamService();
 
@@ -159,6 +161,65 @@ export class CreateHandler extends BaseHandler {
     } catch (err) {
       this.warn(`Failed to check for existing note: ${err}`);
       return true;
+    }
+  }
+
+  /**
+   * Map a user record to the author shape expected by streamed notes.
+   *
+   * Includes both `name` and `displayName` for frontend compatibility.
+   *
+   * @param user - User record
+   * @returns Author object embedded as `note.user`
+   */
+  private toStreamUser(user: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+    host: string | null;
+    profileEmojis: unknown;
+  }) {
+    return {
+      id: user.id,
+      username: user.username,
+      name: user.displayName || user.username,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
+      host: user.host,
+      profileEmojis: user.profileEmojis,
+    };
+  }
+
+  /**
+   * Load a replied-to or renoted note, with files and author, for embedding
+   * in a streamed note.
+   *
+   * Stream channels are shared with anonymous subscribers, so only notes that
+   * are visible to everyone are embedded. Lookup failures are ignored.
+   *
+   * @param c - Hono context
+   * @param noteId - ID of the referenced note
+   * @returns The hydrated note, or `null` if missing, not public, or on error
+   */
+  private async hydrateReferencedNote(
+    c: Context,
+    noteId: string,
+  ): Promise<Record<string, unknown> | null> {
+    try {
+      const referenced = await this.getNoteRepository(c).findById(noteId);
+      if (!referenced || !isPubliclyVisible(referenced)) return null;
+
+      const referencedUser = await this.getUserRepository(c).findById(referenced.userId);
+      if (!referencedUser) return null;
+
+      return {
+        ...(await this.hydrateFiles(c, referenced as Note)),
+        user: this.toStreamUser(referencedUser),
+      };
+    } catch (err) {
+      this.warn(`Failed to hydrate referenced note ${noteId}: ${err}`);
+      return null;
     }
   }
 

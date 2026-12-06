@@ -268,6 +268,9 @@ describe("CreateHandler", () => {
       localOnly?: boolean;
       authorHost?: string | null;
       existing?: boolean;
+      renoteId?: string;
+      replyId?: string;
+      referenced?: Record<string, { userId: string; visibility: string; fileIds?: string[] }>;
     }) => {
       const map = new Map<string, any>();
       map.set("remoteNoteService", {
@@ -279,22 +282,39 @@ describe("CreateHandler", () => {
             visibility: opts.visibility ?? "public",
             localOnly: opts.localOnly ?? false,
             fileIds: ["file-1"],
+            renoteId: opts.renoteId ?? null,
+            replyId: opts.replyId ?? null,
           }),
         ),
       });
       map.set("noteRepository", {
         findByUri: mock(() => Promise.resolve(opts.existing ? { id: "note-g1" } : null)),
+        findById: mock((id: string) => {
+          const ref = opts.referenced?.[id];
+          return Promise.resolve(ref ? { id, fileIds: [], ...ref } : null);
+        }),
       });
       map.set("userRepository", {
-        findById: mock(() =>
-          Promise.resolve({
-            id: "remote-user-1",
-            username: "remoteuser",
-            displayName: "Remote",
-            avatarUrl: null,
-            host: opts.authorHost === undefined ? "remote.example.com" : opts.authorHost,
-            profileEmojis: [],
-          }),
+        findById: mock((id: string) =>
+          Promise.resolve(
+            id === "remote-user-1"
+              ? {
+                  id: "remote-user-1",
+                  username: "remoteuser",
+                  displayName: "Remote",
+                  avatarUrl: null,
+                  host: opts.authorHost === undefined ? "remote.example.com" : opts.authorHost,
+                  profileEmojis: [],
+                }
+              : {
+                  id,
+                  username: id,
+                  displayName: null,
+                  avatarUrl: null,
+                  host: null,
+                  profileEmojis: [],
+                },
+          ),
         ),
       });
       map.set("followRepository", { findByFolloweeId: mock(() => Promise.resolve([])) });
@@ -347,6 +367,60 @@ describe("CreateHandler", () => {
       setup({ authorHost: null });
       await handler.handle(activity, mockContext);
       expect(globalEvents).toHaveLength(0);
+    });
+
+    test("embeds a public renoted note so streamed quotes render", async () => {
+      setup({
+        renoteId: "quoted-1",
+        referenced: {
+          "quoted-1": { userId: "local-alice", visibility: "public", fileIds: ["file-1"] },
+        },
+      });
+      await handler.handle(activity, mockContext);
+
+      expect(globalEvents).toHaveLength(1);
+      const data = globalEvents[0]!.data as any;
+      expect(data.renote.id).toBe("quoted-1");
+      expect(data.renote.user.username).toBe("local-alice");
+      expect(data.renote.files.map((f: any) => f.id)).toEqual(["file-1"]);
+    });
+
+    test("embeds a public replied-to note", async () => {
+      setup({
+        replyId: "parent-1",
+        referenced: { "parent-1": { userId: "local-bob", visibility: "home" } },
+      });
+      await handler.handle(activity, mockContext);
+
+      const data = globalEvents[0]!.data as any;
+      expect(data.reply.id).toBe("parent-1");
+      expect(data.reply.user.username).toBe("local-bob");
+    });
+
+    test("does not embed referenced notes that are not publicly visible", async () => {
+      setup({
+        renoteId: "secret-1",
+        replyId: "secret-2",
+        referenced: {
+          "secret-1": { userId: "local-alice", visibility: "followers" },
+          "secret-2": { userId: "local-bob", visibility: "specified" },
+        },
+      });
+      await handler.handle(activity, mockContext);
+
+      expect(globalEvents).toHaveLength(1);
+      const data = globalEvents[0]!.data as any;
+      expect(data.renote).toBeUndefined();
+      expect(data.reply).toBeUndefined();
+      expect(data.renoteId).toBe("secret-1");
+    });
+
+    test("still streams the note when the referenced note is missing", async () => {
+      setup({ renoteId: "gone-1", referenced: {} });
+      await handler.handle(activity, mockContext);
+
+      expect(globalEvents).toHaveLength(1);
+      expect((globalEvents[0]!.data as any).renote).toBeUndefined();
     });
   });
 });
