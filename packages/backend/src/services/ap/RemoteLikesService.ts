@@ -16,6 +16,57 @@ import type { ICustomEmojiRepository } from "../../interfaces/repositories/ICust
 import { generateId } from "shared";
 import { logger } from "../../lib/logger.js";
 import { safeFetch } from "../../lib/safeFetch.js";
+import type { ICacheService } from "../../interfaces/ICacheService.js";
+import { CacheTTL, CachePrefix } from "../../adapters/cache/DragonflyCacheAdapter.js";
+
+/**
+ * Reaction counts and custom emoji URLs for a note
+ */
+export interface RemoteLikesResult {
+  /** Reaction counts keyed by reaction (Unicode emoji or `:name:`) */
+  counts: Record<string, number>;
+  /** Custom emoji image URLs keyed by `:name:` */
+  emojis: Record<string, string>;
+}
+
+/**
+ * Value stored in the cache for a note's remote likes fetch.
+ *
+ * - `synced`: remote likes were stored in the local database, so the
+ *   answer is read from the database on every request (stays fresh when
+ *   local users react).
+ * - `remote`: counts aggregated from the remote server (Misskey API path)
+ *   that are not stored locally.
+ * - `failed`: the remote fetch failed; short-lived negative cache.
+ */
+type CachedRemoteLikes =
+  | { status: "synced" }
+  | { status: "remote"; result: RemoteLikesResult }
+  | { status: "failed" };
+
+/**
+ * Outcome of an uncached remote likes fetch
+ */
+type FetchOutcome =
+  /** Not a remote note (or invalid URI): return null, do not cache */
+  | { kind: "none" }
+  /** No remote request was made (DM, rate limited): local counts, do not cache */
+  | { kind: "skipped" }
+  | { kind: "synced" }
+  | { kind: "remote"; result: RemoteLikesResult }
+  | { kind: "failed" };
+
+/**
+ * Outcome of the Misskey reactions API fallback
+ */
+type MisskeyOutcome =
+  | { kind: "remote"; result: RemoteLikesResult }
+  /** Request succeeded but the note has no reactions */
+  | { kind: "empty" }
+  /** Not a Misskey-compatible server (or not a Misskey-style note URI) */
+  | { kind: "unsupported" }
+  /** Network error, timeout, 5xx or unparsable response */
+  | { kind: "failed" };
 
 /**
  * ActivityPub Collection interface (OrderedCollection or Collection)
@@ -133,6 +184,28 @@ export class RemoteLikesService {
   private static readonly MAX_FAILURES = 5;
 
   /**
+   * TTL for successful remote likes fetches (seconds)
+   */
+  static readonly SUCCESS_CACHE_TTL = CacheTTL.MEDIUM;
+
+  /**
+   * TTL for failed remote likes fetches (seconds)
+   * Short negative cache so a broken remote is retried soon.
+   */
+  static readonly FAILURE_CACHE_TTL = 60;
+
+  /**
+   * In-flight fetches keyed by note ID.
+   * Concurrent requests for the same note share a single remote fetch.
+   */
+  private static inFlight: Map<string, Promise<RemoteLikesResult | null>> = new Map();
+
+  /**
+   * Cache service for remote likes results (optional)
+   */
+  private cacheService: ICacheService | null;
+
+  /**
    * HTTP Signature configuration for authenticated fetches
    */
   private signatureConfig?: SignatureConfig;
@@ -143,9 +216,43 @@ export class RemoteLikesService {
     private userRepository: IUserRepository,
     private customEmojiRepository?: ICustomEmojiRepository,
     signatureConfig?: SignatureConfig,
+    cacheService?: ICacheService,
   ) {
     this.fetchService = new RemoteFetchService();
     this.signatureConfig = signatureConfig;
+    this.cacheService = cacheService ?? null;
+  }
+
+  /**
+   * Build the cache key for a note's remote likes
+   *
+   * @param noteId - Local note ID
+   * @returns Cache key
+   */
+  static cacheKey(noteId: string): string {
+    return `${CachePrefix.REMOTE_LIKES}:${noteId}`;
+  }
+
+  /**
+   * Drop the cached remote likes for a note
+   *
+   * Call this when a local user adds or removes a reaction on a remote note
+   * so the next request does not show counts captured before the change.
+   * Errors are swallowed; a missing cache is a no-op.
+   *
+   * @param cacheService - Cache service (may be undefined when not configured)
+   * @param noteId - Local note ID
+   */
+  static async invalidateCache(
+    cacheService: ICacheService | undefined | null,
+    noteId: string,
+  ): Promise<void> {
+    if (!cacheService?.isAvailable()) return;
+    try {
+      await cacheService.delete(RemoteLikesService.cacheKey(noteId));
+    } catch (error) {
+      logger.debug({ err: error, noteId }, "Failed to invalidate remote likes cache");
+    }
   }
 
   /**
@@ -246,22 +353,95 @@ export class RemoteLikesService {
    * // => { counts: { "👍": 5, ":custom:": 2 }, emojis: { ":custom:": "https://..." } }
    * ```
    */
-  async fetchRemoteLikes(noteId: string): Promise<{
-    counts: Record<string, number>;
-    emojis: Record<string, string>;
-  } | null> {
+  async fetchRemoteLikes(noteId: string): Promise<RemoteLikesResult | null> {
+    const inFlight = RemoteLikesService.inFlight.get(noteId);
+    if (inFlight) {
+      return inFlight;
+    }
+
+    const promise = this.fetchRemoteLikesCached(noteId).finally(() => {
+      RemoteLikesService.inFlight.delete(noteId);
+    });
+    RemoteLikesService.inFlight.set(noteId, promise);
+    return promise;
+  }
+
+  /**
+   * Serve remote likes from the cache, fetching from the remote server on a miss
+   *
+   * Successful fetches are cached for {@link RemoteLikesService.SUCCESS_CACHE_TTL}
+   * seconds and failures for {@link RemoteLikesService.FAILURE_CACHE_TTL} seconds.
+   * Without an available cache this behaves exactly like an uncached fetch.
+   *
+   * @param noteId - Local note ID
+   * @returns Reaction counts and emojis, or null if the note is not remote
+   */
+  private async fetchRemoteLikesCached(noteId: string): Promise<RemoteLikesResult | null> {
+    const cache = this.cacheService?.isAvailable() ? this.cacheService : null;
+    const key = RemoteLikesService.cacheKey(noteId);
+
+    if (cache) {
+      const cached = await cache.get<CachedRemoteLikes>(key).catch(() => null);
+      if (cached) {
+        logger.debug({ noteId, status: cached.status }, "Remote likes cache hit");
+        if (cached.status === "remote") {
+          return cached.result;
+        }
+        return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+      }
+    }
+
+    const outcome = await this.fetchRemoteLikesUncached(noteId);
+
+    let entry: CachedRemoteLikes | null = null;
+    let ttl: number = RemoteLikesService.SUCCESS_CACHE_TTL;
+    switch (outcome.kind) {
+      case "synced":
+        entry = { status: "synced" };
+        break;
+      case "remote":
+        entry = { status: "remote", result: outcome.result };
+        break;
+      case "failed":
+        entry = { status: "failed" };
+        ttl = RemoteLikesService.FAILURE_CACHE_TTL;
+        break;
+    }
+    if (cache && entry) {
+      await cache.set(key, entry, { ttl }).catch((err) => {
+        logger.debug({ err, noteId }, "Failed to cache remote likes");
+      });
+    }
+
+    switch (outcome.kind) {
+      case "none":
+        return null;
+      case "remote":
+        return outcome.result;
+      default:
+        return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+    }
+  }
+
+  /**
+   * Fetch likes from the remote server without consulting the cache
+   *
+   * @param noteId - Local note ID
+   * @returns What happened, used to decide what to cache
+   */
+  private async fetchRemoteLikesUncached(noteId: string): Promise<FetchOutcome> {
     // Get the note
     const note = await this.noteRepository.findById(noteId);
     if (!note || !note.uri) {
       logger.debug({ noteId }, "Note not found or is not a remote note");
-      return null;
+      return { kind: "none" };
     }
 
     // Skip fetching for direct messages (specified visibility)
     // These are private and will return 404 from remote servers
     if (note.visibility === "specified") {
       logger.debug({ noteId }, "Skipping remote fetch for direct message");
-      return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+      return { kind: "skipped" };
     }
 
     // Extract host from note URI for rate limiting
@@ -270,13 +450,13 @@ export class RemoteLikesService {
       host = new URL(note.uri).hostname;
     } catch {
       logger.debug({ noteUri: note.uri }, "Invalid note URI");
-      return null;
+      return { kind: "none" };
     }
 
     // Check rate limit before making request
     if (this.shouldSkipHost(host)) {
-      // Return local counts when rate limited
-      return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+      // Return local counts when rate limited (nothing was fetched, so do not cache)
+      return { kind: "skipped" };
     }
 
     // Fetch the note object from remote server to get likes collection URL
@@ -298,7 +478,7 @@ export class RemoteLikesService {
         is404 ? "Remote note not found (possibly deleted)" : "Failed to fetch remote note",
       );
       // Return local counts on failure instead of null
-      return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+      return { kind: "failed" };
     }
 
     // Record success
@@ -308,13 +488,19 @@ export class RemoteLikesService {
     const likesUrl = this.getLikesUrl(noteResult.data);
     if (!likesUrl) {
       // No ActivityPub likes collection - try Misskey API fallback
-      const misskeyResult = await this.fetchMisskeyReactions(note.uri, noteId);
-      if (misskeyResult) {
-        return misskeyResult;
+      const misskeyOutcome = await this.fetchMisskeyReactions(note.uri);
+      switch (misskeyOutcome.kind) {
+        case "remote":
+          return { kind: "remote", result: misskeyOutcome.result };
+        case "failed":
+          return { kind: "failed" };
+        case "empty":
+          return { kind: "synced" };
+        case "unsupported":
+          logger.debug({ noteUri: note.uri }, "No likes collection found for note");
+          // Return existing local counts if no remote likes available
+          return { kind: "synced" };
       }
-      logger.debug({ noteUri: note.uri }, "No likes collection found for note");
-      // Return existing local counts if no remote likes available
-      return this.reactionRepository.countByNoteIdWithEmojis(noteId);
     }
 
     // Fetch likes collection (also with signature for secure servers)
@@ -323,14 +509,14 @@ export class RemoteLikesService {
     });
     if (!likesResult.success || !likesResult.data) {
       logger.warn({ likesUrl, err: likesResult.error }, "Failed to fetch likes collection");
-      return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+      return { kind: "failed" };
     }
 
     // Process likes and store them
     await this.processLikesCollection(noteId, likesResult.data);
 
-    // Return updated counts from local database
-    return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+    // Counts are read from the local database by the caller
+    return { kind: "synced" };
   }
 
   /**
@@ -340,13 +526,9 @@ export class RemoteLikesService {
    * their proprietary API as a fallback.
    *
    * @param noteUri - Remote note URI
-   * @param noteId - Local note ID
-   * @returns Reaction counts and emojis, or null if not a Misskey instance
+   * @returns Reaction counts and emojis, or why none were obtained
    */
-  private async fetchMisskeyReactions(
-    noteUri: string,
-    noteId: string,
-  ): Promise<{ counts: Record<string, number>; emojis: Record<string, string> } | null> {
+  private async fetchMisskeyReactions(noteUri: string): Promise<MisskeyOutcome> {
     try {
       // Parse note URI to get base URL and note ID
       const url = new URL(noteUri);
@@ -354,7 +536,7 @@ export class RemoteLikesService {
       const remoteNoteId = pathParts[pathParts.length - 1];
 
       if (!remoteNoteId || !pathParts.includes("notes")) {
-        return null;
+        return { kind: "unsupported" };
       }
 
       // Try Misskey API endpoint
@@ -372,12 +554,13 @@ export class RemoteLikesService {
       });
 
       if (!response.ok) {
-        return null;
+        // 5xx means the server is having trouble; 4xx means no such API
+        return response.status >= 500 ? { kind: "failed" } : { kind: "unsupported" };
       }
 
       const reactions = (await response.json()) as MisskeyReaction[];
       if (!Array.isArray(reactions) || reactions.length === 0) {
-        return this.reactionRepository.countByNoteIdWithEmojis(noteId);
+        return { kind: "empty" };
       }
 
       logger.debug({ count: reactions.length, noteUri }, "Fetched reactions from Misskey API");
@@ -408,10 +591,10 @@ export class RemoteLikesService {
         emojis = await this.fetchMisskeyEmojiUrls(url.origin, customEmojiNames);
       }
 
-      return { counts, emojis };
+      return { kind: "remote", result: { counts, emojis } };
     } catch (error) {
       logger.debug({ err: error }, "Failed to fetch Misskey reactions");
-      return null;
+      return { kind: "failed" };
     }
   }
 
