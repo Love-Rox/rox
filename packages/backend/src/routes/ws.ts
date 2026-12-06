@@ -337,7 +337,6 @@ ws.get(
         const streamService = getTimelineStreamService();
 
         // Subscribe to local timeline (includes public notes)
-        // TODO: Implement separate global stream for remote notes
         unsubscribe = streamService.subscribeLocal((event) => {
           try {
             ws.send(JSON.stringify({ event: event.type, data: event.data }));
