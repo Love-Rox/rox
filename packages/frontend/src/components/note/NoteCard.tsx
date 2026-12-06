@@ -68,13 +68,15 @@ function NoteCardComponent({
   note,
   onDelete: _onDelete,
   onNoteDeleted: _onNoteDeleted,
-  onReplyCreated: _onReplyCreated,
+  onReplyCreated,
   showDetailedTimestamp: _showDetailedTimestamp,
   isHighlighted = false,
 }: NoteCardProps) {
   const [showCw, setShowCw] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
   const [showReplyComposer, setShowReplyComposer] = useState(false);
+  // Displayed reply count: bumped locally after an inline reply, re-synced from note props
+  const [repliesCount, setRepliesCount] = useState(note.repliesCount || 0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showReportDialog, setShowReportDialog] = useState(false);
@@ -97,6 +99,11 @@ function NoteCardComponent({
   const cardRef = useRef<HTMLDivElement>(null);
   const hasLoadedReactionData = useRef(false);
   const hasLoadedInstanceInfo = useRef(false);
+
+  // Sync local reply count when the parent provides updated note data
+  useEffect(() => {
+    setRepliesCount(note.repliesCount || 0);
+  }, [note.repliesCount]);
 
   // Callback to load reaction data when card becomes visible
   const loadReactionData = useCallback(async () => {
@@ -632,11 +639,11 @@ function NoteCardComponent({
             size="sm"
             onPress={() => setShowReplyComposer(!showReplyComposer)}
             className="text-gray-600 dark:text-gray-400 hover:text-primary-600 min-w-15 flex items-center gap-1"
-            aria-label={`Reply to post. ${note.repliesCount || 0} ${note.repliesCount === 1 ? "reply" : "replies"}`}
+            aria-label={`Reply to post. ${repliesCount} ${repliesCount === 1 ? "reply" : "replies"}`}
             aria-expanded={showReplyComposer}
           >
             <MessageCircle className="w-4 h-4" />
-            <span>{note.repliesCount || 0}</span>
+            <span>{repliesCount}</span>
           </Button>
           <Button
             variant="ghost"
@@ -730,6 +737,8 @@ function NoteCardComponent({
               replyTo={`@${note.user.username}`}
               onNoteCreated={() => {
                 setShowReplyComposer(false);
+                setRepliesCount((prev) => prev + 1);
+                void onReplyCreated?.();
               }}
             />
           </div>
