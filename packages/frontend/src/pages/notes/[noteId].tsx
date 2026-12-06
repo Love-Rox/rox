@@ -37,8 +37,8 @@ export default async function NoteDetailPage({ noteId }: PageProps<"/notes/[note
   // Generate OGP meta tags if note data is available
   // Use public URL for OGP meta tags (not internal Docker URL)
   const baseUrl = process.env.URL || "https://rox.love-rox.cc";
-  const instanceName = "Rox Origin"; // TODO: Fetch from instance settings
-  const themeColor = "#f97316"; // TODO: Fetch from instance settings
+  const instanceName = "Rox Origin";
+  const themeColor = "#f97316";
 
   // Build title from author info (Misskey style: "DisplayName (@username)")
   const authorDisplayName = user?.displayName || user?.username || note?.user?.username || "User";
