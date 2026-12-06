@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "taskboard": {
+      "type": "http",
+      "url": "${TASKBOARD_URL:-http://127.0.0.1:4747}/mcp/rox",
+      "headers": { "Authorization": "Bearer ${TASKBOARD_TOKEN:-none}" }
+    }
+  }
+}
