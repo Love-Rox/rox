@@ -377,6 +377,42 @@ describe("RemoteLikesService cache", () => {
       expect(negative?.ttl).toBe(RemoteLikesService.FAILURE_CACHE_TTL);
     });
 
+    for (const status of [408, 429]) {
+      test(`treats HTTP ${status} as a transient failure`, async () => {
+        const service = createMisskeyService(cache);
+        await service.fetchRemoteLikes(NOTE_ID);
+
+        cache.advance(RemoteLikesService.SUCCESS_CACHE_TTL + 1);
+        misskeyResponse = () => Promise.resolve(new Response("busy", { status }));
+        resetRateLimits();
+        const result = await service.fetchRemoteLikes(NOTE_ID);
+
+        expect(result).toEqual({ counts: { "🎉": 2 }, emojis: {} });
+        const entry = cache.setCalls.at(-1);
+        expect(entry?.key).toBe(RemoteLikesService.cacheKey(NOTE_ID));
+        expect(entry?.value).toEqual({ status: "failed" });
+        expect(entry?.ttl).toBe(RemoteLikesService.FAILURE_CACHE_TTL);
+        expect(cache.store.has(RemoteLikesService.lastKnownCacheKey(NOTE_ID))).toBe(true);
+      });
+    }
+
+    test("treats other 4xx as an unsupported server", async () => {
+      const service = createMisskeyService(cache);
+      await service.fetchRemoteLikes(NOTE_ID);
+
+      cache.advance(RemoteLikesService.SUCCESS_CACHE_TTL + 1);
+      misskeyResponse = () => Promise.resolve(new Response("not found", { status: 404 }));
+      resetRateLimits();
+      const result = await service.fetchRemoteLikes(NOTE_ID);
+
+      expect(result).toEqual(localCounts);
+      const entry = cache.setCalls.find(
+        (c, i) => i > 0 && c.key === RemoteLikesService.cacheKey(NOTE_ID),
+      );
+      expect(entry?.value).toEqual({ status: "synced" });
+      expect(entry?.ttl).toBe(RemoteLikesService.SUCCESS_CACHE_TTL);
+    });
+
     test("falls back to local counts when no last-known copy exists", async () => {
       misskeyResponse = () => Promise.resolve(new Response("down", { status: 503 }));
       const service = createMisskeyService(cache);

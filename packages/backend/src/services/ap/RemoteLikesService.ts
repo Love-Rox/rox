@@ -629,8 +629,11 @@ export class RemoteLikesService {
       });
 
       if (!response.ok) {
-        // 5xx means the server is having trouble; 4xx means no such API
-        return response.status >= 500 ? { kind: "failed" } : { kind: "unsupported" };
+        // 5xx, 408 (timeout) and 429 (rate limited) are transient; other 4xx
+        // mean the server has no such API
+        const transient =
+          response.status >= 500 || response.status === 408 || response.status === 429;
+        return transient ? { kind: "failed" } : { kind: "unsupported" };
       }
 
       const reactions = (await response.json()) as MisskeyReaction[];
