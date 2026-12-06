@@ -26,6 +26,7 @@ import { notesApi } from "../../lib/api/notes";
 import { NoteComposer } from "./NoteComposer";
 import { NoteCardMenu } from "./NoteCardMenu";
 import { ReactionButton } from "./ReactionPicker";
+import { NoteReactionList } from "./NoteReactionList";
 import { UserDisplayName } from "../user/UserDisplayName";
 import { ReportDialog } from "../report/ReportDialog";
 import {
@@ -38,6 +39,7 @@ import { getProxiedImageUrl } from "../../lib/utils/imageProxy";
 import { tokenAtom, currentUserAtom } from "../../lib/atoms/auth";
 import { MfmRenderer } from "../mfm/MfmRenderer";
 import { addToastAtom } from "../../lib/atoms/toast";
+import { useEmbeddedNoteReactions } from "../../hooks/useEmbeddedNoteReactions";
 
 /**
  * Props for the NoteCard component
@@ -94,6 +96,17 @@ function NoteCardComponent({
   );
   const [remoteInstance, setRemoteInstance] = useState<PublicRemoteInstance | null>(null);
   const [remoteInstanceIconFailed, setRemoteInstanceIconFailed] = useState(false);
+  // Reactions on embedded notes (renoted/quoted note and reply preview)
+  const {
+    reactions: renoteReactions,
+    reactionEmojis: renoteReactionEmojis,
+    load: loadRenoteReactions,
+  } = useEmbeddedNoteReactions(note.renote);
+  const {
+    reactions: replyReactions,
+    reactionEmojis: replyReactionEmojis,
+    load: loadReplyReactions,
+  } = useEmbeddedNoteReactions(note.reply);
 
   // Refs for lazy loading with IntersectionObserver
   const cardRef = useRef<HTMLDivElement>(null);
@@ -176,6 +189,8 @@ function NoteCardComponent({
         const entry = entries[0];
         if (entry?.isIntersecting) {
           loadReactionData();
+          loadRenoteReactions();
+          loadReplyReactions();
           loadInstanceInfo();
           observer.disconnect();
         }
@@ -185,7 +200,7 @@ function NoteCardComponent({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [loadReactionData, loadInstanceInfo]);
+  }, [loadReactionData, loadRenoteReactions, loadReplyReactions, loadInstanceInfo]);
 
   const handleReaction = async (reaction: string) => {
     if (isReacting || !token) return;
@@ -562,6 +577,15 @@ function NoteCardComponent({
                     <MfmRenderer text={note.renote.text} />
                   </div>
                 )}
+                {Object.keys(renoteReactions).length > 0 && (
+                  <div className="mt-2">
+                    <NoteReactionList
+                      reactions={renoteReactions}
+                      reactionEmojis={renoteReactionEmojis}
+                      compact
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -614,6 +638,15 @@ function NoteCardComponent({
                           <MfmRenderer text={note.reply.text} plain />
                         </div>
                       )}
+                      {Object.keys(replyReactions).length > 0 && (
+                        <div className="mt-2">
+                          <NoteReactionList
+                            reactions={replyReactions}
+                            reactionEmojis={replyReactionEmojis}
+                            compact
+                          />
+                        </div>
+                      )}
                     </div>
                     <SpaLink
                       to={`/notes/${note.reply.id}`}
@@ -657,64 +690,14 @@ function NoteCardComponent({
           </Button>
           {/* Reaction button - always shown, allows adding new reactions */}
           <ReactionButton onReactionSelect={handleReaction} isDisabled={isReacting} />
-          {localReactions && Object.keys(localReactions).length > 0 && (
-            <div
-              className="flex items-center gap-1.5 flex-wrap text-sm text-gray-600 dark:text-gray-400"
-              role="group"
-              aria-label="Reactions"
-            >
-              {Object.entries(localReactions).map(([emoji, count]) => {
-                // Check if this is a custom emoji (format: :emoji_name:)
-                const isCustomEmoji = emoji.startsWith(":") && emoji.endsWith(":");
-                const customEmojiUrl = reactionEmojis[emoji];
-                const isRemoteNote = Boolean(note.user.host);
-
-                // For remote notes, use div (display-only); for local notes, use button (interactive)
-                const ReactionElement = isRemoteNote ? "div" : "button";
-
-                return (
-                  <ReactionElement
-                    key={emoji}
-                    onClick={isRemoteNote ? undefined : () => handleReaction(emoji)}
-                    disabled={isRemoteNote ? undefined : isReacting}
-                    className={`
-                      flex items-center gap-1.5 px-2.5 py-1 rounded-full
-                      transition-all
-                      ${
-                        isRemoteNote
-                          ? "bg-gray-50 dark:bg-gray-800 border border-dashed border-gray-300 dark:border-gray-500 cursor-default opacity-80"
-                          : myReactions.includes(emoji)
-                            ? "border border-solid bg-primary-100 dark:bg-primary-900/30 border-primary-400 dark:border-primary-600 cursor-pointer"
-                            : "border border-solid bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 cursor-pointer"
-                      }
-                    `}
-                    aria-label={
-                      isRemoteNote
-                        ? `${emoji} reaction. ${count} ${count === 1 ? "reaction" : "reactions"}`
-                        : `${myReactions.includes(emoji) ? "Remove" : "Add"} ${emoji} reaction. ${count} ${count === 1 ? "reaction" : "reactions"}`
-                    }
-                    aria-pressed={isRemoteNote ? undefined : myReactions.includes(emoji)}
-                  >
-                    {isCustomEmoji && customEmojiUrl ? (
-                      <img
-                        src={getProxiedImageUrl(customEmojiUrl) || ""}
-                        alt={emoji}
-                        className="h-6 max-w-16 object-contain"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="text-2xl leading-none" aria-hidden="true">
-                        {emoji}
-                      </span>
-                    )}
-                    <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                      {count}
-                    </span>
-                  </ReactionElement>
-                );
-              })}
-            </div>
-          )}
+          <NoteReactionList
+            reactions={localReactions}
+            reactionEmojis={reactionEmojis}
+            isRemoteNote={Boolean(note.user.host)}
+            myReactions={myReactions}
+            isReacting={isReacting}
+            onReact={handleReaction}
+          />
           {/* More menu with share/delete/report options */}
           <NoteCardMenu
             noteId={note.id}
