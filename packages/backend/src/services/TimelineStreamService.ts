@@ -6,7 +6,8 @@
  *
  * Supports multiple timeline channels:
  * - home: Notes from followed users (per-user channel)
- * - local: All local public notes (global channel)
+ * - local: All local public notes (shared channel)
+ * - global: Local and remote public notes, excluding local-only notes (shared channel)
  * - social: Local + followed users' public notes (per-user channel)
  *
  * @module services/TimelineStreamService
@@ -22,7 +23,7 @@ export type TimelineEventType = "note" | "noteDeleted" | "noteUpdated" | "noteRe
 /**
  * Timeline channel types
  */
-export type TimelineChannel = "home" | "local" | "social" | "list";
+export type TimelineChannel = "home" | "local" | "global" | "social" | "list";
 
 /**
  * Timeline event payload
@@ -44,6 +45,8 @@ export interface TimelineConnectionMetrics {
   uniqueHomeUsers: number;
   /** Number of connections to local timeline */
   localTimelineConnections: number;
+  /** Number of connections to global timeline */
+  globalTimelineConnections: number;
   /** Number of unique users connected to social timeline */
   uniqueSocialUsers: number;
   /** Number of list timeline subscriptions */
@@ -66,7 +69,8 @@ export interface TimelineConnectionMetrics {
  *
  * Channel naming:
  * - `home:{userId}` - Home timeline for specific user
- * - `local` - Local public timeline (global)
+ * - `local` - Local public timeline (shared)
+ * - `global` - Local and remote public timeline (shared)
  * - `social:{userId}` - Social timeline for specific user
  */
 export class TimelineStreamService {
@@ -76,6 +80,7 @@ export class TimelineStreamService {
   // Connection tracking
   private homeUsers: Map<string, number> = new Map(); // userId -> connection count
   private localConnections = 0;
+  private globalConnections = 0;
   private socialUsers: Map<string, number> = new Map(); // userId -> connection count
   private listConnections: Map<string, number> = new Map(); // listId -> connection count
 
@@ -144,6 +149,28 @@ export class TimelineStreamService {
     return () => {
       this.emitter.off(channel, callback);
       this.localConnections = Math.max(0, this.localConnections - 1);
+    };
+  }
+
+  /**
+   * Subscribe to global timeline
+   *
+   * Receives public notes from both local and remote users.
+   * Local-only notes are not delivered, matching the global timeline REST endpoint.
+   *
+   * @param callback - Callback to receive timeline events
+   * @returns Unsubscribe function
+   */
+  subscribeGlobal(callback: (event: TimelineEvent) => void): () => void {
+    const channel = "global";
+    this.emitter.on(channel, callback);
+
+    this.globalConnections++;
+    this.updatePeakConnections();
+
+    return () => {
+      this.emitter.off(channel, callback);
+      this.globalConnections = Math.max(0, this.globalConnections - 1);
     };
   }
 
@@ -237,6 +264,26 @@ export class TimelineStreamService {
   }
 
   /**
+   * Push a new note to global timeline
+   *
+   * Callers must only pass public, non-local-only notes (local or remote),
+   * since the global channel is shared with anonymous subscribers.
+   *
+   * @param note - Note data to push
+   */
+  pushToGlobalTimeline(note: unknown): void {
+    if (this.emitter.listenerCount("global") === 0) {
+      return;
+    }
+    const event: TimelineEvent = {
+      type: "note",
+      data: note,
+    };
+    this.emitter.emit("global", event);
+    this.totalNotesPushed++;
+  }
+
+  /**
    * Push a new note to social timelines
    *
    * @param followerIds - Array of follower user IDs (note author's followers)
@@ -292,8 +339,9 @@ export class TimelineStreamService {
       data: { noteId },
     };
 
-    // Push to local timeline
+    // Push to local and global timelines
     this.emitter.emit("local", event);
+    this.emitter.emit("global", event);
 
     // Push to home/social timelines of affected users
     for (const userId of affectedUserIds) {
@@ -328,8 +376,9 @@ export class TimelineStreamService {
       data: { noteId, reaction, action, counts, emojis },
     };
 
-    // Push to local timeline (all local notes)
+    // Push to local and global timelines
     this.emitter.emit("local", event);
+    this.emitter.emit("global", event);
 
     // Push to home/social timelines of note author's followers
     if (noteAuthorId) {
@@ -355,7 +404,7 @@ export class TimelineStreamService {
    * Get total number of active connections
    */
   getTotalConnections(): number {
-    let total = this.localConnections;
+    let total = this.localConnections + this.globalConnections;
     for (const count of this.homeUsers.values()) {
       total += count;
     }
@@ -393,6 +442,7 @@ export class TimelineStreamService {
       totalConnections: this.getTotalConnections(),
       uniqueHomeUsers: this.homeUsers.size,
       localTimelineConnections: this.localConnections,
+      globalTimelineConnections: this.globalConnections,
       uniqueSocialUsers: this.socialUsers.size,
       listTimelineConnections: listConnectionCount,
       totalNotesPushed: this.totalNotesPushed,

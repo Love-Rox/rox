@@ -1152,7 +1152,7 @@ export class NoteService {
     note: Note,
     authorId: string,
     visibility: Visibility,
-    _localOnly: boolean,
+    localOnly: boolean,
   ): Promise<void> {
     const streamService = getTimelineStreamService();
 
@@ -1231,6 +1231,11 @@ export class NoteService {
 
     // Push to local timeline (all local public notes)
     streamService.pushToLocalTimeline(noteWithUser);
+
+    // Push to global timeline (local-only notes are excluded, as in the REST endpoint)
+    if (!localOnly) {
+      streamService.pushToGlobalTimeline(noteWithUser);
+    }
 
     // Get followers to push to home/social timelines
     // findByFolloweeId returns follows where authorId is the followee (i.e., their followers)

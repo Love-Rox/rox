@@ -7,10 +7,14 @@
  * - Unsupported object types
  */
 
-import { describe, test, expect, beforeEach, mock } from "bun:test";
+import { describe, test, expect, beforeEach, afterEach, mock } from "bun:test";
 import { CreateHandler } from "../../../services/ap/inbox/handlers/CreateHandler";
 import type { Activity, HandlerContext } from "../../../services/ap/inbox/types";
 import type { Context } from "hono";
+import {
+  getTimelineStreamService,
+  type TimelineEvent,
+} from "../../../services/TimelineStreamService";
 
 describe("CreateHandler", () => {
   let handler: CreateHandler;
@@ -239,6 +243,110 @@ describe("CreateHandler", () => {
 
       expect(result.success).toBe(false);
       expect(mockRemoteNoteService.processNote).not.toHaveBeenCalled();
+    });
+  });
+  describe("global timeline streaming", () => {
+    const noteUri = "https://remote.example.com/notes/g1";
+    const activity: Activity = {
+      "@context": "https://www.w3.org/ns/activitystreams",
+      type: "Create",
+      id: "https://remote.example.com/activities/create-g1",
+      actor: "https://remote.example.com/users/remoteuser",
+      object: {
+        type: "Note",
+        id: noteUri,
+        content: "<p>hi</p>",
+        attributedTo: "https://remote.example.com/users/remoteuser",
+      },
+    };
+
+    let globalEvents: TimelineEvent[];
+    let unsubscribe: () => void;
+
+    const setup = (opts: {
+      visibility?: string;
+      localOnly?: boolean;
+      authorHost?: string | null;
+      existing?: boolean;
+    }) => {
+      const map = new Map<string, any>();
+      map.set("remoteNoteService", {
+        processNote: mock(() =>
+          Promise.resolve({
+            id: "note-g1",
+            uri: noteUri,
+            userId: "remote-user-1",
+            visibility: opts.visibility ?? "public",
+            localOnly: opts.localOnly ?? false,
+            fileIds: ["file-1"],
+          }),
+        ),
+      });
+      map.set("noteRepository", {
+        findByUri: mock(() => Promise.resolve(opts.existing ? { id: "note-g1" } : null)),
+      });
+      map.set("userRepository", {
+        findById: mock(() =>
+          Promise.resolve({
+            id: "remote-user-1",
+            username: "remoteuser",
+            displayName: "Remote",
+            avatarUrl: null,
+            host: opts.authorHost === undefined ? "remote.example.com" : opts.authorHost,
+            profileEmojis: [],
+          }),
+        ),
+      });
+      map.set("followRepository", { findByFolloweeId: mock(() => Promise.resolve([])) });
+      map.set("driveFileRepository", {
+        findByIds: mock(() =>
+          Promise.resolve([
+            { id: "file-1", url: "https://remote.example.com/a.png", type: "image/png" },
+          ]),
+        ),
+      });
+      mockContext = {
+        c: { get: (key: string) => map.get(key) } as unknown as Context,
+        recipientId: "local-user-123",
+        baseUrl: "http://localhost:3000",
+      };
+    };
+
+    beforeEach(() => {
+      globalEvents = [];
+      unsubscribe = getTimelineStreamService().subscribeGlobal((e) => globalEvents.push(e));
+    });
+
+    afterEach(() => unsubscribe());
+
+    test("streams a new public remote note with user and files", async () => {
+      setup({});
+      const result = await handler.handle(activity, mockContext);
+
+      expect(result.success).toBe(true);
+      expect(globalEvents).toHaveLength(1);
+      const data = globalEvents[0]!.data as any;
+      expect(data.id).toBe("note-g1");
+      expect(data.user.host).toBe("remote.example.com");
+      expect(data.files.map((f: any) => f.id)).toEqual(["file-1"]);
+    });
+
+    test("does not stream a note that was already stored", async () => {
+      setup({ existing: true });
+      await handler.handle(activity, mockContext);
+      expect(globalEvents).toHaveLength(0);
+    });
+
+    test("does not stream non-public notes", async () => {
+      setup({ visibility: "home" });
+      await handler.handle(activity, mockContext);
+      expect(globalEvents).toHaveLength(0);
+    });
+
+    test("does not stream notes by local users", async () => {
+      setup({ authorHost: null });
+      await handler.handle(activity, mockContext);
+      expect(globalEvents).toHaveLength(0);
     });
   });
 });
