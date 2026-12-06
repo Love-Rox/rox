@@ -1118,22 +1118,20 @@ export class NoteService {
     }
 
     // Mention notifications
-    if (mentions.length > 0) {
-      // mentions now contains user IDs (resolved in create method)
-      for (const mentionedUserId of mentions) {
-        const mentionedUser = await this.userRepository.findById(mentionedUserId);
-        if (mentionedUser && !mentionedUser.host && mentionedUser.id !== authorId) {
-          // Skip if this is also a reply target (to avoid duplicate notification)
-          // Using cached replyTarget instead of re-fetching
-          if (replyTarget && replyTarget.userId === mentionedUser.id) {
-            continue;
-          }
-          await this.notificationService.createMentionNotification(
-            mentionedUser.id,
-            authorId,
-            note.id,
-          );
+    // mentions now contains user IDs (resolved in create method)
+    for (const mentionedUserId of mentions) {
+      const mentionedUser = await this.userRepository.findById(mentionedUserId);
+      if (mentionedUser && !mentionedUser.host && mentionedUser.id !== authorId) {
+        // Skip if this is also a reply target (to avoid duplicate notification)
+        // Using cached replyTarget instead of re-fetching
+        if (replyTarget && replyTarget.userId === mentionedUser.id) {
+          continue;
         }
+        await this.notificationService.createMentionNotification(
+          mentionedUser.id,
+          authorId,
+          note.id,
+        );
       }
     }
   }
