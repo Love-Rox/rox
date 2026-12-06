@@ -3,7 +3,11 @@
  */
 
 import { describe, test, expect } from "bun:test";
-import { applyNoteReactionUpdate } from "../lib/utils/noteReactions";
+import {
+  applyNoteReactionUpdate,
+  getReactionFetchPlan,
+  sortReactionEntries,
+} from "../lib/utils/noteReactions";
 import type { Note } from "../lib/types/note";
 
 function makeNote(id: string, extra: Partial<Note> = {}): Note {
@@ -67,5 +71,76 @@ describe("applyNoteReactionUpdate", () => {
 
     expect(note.renote).toBe(renote);
     expect(renote.reactions).toEqual({ "👍": 1 });
+  });
+});
+
+describe("getReactionFetchPlan", () => {
+  const base = {
+    hasIncludedReactions: true,
+    hasIncludedMyReactions: true,
+    isRemoteNote: false,
+    isSignedIn: true,
+  };
+
+  test("included local note needs no individual requests", () => {
+    expect(getReactionFetchPlan(base)).toEqual({ fetchCounts: false, fetchMyReactions: false });
+  });
+
+  test("included remote note still fetches counts but not my reactions", () => {
+    expect(getReactionFetchPlan({ ...base, isRemoteNote: true })).toEqual({
+      fetchCounts: true,
+      fetchMyReactions: false,
+    });
+  });
+
+  test("streamed note with counts but no myReactions fetches only my reactions", () => {
+    expect(getReactionFetchPlan({ ...base, hasIncludedMyReactions: false })).toEqual({
+      fetchCounts: false,
+      fetchMyReactions: true,
+    });
+  });
+
+  test("streamed note without myReactions does not fetch them when signed out", () => {
+    expect(
+      getReactionFetchPlan({ ...base, hasIncludedMyReactions: false, isSignedIn: false }),
+    ).toEqual({ fetchCounts: false, fetchMyReactions: false });
+  });
+
+  test("note without included reactions falls back to fetching everything when signed in", () => {
+    expect(
+      getReactionFetchPlan({ ...base, hasIncludedReactions: false, hasIncludedMyReactions: false }),
+    ).toEqual({ fetchCounts: true, fetchMyReactions: true });
+  });
+
+  test("note without included reactions does not fetch my reactions when signed out", () => {
+    expect(
+      getReactionFetchPlan({
+        ...base,
+        hasIncludedReactions: false,
+        hasIncludedMyReactions: false,
+        isSignedIn: false,
+      }),
+    ).toEqual({ fetchCounts: true, fetchMyReactions: false });
+  });
+});
+
+describe("sortReactionEntries", () => {
+  test("orders by count descending, then by key", () => {
+    expect(sortReactionEntries({ "👍": 1, ":b:": 2, ":a:": 2, "❤": 5 })).toEqual([
+      ["❤", 5],
+      [":a:", 2],
+      [":b:", 2],
+      ["👍", 1],
+    ]);
+  });
+
+  test("gives the same order regardless of key insertion order", () => {
+    const bulk = { ":x:": 1, "👍": 3, "🎉": 1 };
+    const single = { "🎉": 1, ":x:": 1, "👍": 3 };
+    expect(sortReactionEntries(bulk)).toEqual(sortReactionEntries(single));
+  });
+
+  test("returns an empty array for no reactions", () => {
+    expect(sortReactionEntries({})).toEqual([]);
   });
 });

@@ -2,9 +2,10 @@
  * Embedded note reactions hook.
  *
  * Tracks reaction counts for a note embedded in a note card (the renoted /
- * quoted note or the reply preview). Counts start from the embedded note's
- * props, follow realtime updates delivered through those props, and can be
- * lazily fetched once when the card becomes visible.
+ * quoted note or the reply preview). Counts start from the reaction data the
+ * API includes on the embedded note and follow realtime updates delivered
+ * through its props. `load` fetches counts individually only when the API did
+ * not include them, or for remote notes (see getReactionFetchPlan).
  *
  * @module hooks/useEmbeddedNoteReactions
  */
@@ -12,13 +13,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { Note } from "../lib/types/note";
 import { getReactionCountsWithEmojis } from "../lib/api/reactions";
+import { getReactionFetchPlan } from "../lib/utils/noteReactions";
 
 /**
  * Hook to manage reactions shown on an embedded note.
  *
  * @param embeddedNote - The embedded note, or undefined when there is none
  * @returns Current reaction counts and custom emoji URLs, and a `load` function
- * that fetches counts from the API once
+ * that fetches counts from the API at most once, when still needed
  *
  * @example
  * ```tsx
@@ -36,6 +38,8 @@ export function useEmbeddedNoteReactions(embeddedNote: Note | undefined) {
 
   const embeddedId = embeddedNote?.id;
   const embeddedHost = embeddedNote?.user.host;
+  // Decided from the initial props only; realtime updates may add `reactions` later
+  const [hasIncludedReactions] = useState(() => embeddedNote?.reactions !== undefined);
 
   // Sync from props when they change (e.g., realtime stream updates)
   useEffect(() => {
@@ -54,6 +58,14 @@ export function useEmbeddedNoteReactions(embeddedNote: Note | undefined) {
     if (hasLoaded.current || !embeddedId) return;
     hasLoaded.current = true;
 
+    const { fetchCounts } = getReactionFetchPlan({
+      hasIncludedReactions,
+      hasIncludedMyReactions: true,
+      isRemoteNote: Boolean(embeddedHost),
+      isSignedIn: false, // the viewer's reactions are not shown on embedded notes
+    });
+    if (!fetchCounts) return;
+
     try {
       // For remote notes, fetch reactions from the remote server
       const reactionData = await getReactionCountsWithEmojis(embeddedId, Boolean(embeddedHost));
@@ -66,7 +78,7 @@ export function useEmbeddedNoteReactions(embeddedNote: Note | undefined) {
     } catch (error) {
       console.error("Failed to load embedded note reactions:", error);
     }
-  }, [embeddedId, embeddedHost]);
+  }, [embeddedId, embeddedHost, hasIncludedReactions]);
 
   return { reactions, reactionEmojis, load };
 }

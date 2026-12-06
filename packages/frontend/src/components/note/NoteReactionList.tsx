@@ -9,6 +9,7 @@
  */
 
 import { getProxiedImageUrl } from "../../lib/utils/imageProxy";
+import { sortReactionEntries } from "../../lib/utils/noteReactions";
 
 /**
  * Props for the NoteReactionList component.
@@ -58,7 +59,7 @@ export function NoteReactionList({
         role="group"
         aria-label="Reactions"
       >
-        {Object.entries(reactions).map(([emoji, count]) => {
+        {sortReactionEntries(reactions).map(([emoji, count]) => {
           const isCustomEmoji = emoji.startsWith(":") && emoji.endsWith(":");
           const customEmojiUrl = reactionEmojis[emoji];
 
@@ -94,7 +95,7 @@ export function NoteReactionList({
       role="group"
       aria-label="Reactions"
     >
-      {Object.entries(reactions).map(([emoji, count]) => {
+      {sortReactionEntries(reactions).map(([emoji, count]) => {
         // Check if this is a custom emoji (format: :emoji_name:)
         const isCustomEmoji = emoji.startsWith(":") && emoji.endsWith(":");
         const customEmojiUrl = reactionEmojis[emoji];
