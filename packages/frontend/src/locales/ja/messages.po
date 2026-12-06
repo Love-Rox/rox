@@ -29,7 +29,7 @@ msgid "{0} / {1} MB ({2}%)"
 msgstr "{0} / {1} MB ({2}%)"
 
 #. placeholder {0}: categories.length
-#: src/pages/admin/emojis.tsx:1281
+#: src/components/admin/emojis/LocalEmojisTab.tsx:170
 msgid "{0} categories"
 msgstr "{0}カテゴリ"
 
@@ -70,7 +70,7 @@ msgstr "このユーザーに対する通報: {0}件"
 
 #. placeholder {0}: selectedEmojis.size
 #. placeholder {0}: selectedIds.size
-#: src/pages/admin/emojis.tsx:1031
+#: src/components/admin/emojis/BulkActionsBar.tsx:65
 #: src/pages/admin/gone-users.tsx:228
 msgid "{0} selected"
 msgstr "{0}件選択中"
@@ -95,11 +95,11 @@ msgstr "{0} ファイルをアップロード済み"
 msgid "{0} used (Unlimited)"
 msgstr "{0} 使用中（無制限）"
 
-#: src/pages/admin/settings.tsx:277
+#: src/pages/admin/settings.tsx:242
 msgid "{assetType} removed"
 msgstr "{assetType}を削除しました"
 
-#: src/pages/admin/settings.tsx:249
+#: src/pages/admin/settings.tsx:214
 msgid "{assetType} uploaded successfully"
 msgstr "{assetType}をアップロードしました"
 
@@ -300,8 +300,8 @@ msgstr "アカウント引っ越し"
 msgid "Action Log"
 msgstr "アクションログ"
 
-#: src/pages/admin/emojis.tsx:1174
-#: src/pages/admin/emojis.tsx:1373
+#: src/components/admin/emojis/LocalEmojiTable.tsx:75
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:111
 #: src/pages/mod/users.tsx:452
 msgid "Actions"
 msgstr "アクション"
@@ -331,13 +331,13 @@ msgstr "他のサーバーのアカウントとリンクするためにエイリ
 msgid "Add Column"
 msgstr "カラムを追加"
 
-#: src/pages/admin/emojis.tsx:787
-#: src/pages/admin/emojis.tsx:1012
+#: src/components/admin/emojis/EmojiForm.tsx:258
+#: src/pages/admin/emojis.tsx:743
 msgid "Add Emoji"
 msgstr "絵文字を追加"
 
-#: src/components/note/NoteComposer.tsx:1089
-#: src/components/note/NoteComposer.tsx:1090
+#: src/components/note/NoteComposer.tsx:641
+#: src/components/note/NoteComposer.tsx:642
 msgid "Add images"
 msgstr "画像を追加"
 
@@ -350,7 +350,7 @@ msgstr "メンバーを追加"
 msgid "Add member to \"{0}\""
 msgstr "「{0}」にメンバーを追加"
 
-#: src/pages/admin/emojis.tsx:827
+#: src/components/admin/emojis/EmojiForm.tsx:83
 msgid "Add New Emoji"
 msgstr "新しい絵文字を追加"
 
@@ -375,7 +375,7 @@ msgstr "パスキーを追加"
 msgid "Add Pattern"
 msgstr "パターンを追加"
 
-#: src/components/note/NoteComposer.tsx:870
+#: src/components/note/NoteComposerRecipientPicker.tsx:158
 msgid "Add recipient"
 msgstr "宛先を追加"
 
@@ -383,13 +383,13 @@ msgstr "宛先を追加"
 msgid "Add users to this list from their profile"
 msgstr "プロフィールからこのリストにユーザーを追加してください"
 
-#: src/pages/admin/emojis.tsx:1136
+#: src/components/admin/emojis/LocalEmojisTab.tsx:140
 msgid "Add your first custom emoji to get started"
 msgstr "最初のカスタム絵文字を追加して始めましょう"
 
+#: src/components/admin/emojis/ImportResults.tsx:35
 #: src/components/list/AddMemberModal.tsx:102
 #: src/pages/admin/blocked-usernames.tsx:417
-#: src/pages/admin/emojis.tsx:1538
 msgid "Added"
 msgstr "追加済み"
 
@@ -440,11 +440,11 @@ msgstr "管理者ユーザーは停止できません"
 msgid "admin@example.com"
 msgstr "admin@example.com"
 
-#: src/pages/admin/emojis.tsx:1408
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:146
 msgid "Adopt"
 msgstr "採用"
 
-#: src/pages/admin/emojis.tsx:1401
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:139
 msgid "Adopt as local emoji"
 msgstr "ローカル絵文字として採用"
 
@@ -460,8 +460,8 @@ msgstr "エイリアスを追加しました"
 msgid "Alias removed successfully"
 msgstr "エイリアスを削除しました"
 
-#: src/pages/admin/emojis.tsx:941
-#: src/pages/admin/emojis.tsx:1164
+#: src/components/admin/emojis/EmojiForm.tsx:189
+#: src/components/admin/emojis/LocalEmojiTable.tsx:65
 msgid "Aliases"
 msgstr "エイリアス"
 
@@ -478,7 +478,7 @@ msgstr "すべて"
 msgid "All Actions"
 msgstr "すべてのアクション"
 
-#: src/pages/admin/emojis.tsx:1118
+#: src/components/admin/emojis/LocalEmojisTab.tsx:122
 msgid "All Categories"
 msgstr "すべてのカテゴリ"
 
@@ -494,7 +494,7 @@ msgstr "すべてのインスタンスがこのサーバーと連携できます
 msgid "All posts"
 msgstr "すべての投稿"
 
-#: src/pages/admin/emojis.tsx:1329
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:68
 msgid "All Servers"
 msgstr "すべてのサーバー"
 
@@ -506,7 +506,7 @@ msgstr "すべてのタイプ"
 msgid "All your notes and their visibility settings"
 msgstr "すべての投稿と公開設定"
 
-#: src/pages/admin/settings.tsx:479
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:64
 msgid "Allow new users to register accounts"
 msgstr "新規ユーザーのアカウント登録を許可"
 
@@ -540,7 +540,7 @@ msgstr "誰でもこのリストを見ることができます"
 msgid "API"
 msgstr ""
 
-#: src/pages/admin/emojis.tsx:1675
+#: src/components/admin/emojis/BulkCategoryModal.tsx:97
 msgid "Apply"
 msgstr "適用"
 
@@ -553,7 +553,7 @@ msgid "Are you absolutely sure?"
 msgstr "本当に削除しますか？"
 
 #. placeholder {0}: emoji.name
-#: src/pages/admin/emojis.tsx:520
+#: src/pages/admin/emojis.tsx:476
 msgid "Are you sure you want to delete \":{0}:\"?"
 msgstr "\":{0}:\" を削除してもよろしいですか？"
 
@@ -563,7 +563,7 @@ msgid "Are you sure you want to delete \"{0}\"? This will remove all columns and
 msgstr "「{0}」を削除してもよろしいですか？このプロファイルのすべてのカラムと設定が削除されます。この操作は取り消せません。"
 
 #. placeholder {0}: selectedEmojis.size
-#: src/pages/admin/emojis.tsx:619
+#: src/pages/admin/emojis.tsx:575
 msgid "Are you sure you want to delete {0} emojis? This action cannot be undone."
 msgstr "{0}個の絵文字を削除してもよろしいですか？この操作は元に戻せません。"
 
@@ -572,7 +572,7 @@ msgstr "{0}個の絵文字を削除してもよろしいですか？この操作
 msgid "Are you sure you want to delete <0>@{0}</0>? This action will:"
 msgstr "<0>@{0}</0> を削除してもよろしいですか？この操作により："
 
-#: src/components/note/NoteCard.tsx:756
+#: src/components/note/NoteCard.tsx:764
 msgid "Are you sure you want to delete this note? This action cannot be undone."
 msgstr "このノートを削除してもよろしいですか？この操作は元に戻せません。"
 
@@ -602,7 +602,7 @@ msgstr "システムへの不正アクセスの試み"
 msgid "Audit Logs"
 msgstr "監査ログ"
 
-#: src/components/note/NoteComposer.tsx:544
+#: src/components/note/NoteComposer.tsx:353
 msgid "Authentication required"
 msgstr "認証が必要です"
 
@@ -673,7 +673,7 @@ msgstr "バナーを削除しました"
 msgid "Banner updated successfully"
 msgstr "バナーを更新しました"
 
-#: src/pages/admin/settings.tsx:399
+#: src/components/admin/settings/InstanceSettingsSection.tsx:121
 msgid "Banner URL"
 msgstr "バナーURL"
 
@@ -756,15 +756,15 @@ msgstr "Bot"
 msgid "Brief description of your inquiry"
 msgstr "お問い合わせの簡単な説明"
 
-#: src/pages/admin/settings.tsx:435
+#: src/components/admin/settings/InstanceSettingsSection.tsx:157
 msgid "Browser tab icon (recommended: 32x32 PNG or ICO)"
 msgstr "ブラウザタブのアイコン（推奨: 32x32 PNG または ICO）"
 
-#: src/pages/admin/settings.tsx:850
+#: src/components/admin/settings/AssetsSettingsSection.tsx:90
 msgid "Browser tab icon, recommended 32x32 or 64x64 (max 512KB)"
 msgstr "ブラウザタブのアイコン、32x32または64x64推奨（最大512KB）"
 
-#: src/pages/admin/emojis.tsx:772
+#: src/pages/admin/emojis.tsx:728
 msgid "Bulk Edit"
 msgstr "一括編集"
 
@@ -772,7 +772,7 @@ msgstr "一括編集"
 msgid "Bulk Import"
 msgstr "一括インポート"
 
-#: src/pages/admin/emojis.tsx:1433
+#: src/components/admin/emojis/ImportTab.tsx:49
 msgid "Bulk Import Emojis"
 msgstr "絵文字を一括インポート"
 
@@ -809,6 +809,8 @@ msgstr "通報を管理可能"
 msgid "Can suspend users"
 msgstr "ユーザーを凍結可能"
 
+#: src/components/admin/emojis/BulkCategoryModal.tsx:94
+#: src/components/admin/emojis/EmojiForm.tsx:262
 #: src/components/deck/AddColumnDialog.tsx:425
 #: src/components/deck/DeckProfileSwitcher.tsx:342
 #: src/components/deck/DeckProfileSwitcher.tsx:431
@@ -822,8 +824,6 @@ msgstr "ユーザーを凍結可能"
 #: src/components/settings/AccountDeletionSection.tsx:177
 #: src/components/settings/PasskeySection.tsx:333
 #: src/components/ui/ConfirmDialog.tsx:65
-#: src/pages/admin/emojis.tsx:1016
-#: src/pages/admin/emojis.tsx:1668
 #: src/pages/admin/roles.tsx:560
 #: src/pages/admin/storage.tsx:535
 #: src/pages/admin/system-follows.tsx:638
@@ -835,12 +835,12 @@ msgstr "ユーザーを凍結可能"
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: src/components/note/NoteComposer.tsx:289
+#: src/hooks/useNoteDraft.ts:118
 msgid "Cannot save empty draft"
 msgstr "空の下書きは保存できません"
 
-#: src/pages/admin/emojis.tsx:922
-#: src/pages/admin/emojis.tsx:1635
+#: src/components/admin/emojis/BulkCategoryModal.tsx:67
+#: src/components/admin/emojis/EmojiForm.tsx:170
 #: src/pages/contact/index.tsx:211
 msgid "Category"
 msgstr "カテゴリ"
@@ -882,15 +882,15 @@ msgstr "ステータスをクリア"
 msgid "Cleared failure status for {0} users"
 msgstr "{0}人のユーザーの失敗ステータスをクリアしました"
 
-#: src/pages/admin/emojis.tsx:1033
+#: src/components/admin/emojis/BulkActionsBar.tsx:67
 msgid "Click emojis to select"
 msgstr "絵文字をクリックして選択"
 
-#: src/pages/admin/emojis.tsx:1519
+#: src/components/admin/emojis/ImportTab.tsx:133
 msgid "Click to select a ZIP file or drag and drop"
 msgstr "クリックしてZIPファイルを選択、またはドラッグ＆ドロップ"
 
-#: src/pages/admin/emojis.tsx:902
+#: src/components/admin/emojis/EmojiForm.tsx:150
 msgid "Click to upload (PNG, GIF, WebP, max 256KB)"
 msgstr "クリックしてアップロード（PNG、GIF、WebP、最大256KB）"
 
@@ -925,7 +925,7 @@ msgstr "カラム"
 msgid "Column settings"
 msgstr "カラム設定"
 
-#: src/pages/admin/emojis.tsx:947
+#: src/components/admin/emojis/EmojiForm.tsx:195
 msgid "comma, separated, aliases"
 msgstr "カンマ, 区切り, エイリアス"
 
@@ -937,11 +937,11 @@ msgstr "セットアップを完了"
 msgid "Comply with legal obligations"
 msgstr "法的義務への準拠"
 
-#: src/pages/admin/settings.tsx:951
+#: src/components/admin/settings/LegalSettingsSection.tsx:47
 msgid "Configure links to your Terms of Service and Privacy Policy pages. These links will be displayed in the site footer and during registration."
 msgstr "利用規約とプライバシーポリシーページへのリンクを設定します。これらのリンクはサイトのフッターと登録時に表示されます。"
 
-#: src/pages/admin/settings.tsx:311
+#: src/pages/admin/settings.tsx:276
 msgid "Configure your instance settings"
 msgstr "インスタンスの設定を構成"
 
@@ -987,7 +987,7 @@ msgstr "お問い合わせ"
 msgid "Content"
 msgstr "コンテンツ"
 
-#: src/components/note/NoteCard.tsx:434
+#: src/components/note/NoteCard.tsx:441
 msgid "Content Warning"
 msgstr "閲覧注意"
 
@@ -1024,8 +1024,8 @@ msgstr "アドレスをコピー"
 msgid "Copy code"
 msgstr "コードをコピー"
 
-#: src/components/note/NoteCardMenu.tsx:175
 #: src/components/note/NoteCardMenu.tsx:178
+#: src/components/note/NoteCardMenu.tsx:181
 #: src/components/user/UserQRCodeModal.tsx:214
 msgid "Copy link"
 msgstr "リンクをコピー"
@@ -1146,9 +1146,9 @@ msgstr "プロフィールページ用のカスタムCSS（最大10KB）"
 
 #: src/components/ui/EmojiPicker.tsx:508
 #: src/components/ui/EmojiPicker.tsx:588
-#: src/pages/admin/emojis.tsx:745
-#: src/pages/admin/emojis.tsx:759
-#: src/pages/admin/emojis.tsx:809
+#: src/pages/admin/emojis.tsx:701
+#: src/pages/admin/emojis.tsx:715
+#: src/pages/admin/emojis.tsx:765
 msgid "Custom Emojis"
 msgstr "カスタム絵文字"
 
@@ -1168,11 +1168,11 @@ msgstr "通知タイプごとにサウンドをカスタマイズ"
 msgid "Danger Zone"
 msgstr "危険な設定"
 
-#: src/pages/admin/settings.tsx:679
+#: src/components/admin/settings/ThemeSettingsSection.tsx:186
 msgid "Dark"
 msgstr "ダーク"
 
-#: src/pages/admin/settings.tsx:825
+#: src/components/admin/settings/AssetsSettingsSection.tsx:65
 msgid "Dark Mode Icon"
 msgstr "ダークモードアイコン"
 
@@ -1211,11 +1211,11 @@ msgstr "デフォルト"
 msgid "Default (auto-assign to new users)"
 msgstr "デフォルト（新規ユーザーに自動割り当て）"
 
-#: src/pages/admin/settings.tsx:622
+#: src/components/admin/settings/ThemeSettingsSection.tsx:129
 msgid "Default Color Mode"
 msgstr "デフォルトカラーモード"
 
-#: src/pages/admin/settings.tsx:1040
+#: src/components/admin/settings/LegalSettingsSection.tsx:136
 msgid "Default Legal Pages"
 msgstr "デフォルトの法的文書ページ"
 
@@ -1227,19 +1227,19 @@ msgstr "デフォルト予約"
 msgid "Default Roles"
 msgstr "デフォルトロール数"
 
-#: src/pages/admin/settings.tsx:1031
+#: src/components/admin/settings/LegalSettingsSection.tsx:127
 msgid "Default: https://github.com/Love-Rox/rox. Change this if you are running a modified version."
 msgstr "デフォルト: https://github.com/Love-Rox/rox。改変版を運用している場合は変更してください。"
 
+#: src/components/admin/emojis/BulkActionsBar.tsx:115
+#: src/components/admin/emojis/LocalEmojiTable.tsx:146
 #: src/components/deck/DeckProfileSwitcher.tsx:352
 #: src/components/list/ListCard.tsx:161
 #: src/components/list/ListDeleteConfirmDialog.tsx:142
-#: src/components/note/NoteCard.tsx:758
-#: src/components/note/NoteCardMenu.tsx:220
+#: src/components/note/NoteCard.tsx:766
+#: src/components/note/NoteCardMenu.tsx:223
 #: src/components/pages/ListDetailPageClient.tsx:193
 #: src/components/settings/PasskeySection.tsx:353
-#: src/pages/admin/emojis.tsx:1090
-#: src/pages/admin/emojis.tsx:1251
 #: src/pages/admin/users.tsx:614
 msgid "Delete"
 msgstr "削除"
@@ -1261,11 +1261,11 @@ msgstr "コードを削除"
 msgid "Delete draft"
 msgstr "下書きを削除"
 
-#: src/components/note/NoteCardMenu.tsx:217
+#: src/components/note/NoteCardMenu.tsx:220
 msgid "Delete note"
 msgstr ""
 
-#: src/components/note/NoteCard.tsx:754
+#: src/components/note/NoteCard.tsx:762
 #: src/pages/mod/audit-logs.tsx:241
 msgid "Delete Note"
 msgstr "ノートを削除"
@@ -1313,7 +1313,7 @@ msgstr "削除済み"
 msgid "Deleted {0}"
 msgstr "{0} 削除済み"
 
-#: src/pages/admin/emojis.tsx:646
+#: src/pages/admin/emojis.tsx:602
 msgid "Deleted {totalDeleted} emojis"
 msgstr "{totalDeleted}個の絵文字を削除しました"
 
@@ -1328,7 +1328,7 @@ msgid "Deleted: {0}"
 msgstr "削除日時: {0}"
 
 #: src/components/list/ListDeleteConfirmDialog.tsx:139
-#: src/components/note/NoteCard.tsx:761
+#: src/components/note/NoteCard.tsx:769
 #: src/components/settings/AccountDeletionSection.tsx:169
 msgid "Deleting..."
 msgstr "削除中..."
@@ -1337,26 +1337,26 @@ msgstr "削除中..."
 msgid "Describe the reason for this warning..."
 msgstr "この警告の理由を説明してください..."
 
+#: src/components/admin/settings/InstanceSettingsSection.tsx:66
 #: src/pages/admin/roles.tsx:380
-#: src/pages/admin/settings.tsx:344
 #: src/pages/onboarding.tsx:317
 msgid "Description"
 msgstr "説明"
 
-#: src/pages/admin/emojis.tsx:1069
+#: src/components/admin/emojis/BulkActionsBar.tsx:103
 msgid "Deselect"
 msgstr "選択解除"
 
-#: src/components/note/NoteCard.tsx:407
-#: src/components/note/NoteComposer.tsx:681
+#: src/components/note/NoteCard.tsx:414
+#: src/components/note/NoteComposerVisibilitySelect.tsx:38
 msgid "Direct"
 msgstr "ダイレクト"
 
-#: src/components/note/NoteCard.tsx:404
+#: src/components/note/NoteCard.tsx:411
 msgid "Direct message - Only visible to specified recipients"
 msgstr "ダイレクトメッセージ - 指定した宛先のみに表示されます"
 
-#: src/components/note/NoteComposer.tsx:768
+#: src/components/note/NoteComposerRecipientPicker.tsx:58
 msgid "Direct Message Recipients"
 msgstr "ダイレクトメッセージの宛先"
 
@@ -1379,7 +1379,7 @@ msgstr "無効"
 msgid "Disabled - Standard single-column view"
 msgstr "無効 - 標準のシングルカラム表示"
 
-#: src/components/note/NoteComposer.tsx:737
+#: src/components/note/NoteComposerDraftBanner.tsx:60
 msgid "Discard"
 msgstr "破棄"
 
@@ -1413,23 +1413,23 @@ msgstr "アカウントをお持ちでないですか？"
 msgid "Download My Data"
 msgstr "データをダウンロード"
 
-#: src/components/note/NoteComposer.tsx:328
+#: src/hooks/useNoteDraft.ts:157
 msgid "Draft deleted"
 msgstr "下書きを削除しました"
 
-#: src/components/note/NoteComposer.tsx:281
+#: src/hooks/useNoteDraft.ts:110
 msgid "Draft discarded"
 msgstr "下書きを破棄しました"
 
-#: src/components/note/NoteComposer.tsx:318
+#: src/hooks/useNoteDraft.ts:147
 msgid "Draft loaded"
 msgstr "下書きを読み込みました"
 
-#: src/components/note/NoteComposer.tsx:271
+#: src/hooks/useNoteDraft.ts:100
 msgid "Draft restored"
 msgstr "下書きを復元しました"
 
-#: src/components/note/NoteComposer.tsx:297
+#: src/hooks/useNoteDraft.ts:126
 msgid "Draft saved"
 msgstr "下書きを保存しました"
 
@@ -1438,7 +1438,7 @@ msgstr "下書きを保存しました"
 msgid "Drafts"
 msgstr "下書き"
 
-#: src/pages/admin/emojis.tsx:1512
+#: src/components/admin/emojis/ImportTab.tsx:126
 msgid "Drop ZIP file here"
 msgstr "ここにZIPファイルをドロップ"
 
@@ -1450,7 +1450,7 @@ msgstr "例: bad.*word"
 msgid "e.g., badword"
 msgstr "例: badword"
 
-#: src/pages/admin/emojis.tsx:960
+#: src/components/admin/emojis/EmojiForm.tsx:208
 msgid "e.g., CC BY 4.0"
 msgstr "例: CC BY 4.0"
 
@@ -1458,17 +1458,17 @@ msgstr "例: CC BY 4.0"
 msgid "e.g., Inappropriate content"
 msgstr "例: 不適切なコンテンツ"
 
-#: src/pages/admin/emojis.tsx:928
+#: src/components/admin/emojis/EmojiForm.tsx:176
 msgid "e.g., reactions, animals"
 msgstr "例: リアクション、動物"
 
+#: src/components/admin/emojis/LocalEmojiTable.tsx:136
 #: src/components/list/ListCard.tsx:154
 #: src/components/pages/ListDetailPageClient.tsx:186
-#: src/pages/admin/emojis.tsx:1241
 msgid "Edit"
 msgstr "編集"
 
-#: src/pages/admin/emojis.tsx:827
+#: src/components/admin/emojis/EmojiForm.tsx:83
 msgid "Edit Emoji"
 msgstr "絵文字を編集"
 
@@ -1502,29 +1502,29 @@ msgstr "メールアドレスを入力してください"
 msgid "Email:"
 msgstr "メールアドレス:"
 
-#: src/pages/admin/emojis.tsx:1566
+#: src/components/admin/emojis/ImportResults.tsx:63
 msgid "Emoji"
 msgstr "絵文字"
 
 #. placeholder {0}: emoji.name
-#: src/pages/admin/emojis.tsx:211
+#: src/pages/admin/emojis.tsx:167
 msgid "Emoji \":{0}:\" adopted as local emoji"
 msgstr "絵文字「:{0}:」をローカル絵文字として採用しました"
 
 #. placeholder {0}: emoji.name
-#: src/pages/admin/emojis.tsx:527
+#: src/pages/admin/emojis.tsx:483
 msgid "Emoji \":{0}:\" deleted"
 msgstr "絵文字 \":{0}:\" を削除しました"
 
-#: src/pages/admin/emojis.tsx:471
+#: src/pages/admin/emojis.tsx:427
 msgid "Emoji \":{name}:\" added successfully"
 msgstr "絵文字 \":{name}:\" を追加しました"
 
-#: src/pages/admin/emojis.tsx:817
+#: src/pages/admin/emojis.tsx:773
 msgid "Emoji Management"
 msgstr "絵文字管理"
 
-#: src/pages/admin/emojis.tsx:1458
+#: src/components/admin/emojis/ImportTab.tsx:74
 msgid "Emoji names are derived from filenames if no meta.json is provided"
 msgstr "meta.jsonがない場合、絵文字名はファイル名から生成されます"
 
@@ -1532,11 +1532,11 @@ msgstr "meta.jsonがない場合、絵文字名はファイル名から生成さ
 msgid "Emoji Picker"
 msgstr "絵文字ピッカー"
 
-#: src/pages/admin/emojis.tsx:502
+#: src/pages/admin/emojis.tsx:458
 msgid "Emoji updated successfully"
 msgstr "絵文字を更新しました"
 
-#: src/pages/admin/emojis.tsx:848
+#: src/components/admin/emojis/EmojiForm.tsx:102
 msgid "emoji_name"
 msgstr "絵文字名"
 
@@ -1561,7 +1561,7 @@ msgstr "有効にする"
 msgid "Enable if the pattern is a regex (case-insensitive)"
 msgstr "パターンが正規表現の場合に有効にします（大文字小文字を区別しない）"
 
-#: src/pages/admin/settings.tsx:476
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:61
 msgid "Enable Registration"
 msgstr "登録を有効化"
 
@@ -1595,11 +1595,11 @@ msgstr "タイムラインの終わり"
 msgid "Ensure security and prevent abuse"
 msgstr "セキュリティの確保と不正使用の防止"
 
-#: src/pages/admin/settings.tsx:1000
+#: src/components/admin/settings/LegalSettingsSection.tsx:96
 msgid "Enter a URL to your Privacy Policy page, or leave empty to use the default template at /legal/privacy"
 msgstr "プライバシーポリシーページのURLを入力するか、空欄のままにして /legal/privacy のデフォルトテンプレートを使用"
 
-#: src/pages/admin/settings.tsx:975
+#: src/components/admin/settings/LegalSettingsSection.tsx:71
 msgid "Enter a URL to your Terms of Service page, or leave empty to use the default template at /legal/terms"
 msgstr "利用規約ページのURLを入力するか、空欄のままにして /legal/terms のデフォルトテンプレートを使用"
 
@@ -1678,7 +1678,7 @@ msgstr "必須のみ"
 msgid "example.com"
 msgstr "example.com"
 
-#: src/pages/admin/emojis.tsx:772
+#: src/pages/admin/emojis.tsx:728
 msgid "Exit Bulk Mode"
 msgstr "一括編集を終了"
 
@@ -1713,11 +1713,11 @@ msgstr "ポータブル形式でのデータエクスポート"
 msgid "Exporting..."
 msgstr "エクスポート中..."
 
-#: src/pages/admin/settings.tsx:691
+#: src/components/admin/settings/ThemeSettingsSection.tsx:198
 msgid "External Theme Color"
 msgstr "外部表示用テーマカラー"
 
-#: src/pages/admin/emojis.tsx:1554
+#: src/components/admin/emojis/ImportResults.tsx:51
 #: src/pages/admin/queue.tsx:267
 #: src/pages/admin/queue.tsx:419
 msgid "Failed"
@@ -1727,15 +1727,15 @@ msgstr "失敗"
 msgid "Failed to add alias"
 msgstr "エイリアスの追加に失敗しました"
 
-#: src/pages/admin/emojis.tsx:480
+#: src/pages/admin/emojis.tsx:436
 msgid "Failed to add emoji"
 msgstr "絵文字の追加に失敗しました"
 
-#: src/components/note/NoteCard.tsx:235
+#: src/components/note/NoteCard.tsx:242
 msgid "Failed to add reaction"
 msgstr "リアクションの追加に失敗しました"
 
-#: src/pages/admin/emojis.tsx:220
+#: src/pages/admin/emojis.tsx:176
 msgid "Failed to adopt emoji"
 msgstr "絵文字の採用に失敗しました"
 
@@ -1760,7 +1760,7 @@ msgstr "失敗ステータスのクリアに失敗しました"
 msgid "Failed to complete setup. Please try again."
 msgstr "セットアップの完了に失敗しました。もう一度お試しください。"
 
-#: src/components/note/NoteCardMenu.tsx:87
+#: src/components/note/NoteCardMenu.tsx:90
 msgid "Failed to copy link"
 msgstr "リンクのコピーに失敗しました"
 
@@ -1778,11 +1778,11 @@ msgstr "招待コードの作成に失敗しました"
 msgid "Failed to delete account"
 msgstr "アカウントの削除に失敗しました"
 
-#: src/pages/admin/emojis.tsx:535
+#: src/pages/admin/emojis.tsx:491
 msgid "Failed to delete emoji"
 msgstr "絵文字の削除に失敗しました"
 
-#: src/pages/admin/emojis.tsx:658
+#: src/pages/admin/emojis.tsx:614
 msgid "Failed to delete emojis"
 msgstr "絵文字の削除に失敗しました"
 
@@ -1796,7 +1796,7 @@ msgstr "ファイルの削除に失敗しました"
 msgid "Failed to delete invitation code"
 msgstr "招待コードの削除に失敗しました"
 
-#: src/components/note/NoteCard.tsx:275
+#: src/components/note/NoteCard.tsx:282
 msgid "Failed to delete note"
 msgstr "ノートの削除に失敗しました"
 
@@ -1824,7 +1824,7 @@ msgstr "データのエクスポートに失敗しました"
 msgid "Failed to find user"
 msgstr "ユーザーが見つかりませんでした"
 
-#: src/pages/admin/emojis.tsx:294
+#: src/pages/admin/emojis.tsx:250
 msgid "Failed to import emojis"
 msgstr "絵文字のインポートに失敗しました"
 
@@ -1836,7 +1836,7 @@ msgstr "引っ越しの開始に失敗しました"
 msgid "Failed to issue warning"
 msgstr "警告の発行に失敗しました"
 
-#: src/pages/admin/emojis.tsx:600
+#: src/pages/admin/emojis.tsx:556
 msgid "Failed to load all emojis"
 msgstr "すべての絵文字の読み込みに失敗しました"
 
@@ -1862,7 +1862,7 @@ msgstr "ノートの読み込みに失敗しました"
 msgid "Failed to load passkeys"
 msgstr "パスキーの読み込みに失敗しました"
 
-#: src/pages/admin/emojis.tsx:193
+#: src/pages/admin/emojis.tsx:149
 msgid "Failed to load remote emojis"
 msgstr "リモート絵文字の読み込みに失敗しました"
 
@@ -1928,7 +1928,7 @@ msgstr "インスタンスの削除に失敗しました"
 msgid "Failed to rename passkey"
 msgstr "パスキーの名前変更に失敗しました"
 
-#: src/components/note/NoteCard.tsx:253
+#: src/components/note/NoteCard.tsx:260
 msgid "Failed to renote"
 msgstr "リノートに失敗しました"
 
@@ -1969,11 +1969,11 @@ msgstr "フォロー解除に失敗しました"
 msgid "Failed to unsuspend user"
 msgstr "ユーザーの停止解除に失敗しました"
 
-#: src/pages/admin/emojis.tsx:511
+#: src/pages/admin/emojis.tsx:467
 msgid "Failed to update emoji"
 msgstr "絵文字の更新に失敗しました"
 
-#: src/pages/admin/emojis.tsx:710
+#: src/pages/admin/emojis.tsx:666
 msgid "Failed to update emojis"
 msgstr "絵文字の更新に失敗しました"
 
@@ -1991,7 +1991,7 @@ msgid "Failed to update user"
 msgstr "ユーザーの更新に失敗しました"
 
 #. placeholder {0}: file.name
-#: src/components/note/NoteComposer.tsx:587
+#: src/components/note/NoteComposer.tsx:396
 msgid "Failed to upload {0}"
 msgstr "{0}のアップロードに失敗しました"
 
@@ -2003,7 +2003,7 @@ msgstr "アバターのアップロードに失敗しました"
 msgid "Failed to upload banner"
 msgstr "バナーのアップロードに失敗しました"
 
-#: src/pages/admin/emojis.tsx:447
+#: src/pages/admin/emojis.tsx:403
 msgid "Failed to upload file"
 msgstr "ファイルのアップロードに失敗しました"
 
@@ -2015,11 +2015,11 @@ msgstr "失敗回数"
 msgid "Fast and efficient with minimal resource usage"
 msgstr "最小限のリソース使用で高速かつ効率的"
 
-#: src/pages/admin/settings.tsx:849
+#: src/components/admin/settings/AssetsSettingsSection.tsx:89
 msgid "Favicon"
 msgstr "ファビコン"
 
-#: src/pages/admin/settings.tsx:419
+#: src/components/admin/settings/InstanceSettingsSection.tsx:141
 msgid "Favicon URL"
 msgstr "ファビコンURL"
 
@@ -2043,15 +2043,15 @@ msgstr "取得エラー"
 msgid "File deleted"
 msgstr "ファイルを削除しました"
 
-#: src/pages/admin/emojis.tsx:410
+#: src/pages/admin/emojis.tsx:366
 msgid "File too large. Maximum size: 256KB"
 msgstr "ファイルが大きすぎます。最大サイズ: 256KB"
 
-#: src/pages/admin/emojis.tsx:243
+#: src/pages/admin/emojis.tsx:199
 msgid "File too large. Maximum size: 50MB"
 msgstr "ファイルが大きすぎます。最大サイズ: 50MB"
 
-#: src/pages/admin/emojis.tsx:441
+#: src/pages/admin/emojis.tsx:397
 msgid "File uploaded successfully"
 msgstr "ファイルをアップロードしました"
 
@@ -2107,7 +2107,7 @@ msgstr "{0}にフォロー開始"
 msgid "followed you"
 msgstr "があなたをフォローしました"
 
-#: src/components/note/NoteComposer.tsx:680
+#: src/components/note/NoteComposerVisibilitySelect.tsx:37
 #: src/components/user/UserProfile.tsx:682
 msgid "Followers"
 msgstr "フォロワー"
@@ -2226,7 +2226,7 @@ msgstr "他のユーザーへの嫌がらせ、虐待、脅迫"
 msgid "Have a question or need help? We're here to assist you."
 msgstr "ご質問やサポートが必要ですか？お気軽にお問い合わせください。"
 
-#: src/pages/admin/settings.tsx:839
+#: src/components/admin/settings/AssetsSettingsSection.tsx:79
 msgid "Header image for your instance (max 5MB)"
 msgstr "インスタンスのヘッダー画像（最大5MB）"
 
@@ -2247,23 +2247,23 @@ msgstr "サービス改善のため、利用状況の把握に役立てます。
 msgid "Hide per-type settings"
 msgstr "タイプ別設定を非表示"
 
-#: src/pages/admin/settings.tsx:878
+#: src/components/admin/settings/AssetsSettingsSection.tsx:118
 msgid "High-res icon for PWA splash screen, 512x512 pixels (max 2MB). Falls back to instance icon if not set."
 msgstr "PWAスプラッシュ画面用の高解像度アイコン、512x512ピクセル（最大2MB）。未設定の場合はインスタンスアイコンを使用します。"
 
-#: src/pages/admin/settings.tsx:924
+#: src/components/admin/settings/AssetsSettingsSection.tsx:163
 msgid "High-res maskable icon for PWA with safe zone padding, 512x512 pixels (max 2MB)."
 msgstr "セーフゾーンを考慮した高解像度PWA用マスカブルアイコン、512x512ピクセル (最大2MB)。"
 
 #: src/components/deck/AddColumnDialog.tsx:121
 #: src/components/deck/DeckColumn.tsx:144
 #: src/components/layout/Sidebar.tsx:119
-#: src/components/note/NoteComposer.tsx:679
+#: src/components/note/NoteComposerVisibilitySelect.tsx:36
 #: src/pages/timeline.tsx:128
 msgid "Home"
 msgstr "ホーム"
 
-#: src/pages/admin/emojis.tsx:1370
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:108
 msgid "Host"
 msgstr "ホスト"
 
@@ -2275,25 +2275,25 @@ msgstr "https://example.com/users/username"
 msgid "https://newserver.com/users/newusername"
 msgstr "https://newserver.com/users/newusername"
 
-#: src/pages/admin/settings.tsx:827
+#: src/components/admin/settings/AssetsSettingsSection.tsx:67
 msgid "Icon for dark mode. Falls back to standard icon if not set (max 2MB)"
 msgstr "ダークモード用アイコン。未設定の場合は標準アイコンを使用します（最大2MB）"
 
-#: src/pages/admin/settings.tsx:862
+#: src/components/admin/settings/AssetsSettingsSection.tsx:102
 msgid "Icon for Progressive Web App, 192x192 pixels (max 1MB). Falls back to instance icon if not set."
 msgstr "PWAアプリ用アイコン、192x192ピクセル（最大1MB）。未設定の場合はインスタンスアイコンを使用します。"
 
-#: src/pages/admin/settings.tsx:381
+#: src/components/admin/settings/InstanceSettingsSection.tsx:103
 msgid "Icon URL"
 msgstr "アイコンURL"
 
-#: src/pages/admin/settings.tsx:1043
+#: src/components/admin/settings/LegalSettingsSection.tsx:139
 msgid "If no custom URLs are set, visitors will see the default legal pages:"
 msgstr "カスタムURLが設定されていない場合、訪問者にはデフォルトの法的文書ページが表示されます："
 
-#: src/pages/admin/emojis.tsx:859
-#: src/pages/admin/emojis.tsx:1158
-#: src/pages/admin/emojis.tsx:1364
+#: src/components/admin/emojis/EmojiForm.tsx:113
+#: src/components/admin/emojis/LocalEmojiTable.tsx:59
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:102
 msgid "Image"
 msgstr "画像"
 
@@ -2312,19 +2312,19 @@ msgstr "他者のなりすましや誤情報の拡散"
 #. placeholder {0}: result.success
 #. placeholder {1}: result.skipped
 #. placeholder {2}: result.failed
-#: src/pages/admin/emojis.tsx:287
+#: src/pages/admin/emojis.tsx:243
 msgid "Import complete: {0} added, {1} skipped, {2} failed"
 msgstr "インポート完了: {0}件追加、{1}件スキップ、{2}件失敗"
 
-#: src/pages/admin/emojis.tsx:1530
+#: src/components/admin/emojis/ImportResults.tsx:27
 msgid "Import Results"
 msgstr "インポート結果"
 
-#: src/pages/admin/emojis.tsx:297
+#: src/pages/admin/emojis.tsx:253
 msgid "Import timed out. The server may still be processing. Please check back later."
 msgstr "インポートがタイムアウトしました。サーバーはまだ処理中の可能性があります。後で確認してください。"
 
-#: src/pages/admin/emojis.tsx:1505
+#: src/components/admin/emojis/ImportTab.tsx:119
 msgid "Importing emojis..."
 msgstr "絵文字をインポート中..."
 
@@ -2336,7 +2336,7 @@ msgstr "リスト追加あり"
 msgid "In Lists (loaded)"
 msgstr "リスト追加あり（表示中）"
 
-#: src/components/note/NoteCard.tsx:567
+#: src/components/note/NoteCard.tsx:574
 msgid "In reply to"
 msgstr "返信元"
 
@@ -2353,7 +2353,7 @@ msgstr "インスタンス"
 msgid "Instance administrators and moderators reserve the right to remove content, suspend accounts, or take other actions to maintain a safe community. Moderation decisions are made at the discretion of the moderation team."
 msgstr "インスタンス管理者とモデレーターは、安全なコミュニティを維持するために、コンテンツの削除、アカウントの停止、その他の措置を講じる権利を保持します。モデレーションの決定は、モデレーションチームの裁量により行われます。"
 
-#: src/pages/admin/settings.tsx:838
+#: src/components/admin/settings/AssetsSettingsSection.tsx:78
 msgid "Instance Banner"
 msgstr "インスタンスバナー"
 
@@ -2384,16 +2384,16 @@ msgstr "インスタンスドメイン"
 msgid "Instance Hostname"
 msgstr "インスタンスのホスト名"
 
-#: src/pages/admin/settings.tsx:812
+#: src/components/admin/settings/AssetsSettingsSection.tsx:54
 msgid "Instance Icon"
 msgstr "インスタンスアイコン"
 
+#: src/components/admin/settings/InstanceSettingsSection.tsx:42
 #: src/components/settings/AboutSection.tsx:101
-#: src/pages/admin/settings.tsx:320
 msgid "Instance Information"
 msgstr "インスタンス情報"
 
-#: src/pages/admin/settings.tsx:326
+#: src/components/admin/settings/InstanceSettingsSection.tsx:48
 #: src/pages/onboarding.tsx:309
 msgid "Instance Name"
 msgstr "インスタンス名"
@@ -2420,7 +2420,7 @@ msgstr "インスタンスをキャッシュから削除しました"
 msgid "Instance Settings"
 msgstr "インスタンス設定"
 
-#: src/pages/admin/settings.tsx:163
+#: src/pages/admin/settings.tsx:128
 msgid "Instance settings saved"
 msgstr "インスタンス設定を保存しました"
 
@@ -2436,7 +2436,7 @@ msgstr "インスタンスのブロックを解除しました"
 msgid "Internal Notes"
 msgstr "内部メモ"
 
-#: src/pages/admin/emojis.tsx:401
+#: src/pages/admin/emojis.tsx:357
 msgid "Invalid file type. Allowed: PNG, GIF, WebP, APNG"
 msgstr "無効なファイル形式です。PNG、GIF、WebP、APNGのみ対応"
 
@@ -2493,8 +2493,8 @@ msgstr "招待上限:"
 msgid "Invite only"
 msgstr "招待制"
 
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:84
 #: src/components/LandingPage.tsx:93
-#: src/pages/admin/settings.tsx:499
 #: src/pages/signup.tsx:138
 msgid "Invite Only"
 msgstr "招待制"
@@ -2567,12 +2567,12 @@ msgstr "空欄にすると自動生成されます"
 msgid "Legal"
 msgstr "法的文書"
 
-#: src/pages/admin/settings.tsx:946
+#: src/components/admin/settings/LegalSettingsSection.tsx:42
 msgid "Legal Documents"
 msgstr "法的文書"
 
-#: src/pages/admin/emojis.tsx:954
-#: src/pages/admin/emojis.tsx:1167
+#: src/components/admin/emojis/EmojiForm.tsx:202
+#: src/components/admin/emojis/LocalEmojiTable.tsx:68
 #: src/pages/legal/licenses.tsx:224
 msgid "License"
 msgstr "ライセンス"
@@ -2582,7 +2582,7 @@ msgstr "ライセンス"
 msgid "Licenses"
 msgstr "ライセンス"
 
-#: src/pages/admin/settings.tsx:660
+#: src/components/admin/settings/ThemeSettingsSection.tsx:167
 msgid "Light"
 msgstr "ライト"
 
@@ -2594,7 +2594,7 @@ msgstr "軽量"
 msgid "Line Height"
 msgstr "行の高さ"
 
-#: src/components/note/NoteCardMenu.tsx:85
+#: src/components/note/NoteCardMenu.tsx:88
 msgid "Link copied to clipboard"
 msgstr "リンクをクリップボードにコピーしました"
 
@@ -2621,7 +2621,7 @@ msgid "Lists"
 msgstr "リスト"
 
 #. placeholder {0}: totalEmojis - emojis.length
-#: src/pages/admin/emojis.tsx:1300
+#: src/components/admin/emojis/LocalEmojisTab.tsx:184
 msgid "Load All ({0} more)"
 msgstr "すべて読み込む（残り{0}件）"
 
@@ -2671,14 +2671,14 @@ msgstr "投稿を読み込み中..."
 msgid "Loading profiles..."
 msgstr "プロファイルを読み込み中..."
 
+#: src/components/admin/emojis/LocalEmojisTab.tsx:180
 #: src/components/drive/DrivePickerDialog.tsx:475
 #: src/components/list/ListMembersModal.tsx:210
-#: src/components/note/NoteComposer.tsx:959
-#: src/components/note/NoteComposer.tsx:1006
+#: src/components/note/NoteComposerEmojiSuggestions.tsx:39
+#: src/components/note/NoteComposerMentionSuggestions.tsx:40
 #: src/components/settings/AboutSection.tsx:48
 #: src/components/user/FollowListModal.tsx:199
 #: src/components/user/UserProfile.tsx:741
-#: src/pages/admin/emojis.tsx:1296
 #: src/pages/admin/system-follows.tsx:564
 msgid "Loading..."
 msgstr "読み込み中..."
@@ -2717,7 +2717,7 @@ msgid "Log In"
 msgstr "ログイン"
 
 #: src/components/layout/Sidebar.tsx:284
-#: src/components/layout/Sidebar.tsx:446
+#: src/components/layout/Sidebar.tsx:456
 #: src/pages/settings.tsx:348
 msgid "Logging out..."
 msgstr "ログアウト中..."
@@ -2727,7 +2727,7 @@ msgid "Login failed. Please check your credentials."
 msgstr "ログインに失敗しました。認証情報を確認してください。"
 
 #: src/components/layout/Sidebar.tsx:284
-#: src/components/layout/Sidebar.tsx:446
+#: src/components/layout/Sidebar.tsx:456
 #: src/pages/settings.tsx:352
 msgid "Logout"
 msgstr "ログアウト"
@@ -2736,11 +2736,11 @@ msgstr "ログアウト"
 msgid "Looking up remote user..."
 msgstr "リモートユーザーを検索中..."
 
-#: src/pages/admin/emojis.tsx:853
+#: src/components/admin/emojis/EmojiForm.tsx:107
 msgid "Lowercase letters, numbers, underscores, and hyphens only"
 msgstr "小文字、数字、アンダースコア、ハイフンのみ使用可"
 
-#: src/pages/admin/settings.tsx:362
+#: src/components/admin/settings/InstanceSettingsSection.tsx:84
 #: src/pages/onboarding.tsx:324
 msgid "Maintainer Email"
 msgstr "管理者メールアドレス"
@@ -2757,9 +2757,9 @@ msgstr "システムアカウントがフォローしているアカウントを
 msgid "Manage blocked instances"
 msgstr "ブロック済みインスタンスを管理"
 
-#: src/pages/admin/emojis.tsx:746
-#: src/pages/admin/emojis.tsx:760
-#: src/pages/admin/emojis.tsx:810
+#: src/pages/admin/emojis.tsx:702
+#: src/pages/admin/emojis.tsx:716
+#: src/pages/admin/emojis.tsx:766
 msgid "Manage custom emojis for your instance"
 msgstr "インスタンスのカスタム絵文字を管理"
 
@@ -2830,15 +2830,15 @@ msgstr "アカウントを削除済みとしてマーク"
 msgid "Marked {0} users as deleted"
 msgstr "{0}人のユーザーを削除済みにしました"
 
-#: src/pages/admin/settings.tsx:909
+#: src/components/admin/settings/AssetsSettingsSection.tsx:148
 msgid "Maskable icon for PWA with safe zone padding, 192x192 pixels (max 1MB)."
 msgstr "セーフゾーンを考慮したPWA用マスカブルアイコン、192x192ピクセル (最大1MB)。"
 
-#: src/pages/admin/settings.tsx:893
+#: src/components/admin/settings/AssetsSettingsSection.tsx:133
 msgid "Maskable Icons (Optional)"
 msgstr "マスカブルアイコン（任意）"
 
-#: src/pages/admin/settings.tsx:896
+#: src/components/admin/settings/AssetsSettingsSection.tsx:136
 msgid "Maskable icons are designed to be cropped by the OS into different shapes (circles, rounded squares, etc.). These should have important content within a \"safe zone\" (centered 80% of the icon). If not set, only standard icons will be used."
 msgstr "マスカブルアイコンは、OSによって様々な形状（円形、角丸など）に切り抜かれることを想定しています。重要なコンテンツはアイコン中央の80%の「セーフゾーン」内に配置してください。未設定の場合は通常のアイコンのみが使用されます。"
 
@@ -2850,11 +2850,11 @@ msgstr "マッチしたパターン"
 msgid "Max Uses"
 msgstr "最大使用回数"
 
-#: src/pages/admin/emojis.tsx:1452
+#: src/components/admin/emojis/ImportTab.tsx:68
 msgid "Maximum file size per emoji: 256KB"
 msgstr "絵文字1つあたりの最大サイズ: 256KB"
 
-#: src/pages/admin/emojis.tsx:1455
+#: src/components/admin/emojis/ImportTab.tsx:71
 msgid "Maximum ZIP size: 50MB"
 msgstr "ZIPファイルの最大サイズ: 50MB"
 
@@ -2958,7 +2958,7 @@ msgstr "モデレーターロール"
 msgid "Monitor ActivityPub delivery queue status"
 msgstr "ActivityPub配信キューの状態を監視"
 
-#: src/components/note/NoteCardMenu.tsx:142
+#: src/components/note/NoteCardMenu.tsx:145
 msgid "More options"
 msgstr "その他のオプション"
 
@@ -2974,10 +2974,10 @@ msgstr "マイリスト"
 msgid "My Rox Server"
 msgstr "マイRoxサーバー"
 
+#: src/components/admin/emojis/EmojiForm.tsx:96
+#: src/components/admin/emojis/LocalEmojiTable.tsx:62
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:105
 #: src/components/settings/AboutSection.tsx:108
-#: src/pages/admin/emojis.tsx:840
-#: src/pages/admin/emojis.tsx:1161
-#: src/pages/admin/emojis.tsx:1367
 #: src/pages/admin/roles.tsx:354
 msgid "Name"
 msgstr "名前"
@@ -2995,7 +2995,7 @@ msgstr "無期限"
 msgid "New"
 msgstr "新規"
 
-#: src/pages/admin/settings.tsx:525
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:110
 msgid "New accounts require admin approval"
 msgstr "新規アカウントは管理者の承認が必要"
 
@@ -3055,11 +3055,11 @@ msgstr "監査ログがありません"
 msgid "No blocked instances"
 msgstr "ブロック中のインスタンスはありません"
 
-#: src/components/deck/DeckLayout.tsx:298
+#: src/components/deck/DeckLayout.tsx:269
 msgid "No columns yet. Add your first column to get started."
 msgstr "カラムがまだありません。最初のカラムを追加しましょう。"
 
-#: src/pages/admin/emojis.tsx:1133
+#: src/components/admin/emojis/LocalEmojisTab.tsx:137
 msgid "No custom emojis yet"
 msgstr "カスタム絵文字がまだありません"
 
@@ -3083,12 +3083,12 @@ msgstr "配信記録がありません"
 msgid "No drafts saved"
 msgstr "保存された下書きはありません"
 
-#: src/components/note/NoteComposer.tsx:1010
+#: src/components/note/NoteComposerEmojiSuggestions.tsx:43
 #: src/components/ui/EmojiPicker.tsx:567
 msgid "No emojis found"
 msgstr "絵文字が見つかりません"
 
-#: src/pages/admin/emojis.tsx:1141
+#: src/components/admin/emojis/LocalEmojisTab.tsx:145
 msgid "No emojis match your search"
 msgstr "検索に一致する絵文字がありません"
 
@@ -3197,7 +3197,7 @@ msgstr ""
 msgid "No posts yet"
 msgstr "まだ投稿がありません"
 
-#: src/pages/admin/emojis.tsx:1348
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:87
 msgid "No remote emojis collected yet"
 msgstr "リモート絵文字はまだ収集されていません"
 
@@ -3229,7 +3229,7 @@ msgid "No text content"
 msgstr "テキストコンテンツなし"
 
 #: src/components/list/AddMemberModal.tsx:331
-#: src/components/note/NoteComposer.tsx:963
+#: src/components/note/NoteComposerMentionSuggestions.tsx:44
 #: src/pages/admin/storage.tsx:490
 #: src/pages/admin/system-follows.tsx:482
 #: src/pages/admin/users.tsx:416
@@ -3265,11 +3265,11 @@ msgstr "ノート"
 #~ msgid "Note by @{0}"
 #~ msgstr "@{0}のノート"
 
-#: src/components/note/NoteCardMenu.tsx:108
+#: src/components/note/NoteCardMenu.tsx:111
 msgid "Note by @{authorUsername}"
 msgstr ""
 
-#: src/components/note/NoteCard.tsx:265
+#: src/components/note/NoteCard.tsx:272
 #: src/components/pages/NoteDetailPageClient.tsx:66
 msgid "Note deleted"
 msgstr "ノートを削除しました"
@@ -3282,11 +3282,11 @@ msgstr "ノートのモデレーション"
 msgid "Note not found"
 msgstr "ノートが見つかりません"
 
-#: src/components/note/NoteComposer.tsx:630
+#: src/components/note/NoteComposer.tsx:439
 msgid "Note posted successfully"
 msgstr "投稿しました"
 
-#: src/components/note/NoteCard.tsx:247
+#: src/components/note/NoteCard.tsx:254
 msgid "Note renoted"
 msgstr "リノートしました"
 
@@ -3299,7 +3299,7 @@ msgstr "ノートの報告"
 msgid "Note restored successfully"
 msgstr "ノートを復元しました"
 
-#: src/components/note/NoteComposer.tsx:612
+#: src/components/note/NoteComposer.tsx:421
 msgid "Note scheduled successfully"
 msgstr "予約投稿を設定しました"
 
@@ -3358,7 +3358,7 @@ msgstr "通知"
 msgid "Notifications are blocked"
 msgstr "通知がブロックされています"
 
-#: src/pages/admin/emojis.tsx:1170
+#: src/components/admin/emojis/LocalEmojiTable.tsx:71
 msgid "NSFW"
 msgstr "NSFW"
 
@@ -3386,8 +3386,8 @@ msgstr "スタッフのみ閲覧可能"
 msgid "Open"
 msgstr "オープン"
 
-#: src/components/note/NoteCardMenu.tsx:184
 #: src/components/note/NoteCardMenu.tsx:187
+#: src/components/note/NoteCardMenu.tsx:190
 msgid "Open in new tab"
 msgstr "新しいタブで開く"
 
@@ -3420,7 +3420,7 @@ msgstr "またはパスワードでログイン"
 msgid "Or copy the address"
 msgstr "またはアドレスをコピー"
 
-#: src/pages/admin/emojis.tsx:1654
+#: src/components/admin/emojis/BulkCategoryModal.tsx:86
 msgid "Or enter new category"
 msgstr "または新しいカテゴリを入力"
 
@@ -3564,7 +3564,7 @@ msgstr "プッシュ通知を受け取るには、ブラウザの設定で通知
 msgid "Please enter a valid email address"
 msgstr "有効なメールアドレスを入力してください"
 
-#: src/components/note/NoteComposer.tsx:534
+#: src/components/note/NoteComposer.tsx:343
 msgid "Please enter text or attach files"
 msgstr "テキストを入力するかファイルを添付してください"
 
@@ -3576,7 +3576,7 @@ msgstr "パスワードを入力してください"
 msgid "Please log in to update your profile"
 msgstr "プロフィールを更新するにはログインしてください"
 
-#: src/components/deck/DeckLayout.tsx:215
+#: src/components/deck/DeckLayout.tsx:173
 msgid "Please log in to use the deck."
 msgstr "デッキを使用するにはログインしてください。"
 
@@ -3596,7 +3596,7 @@ msgstr "通知を表示するにはログインしてください"
 msgid "Please log in to view your inquiries."
 msgstr "お問い合わせを表示するにはログインしてください。"
 
-#: src/pages/admin/emojis.tsx:234
+#: src/pages/admin/emojis.tsx:190
 msgid "Please select a ZIP file"
 msgstr "ZIPファイルを選択してください"
 
@@ -3605,7 +3605,7 @@ msgstr "ZIPファイルを選択してください"
 msgid "Please select an image file"
 msgstr "画像ファイルを選択してください"
 
-#: src/components/note/NoteComposer.tsx:550
+#: src/components/note/NoteComposer.tsx:359
 msgid "Please select at least one recipient for direct message"
 msgstr "ダイレクトメッセージには宛先を1人以上選択してください"
 
@@ -3634,8 +3634,8 @@ msgid "Plugins"
 msgstr ""
 
 #: src/components/layout/Sidebar.tsx:223
-#: src/components/layout/Sidebar.tsx:365
-#: src/components/note/NoteComposer.tsx:1254
+#: src/components/layout/Sidebar.tsx:375
+#: src/components/note/NoteComposer.tsx:781
 msgid "Post"
 msgstr "投稿"
 
@@ -3643,7 +3643,7 @@ msgstr "投稿"
 msgid "Post illegal content or engage in illegal activities"
 msgstr "違法なコンテンツの投稿や違法行為への関与"
 
-#: src/components/note/NoteComposer.tsx:1250
+#: src/components/note/NoteComposer.tsx:777
 msgid "Posting..."
 msgstr "投稿中..."
 
@@ -3661,10 +3661,10 @@ msgstr "Powered by"
 msgid "Powered by Rox - Lightweight ActivityPub Server"
 msgstr "Powered by Rox - 軽量ActivityPubサーバー"
 
-#: src/components/note/NoteComposer.tsx:1051
+#: src/components/admin/emojis/EmojiForm.tsx:231
+#: src/components/admin/settings/ThemeSettingsSection.tsx:267
+#: src/components/note/NoteComposer.tsx:603
 #: src/components/settings/UISettingsSection.tsx:556
-#: src/pages/admin/emojis.tsx:983
-#: src/pages/admin/settings.tsx:760
 msgid "Preview"
 msgstr "プレビュー"
 
@@ -3673,11 +3673,11 @@ msgstr "プレビュー"
 msgid "Previous"
 msgstr "前へ"
 
-#: src/pages/admin/settings.tsx:767
+#: src/components/admin/settings/ThemeSettingsSection.tsx:274
 msgid "Primary Button"
 msgstr "プライマリボタン"
 
-#: src/pages/admin/settings.tsx:554
+#: src/components/admin/settings/ThemeSettingsSection.tsx:62
 msgid "Primary Color"
 msgstr "テーマカラー"
 
@@ -3700,7 +3700,7 @@ msgstr "プライバシー第一"
 msgid "Privacy Policy"
 msgstr "プライバシーポリシー"
 
-#: src/pages/admin/settings.tsx:984
+#: src/components/admin/settings/LegalSettingsSection.tsx:80
 msgid "Privacy Policy URL"
 msgstr "プライバシーポリシーURL"
 
@@ -3743,7 +3743,7 @@ msgstr "報告についての詳細を入力してください..."
 
 #: src/components/list/ListCreateModal.tsx:134
 #: src/components/list/ListEditModal.tsx:175
-#: src/components/note/NoteComposer.tsx:678
+#: src/components/note/NoteComposerVisibilitySelect.tsx:35
 #: src/components/pages/ListDetailPageClient.tsx:213
 #: src/pages/admin/roles.tsx:608
 msgid "Public"
@@ -3779,19 +3779,19 @@ msgstr "プッシュ通知が無効"
 msgid "Push notifications enabled"
 msgstr "プッシュ通知が有効"
 
-#: src/pages/admin/settings.tsx:860
+#: src/components/admin/settings/AssetsSettingsSection.tsx:100
 msgid "PWA Icon (192x192)"
 msgstr "PWAアイコン (192x192)"
 
-#: src/pages/admin/settings.tsx:876
+#: src/components/admin/settings/AssetsSettingsSection.tsx:116
 msgid "PWA Icon (512x512)"
 msgstr "PWAアイコン (512x512)"
 
-#: src/pages/admin/settings.tsx:907
+#: src/components/admin/settings/AssetsSettingsSection.tsx:146
 msgid "PWA Maskable Icon (192x192)"
 msgstr "PWAマスカブルアイコン (192x192)"
 
-#: src/pages/admin/settings.tsx:922
+#: src/components/admin/settings/AssetsSettingsSection.tsx:161
 msgid "PWA Maskable Icon (512x512)"
 msgstr "PWAマスカブルアイコン (512x512)"
 
@@ -3844,7 +3844,7 @@ msgstr "がリアクションしました"
 msgid "Reaction"
 msgstr "リアクション"
 
-#: src/components/note/NoteCard.tsx:228
+#: src/components/note/NoteCard.tsx:235
 msgid "Reaction added"
 msgstr "リアクションを追加しました"
 
@@ -3860,9 +3860,9 @@ msgstr "既読"
 msgid "Read Full License"
 msgstr "ライセンス全文を読む"
 
+#: src/components/admin/emojis/ImportResults.tsx:69
 #: src/components/report/ReportDialog.tsx:138
 #: src/pages/admin/blocked-usernames.tsx:293
-#: src/pages/admin/emojis.tsx:1572
 msgid "Reason"
 msgstr "報告理由"
 
@@ -3909,8 +3909,8 @@ msgstr "リダイレクト中..."
 
 #: src/components/settings/AccountMigrationSection.tsx:245
 #: src/components/settings/InvitationCodeSection.tsx:175
-#: src/pages/admin/emojis.tsx:779
-#: src/pages/admin/emojis.tsx:799
+#: src/pages/admin/emojis.tsx:735
+#: src/pages/admin/emojis.tsx:755
 #: src/pages/admin/federation.tsx:434
 #: src/pages/admin/plugins.tsx:132
 msgid "Refresh"
@@ -3960,12 +3960,12 @@ msgstr "登録停止中"
 msgid "Registration failed. Please try again."
 msgstr "登録に失敗しました。もう一度お試しください。"
 
-#: src/pages/admin/settings.tsx:457
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:42
 #: src/pages/onboarding.tsx:337
 msgid "Registration Settings"
 msgstr "登録設定"
 
-#: src/pages/admin/settings.tsx:182
+#: src/pages/admin/settings.tsx:147
 msgid "Registration settings saved"
 msgstr "登録設定を保存しました"
 
@@ -4013,11 +4013,11 @@ msgstr "リモート（表示中）"
 msgid "Remote Emojis"
 msgstr "リモート絵文字"
 
-#: src/pages/admin/emojis.tsx:1313
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:52
 msgid "Remote emojis are collected from reactions received from other servers. You can adopt them as local emojis to use on your instance."
 msgstr "リモート絵文字は他のサーバーからのリアクションで収集されます。これらをローカル絵文字として採用してインスタンスで使用できます。"
 
-#: src/pages/admin/emojis.tsx:1351
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:90
 msgid "Remote emojis will appear here when users from other servers react with custom emojis"
 msgstr "他のサーバーのユーザーがカスタム絵文字でリアクションすると、ここに表示されます"
 
@@ -4036,8 +4036,8 @@ msgstr "削除"
 
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.username
-#: src/components/note/NoteComposer.tsx:793
 #: src/components/note/NoteComposerAttachments.tsx:91
+#: src/components/note/NoteComposerRecipientPicker.tsx:81
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
@@ -4083,7 +4083,7 @@ msgstr "プロファイル名を変更"
 msgid "Renote"
 msgstr "リノート"
 
-#: src/components/note/NoteCard.tsx:425
+#: src/components/note/NoteCard.tsx:432
 msgid "Renoted"
 msgstr "リノート"
 
@@ -4109,16 +4109,16 @@ msgstr "返信"
 msgid "Replies ({0})"
 msgstr "返信 ({0})"
 
-#: src/components/note/NoteComposer.tsx:1252
+#: src/components/note/NoteComposer.tsx:779
 #: src/pages/notifications.tsx:232
 msgid "Reply"
 msgstr "返信"
 
-#: src/components/note/NoteComposer.tsx:756
+#: src/components/note/NoteComposer.tsx:519
 msgid "Replying to"
 msgstr "返信先:"
 
-#: src/components/note/NoteCardMenu.tsx:237
+#: src/components/note/NoteCardMenu.tsx:240
 msgid "Report"
 msgstr "報告"
 
@@ -4136,7 +4136,7 @@ msgstr "報告の詳細"
 msgid "Report List"
 msgstr "報告一覧"
 
-#: src/components/note/NoteCardMenu.tsx:234
+#: src/components/note/NoteCardMenu.tsx:237
 msgid "Report note"
 msgstr ""
 
@@ -4207,11 +4207,11 @@ msgstr "リポジトリ"
 msgid "Require admin approval"
 msgstr "管理者の承認を必要とする"
 
-#: src/pages/admin/settings.tsx:502
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:87
 msgid "Require an invitation code to register"
 msgstr "登録に招待コードが必要"
 
-#: src/pages/admin/settings.tsx:522
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:107
 msgid "Require Approval"
 msgstr "承認が必要"
 
@@ -4270,7 +4270,7 @@ msgstr "解決済み"
 msgid "Resolved: {0}"
 msgstr "解決: {0}"
 
-#: src/components/note/NoteComposer.tsx:729
+#: src/components/note/NoteComposerDraftBanner.tsx:52
 #: src/pages/mod/notes.tsx:273
 msgid "Restore"
 msgstr "復元"
@@ -4357,16 +4357,16 @@ msgstr "保存"
 msgid "Save Changes"
 msgstr "変更を保存"
 
-#: src/components/note/NoteComposer.tsx:1158
-#: src/components/note/NoteComposer.tsx:1159
+#: src/components/note/NoteComposer.tsx:710
+#: src/components/note/NoteComposer.tsx:711
 msgid "Save draft"
 msgstr "下書きを保存"
 
-#: src/pages/admin/settings.tsx:444
+#: src/components/admin/settings/InstanceSettingsSection.tsx:166
 msgid "Save Instance Settings"
 msgstr "インスタンス設定を保存"
 
-#: src/pages/admin/settings.tsx:1078
+#: src/components/admin/settings/LegalSettingsSection.tsx:171
 msgid "Save Legal Settings"
 msgstr "法的設定を保存"
 
@@ -4378,7 +4378,7 @@ msgstr "メモを保存"
 msgid "Save preferences"
 msgstr "設定を保存"
 
-#: src/pages/admin/settings.tsx:535
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:120
 msgid "Save Registration Settings"
 msgstr "登録設定を保存"
 
@@ -4386,7 +4386,7 @@ msgstr "登録設定を保存"
 msgid "Save Settings"
 msgstr "設定を保存"
 
-#: src/pages/admin/settings.tsx:786
+#: src/components/admin/settings/ThemeSettingsSection.tsx:290
 msgid "Save Theme Settings"
 msgstr "テーマ設定を保存"
 
@@ -4413,7 +4413,7 @@ msgstr "予約日時"
 msgid "Schedule post"
 msgstr "予約投稿"
 
-#: src/components/note/NoteComposer.tsx:558
+#: src/components/note/NoteComposer.tsx:367
 msgid "Scheduled time must be in the future"
 msgstr "予約時刻は現在時刻より後に設定してください"
 
@@ -4438,7 +4438,7 @@ msgstr "絵文字を検索"
 msgid "Search emoji..."
 msgstr "絵文字を検索..."
 
-#: src/pages/admin/emojis.tsx:1108
+#: src/components/admin/emojis/LocalEmojisTab.tsx:112
 msgid "Search emojis..."
 msgstr "絵文字を検索..."
 
@@ -4467,7 +4467,7 @@ msgstr "ユーザーを検索"
 msgid "Search users"
 msgstr "ユーザーを検索"
 
-#: src/components/note/NoteComposer.tsx:812
+#: src/components/note/NoteComposerRecipientPicker.tsx:100
 #: src/pages/admin/storage.tsx:456
 #: src/pages/admin/system-follows.tsx:394
 #: src/pages/admin/users.tsx:365
@@ -4478,11 +4478,11 @@ msgstr "ユーザーを検索..."
 msgid "Search users... (e.g., alice or alice@mastodon.social)"
 msgstr "ユーザーを検索... (例: alice または alice@mastodon.social)"
 
-#: src/components/note/NoteComposer.tsx:823
+#: src/components/note/NoteComposerRecipientPicker.tsx:111
 msgid "Searching..."
 msgstr "検索中..."
 
-#: src/pages/admin/settings.tsx:776
+#: src/components/admin/settings/ThemeSettingsSection.tsx:283
 msgid "Secondary"
 msgstr "セカンダリ"
 
@@ -4502,17 +4502,17 @@ msgstr "追加するカラムの種類を選択:"
 msgid "Select a list:"
 msgstr "リストを選択:"
 
-#: src/pages/admin/emojis.tsx:1062
+#: src/components/admin/emojis/BulkActionsBar.tsx:96
 #: src/pages/admin/gone-users.tsx:225
 msgid "Select All"
 msgstr "すべて選択"
 
-#: src/pages/admin/emojis.tsx:1054
+#: src/components/admin/emojis/BulkActionsBar.tsx:88
 msgid "Select All ({totalEmojis})"
 msgstr "すべて選択（{totalEmojis}件）"
 
-#: src/components/note/NoteComposer.tsx:1109
-#: src/components/note/NoteComposer.tsx:1110
+#: src/components/note/NoteComposer.tsx:661
+#: src/components/note/NoteComposer.tsx:662
 msgid "Select from drive"
 msgstr "ドライブから選択"
 
@@ -4529,7 +4529,7 @@ msgid "Select timeline type:"
 msgstr "タイムラインの種類を選択:"
 
 #. placeholder {0}: filteredEmojis.length
-#: src/pages/admin/emojis.tsx:1041
+#: src/components/admin/emojis/BulkActionsBar.tsx:75
 msgid "Select Visible ({0})"
 msgstr "表示中を選択（{0}件）"
 
@@ -4574,7 +4574,7 @@ msgstr "テスト送信"
 #~ msgid "Sending..."
 #~ msgstr "送信中..."
 
-#: src/pages/admin/emojis.tsx:974
+#: src/components/admin/emojis/EmojiForm.tsx:222
 msgid "Sensitive content (NSFW)"
 msgstr "センシティブなコンテンツ（NSFW）"
 
@@ -4582,7 +4582,7 @@ msgstr "センシティブなコンテンツ（NSFW）"
 msgid "Server"
 msgstr "サーバー"
 
-#: src/pages/admin/settings.tsx:799
+#: src/components/admin/settings/AssetsSettingsSection.tsx:41
 msgid "Server Assets"
 msgstr "サーバー素材"
 
@@ -4606,18 +4606,18 @@ msgstr "サービス利用不可"
 msgid "Session"
 msgstr "セッション"
 
-#: src/pages/admin/emojis.tsx:1077
-#: src/pages/admin/emojis.tsx:1616
+#: src/components/admin/emojis/BulkActionsBar.tsx:107
+#: src/components/admin/emojis/BulkCategoryModal.tsx:51
 msgid "Set Category"
 msgstr "カテゴリを設定"
 
 #. placeholder {0}: selectedEmojis.size
-#: src/pages/admin/emojis.tsx:1630
+#: src/components/admin/emojis/BulkCategoryModal.tsx:62
 msgid "Set category for {0} selected emojis"
 msgstr "選択した{0}個の絵文字のカテゴリを設定"
 
 #: src/components/layout/Sidebar.tsx:161
-#: src/pages/admin/settings.tsx:310
+#: src/pages/admin/settings.tsx:275
 #: src/pages/settings.tsx:162
 msgid "Settings"
 msgstr "設定"
@@ -4626,15 +4626,15 @@ msgstr "設定"
 msgid "Setup Complete"
 msgstr "セットアップ完了"
 
-#: src/components/note/NoteCardMenu.tsx:160
+#: src/components/note/NoteCardMenu.tsx:163
 msgid "Share"
 msgstr "共有"
 
-#: src/components/note/NoteCardMenu.tsx:194
+#: src/components/note/NoteCardMenu.tsx:197
 msgid "Share via"
 msgstr ""
 
-#: src/components/note/NoteCardMenu.tsx:197
+#: src/components/note/NoteCardMenu.tsx:200
 msgid "Share via..."
 msgstr "共有方法..."
 
@@ -4647,7 +4647,7 @@ msgstr "思いを共有し、友人とつながり、Fediverse全体での会話
 msgid "Show all {0} files"
 msgstr "すべて表示（{0}ファイル）"
 
-#: src/components/note/NoteCard.tsx:444
+#: src/components/note/NoteCard.tsx:451
 msgid "Show content"
 msgstr "内容を表示"
 
@@ -4667,7 +4667,7 @@ msgid "Showing {0} - {1} of {total}"
 msgstr "{total}件中 {0} - {1}を表示"
 
 #. placeholder {0}: emojis.length
-#: src/pages/admin/emojis.tsx:1273
+#: src/components/admin/emojis/LocalEmojisTab.tsx:162
 msgid "Showing {0} of {totalEmojis} emojis"
 msgstr "{totalEmojis}件中 {0}件を表示"
 
@@ -4702,7 +4702,7 @@ msgstr "新規登録"
 msgid "Signing in..."
 msgstr "サインイン中..."
 
-#: src/pages/admin/emojis.tsx:1546
+#: src/components/admin/emojis/ImportResults.tsx:43
 msgid "Skipped"
 msgstr "スキップ"
 
@@ -4729,7 +4729,7 @@ msgstr "サーバー側で問題が発生しました。しばらくしてから
 msgid "Source"
 msgstr "ソース"
 
-#: src/pages/admin/settings.tsx:1009
+#: src/components/admin/settings/LegalSettingsSection.tsx:105
 msgid "Source Code URL (AGPL-3.0 Compliance)"
 msgstr "ソースコードURL（AGPL-3.0準拠）"
 
@@ -4749,7 +4749,7 @@ msgstr "ダイレクトメッセージを送信して会話を始めましょう
 msgid "Statistics collection is disabled"
 msgstr "統計の収集は無効です"
 
-#: src/pages/admin/emojis.tsx:1569
+#: src/components/admin/emojis/ImportResults.tsx:66
 msgid "Status"
 msgstr "ステータス"
 
@@ -4804,7 +4804,7 @@ msgstr "成功率"
 msgid "Successful"
 msgstr "成功"
 
-#: src/pages/admin/emojis.tsx:1449
+#: src/components/admin/emojis/ImportTab.tsx:65
 msgid "Supported formats: PNG, GIF, WebP, APNG"
 msgstr "対応フォーマット: PNG, GIF, WebP, APNG"
 
@@ -4827,7 +4827,7 @@ msgstr "ユーザー凍結"
 msgid "Suspended"
 msgstr "停止中"
 
-#: src/components/deck/DeckLayout.tsx:335
+#: src/components/deck/DeckLayout.tsx:306
 msgid "Swipe to navigate"
 msgstr "スワイプでナビゲート"
 
@@ -4836,7 +4836,7 @@ msgid "Synced"
 msgstr "同期済み"
 
 #: src/components/admin/AdminLayout.tsx:112
-#: src/pages/admin/settings.tsx:641
+#: src/components/admin/settings/ThemeSettingsSection.tsx:148
 msgid "System"
 msgstr "システム"
 
@@ -4884,7 +4884,7 @@ msgstr "利用規約"
 msgid "Terms of Service Agreement"
 msgstr "利用規約同意"
 
-#: src/pages/admin/settings.tsx:959
+#: src/components/admin/settings/LegalSettingsSection.tsx:55
 msgid "Terms of Service URL"
 msgstr "利用規約URL"
 
@@ -4901,7 +4901,7 @@ msgstr "テスト通知"
 msgid "Test Username"
 msgstr "ユーザー名をテスト"
 
-#: src/components/note/NoteComposer.tsx:539
+#: src/components/note/NoteComposer.tsx:348
 msgid "Text exceeds {maxLength} characters"
 msgstr "テキストが{maxLength}文字を超えています"
 
@@ -4942,11 +4942,11 @@ msgstr "@{username} というユーザーは存在しないか、削除された
 msgid "Theme"
 msgstr "テーマ"
 
-#: src/pages/admin/settings.tsx:548
+#: src/components/admin/settings/ThemeSettingsSection.tsx:56
 msgid "Theme Settings"
 msgstr "テーマ設定"
 
-#: src/pages/admin/settings.tsx:201
+#: src/pages/admin/settings.tsx:166
 msgid "Theme settings saved"
 msgstr "テーマ設定を保存しました"
 
@@ -4970,11 +4970,11 @@ msgstr "この操作は取り消せません。すべてのメンバーがリス
 msgid "This action cannot be undone. This will permanently delete your account and remove all your data from our servers."
 msgstr "この操作は取り消せません。アカウントが完全に削除され、すべてのデータがサーバーから削除されます。"
 
-#: src/pages/admin/settings.tsx:694
+#: src/components/admin/settings/ThemeSettingsSection.tsx:201
 msgid "This color is shown on external services like Misskey when displaying your instance info. Leave empty to use the primary color."
 msgstr "Misskeyなどの外部サービスでインスタンス情報を表示する際に使用される色です。空にするとプライマリカラーが使用されます。"
 
-#: src/pages/admin/settings.tsx:557
+#: src/components/admin/settings/ThemeSettingsSection.tsx:65
 msgid "This color represents your server's brand identity. It will be used for buttons, links, and UI accents across the instance, and shared with other federated servers."
 msgstr "この色はサーバーのブランドカラーです。ボタン、リンク、UIのアクセントカラーとして使用され、連合先のサーバーにも共有されます。"
 
@@ -5130,11 +5130,11 @@ msgstr "総ユーザー数"
 
 #. placeholder {0}: remoteEmojis.length
 #. placeholder {1}: remoteHosts.length
-#: src/pages/admin/emojis.tsx:1419
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:157
 msgid "Total: {0} remote emojis from {1} servers"
 msgstr "合計: {1}サーバーから{0}件のリモート絵文字"
 
-#: src/pages/admin/emojis.tsx:1277
+#: src/components/admin/emojis/LocalEmojisTab.tsx:166
 msgid "Total: {totalEmojis} emojis"
 msgstr "合計: {totalEmojis}個の絵文字"
 
@@ -5201,8 +5201,8 @@ msgstr "ブロック解除"
 msgid "Unblock instance"
 msgstr "ブロック解除"
 
+#: src/components/admin/emojis/BulkCategoryModal.tsx:75
 #: src/components/ui/EmojiPicker.tsx:50
-#: src/pages/admin/emojis.tsx:1643
 msgid "Uncategorized"
 msgstr "未分類"
 
@@ -5210,7 +5210,7 @@ msgstr "未分類"
 #~ msgid "Uncategorized emojis"
 #~ msgstr "未分類の絵文字"
 
-#: src/pages/admin/settings.tsx:1012
+#: src/components/admin/settings/LegalSettingsSection.tsx:108
 msgid "Under the AGPL-3.0 license, you must provide access to the source code of this instance. If you have modified the code, enter the URL to your fork."
 msgstr "AGPL-3.0ライセンスに基づき、このインスタンスのソースコードへのアクセスを提供する必要があります。コードを改変している場合は、フォークのURLを入力してください。"
 
@@ -5250,7 +5250,7 @@ msgstr "停止解除"
 msgid "Unsuspend User"
 msgstr "ユーザーの停止を解除"
 
-#: src/pages/admin/emojis.tsx:1010
+#: src/components/admin/emojis/EmojiForm.tsx:256
 msgid "Update Emoji"
 msgstr "絵文字を更新"
 
@@ -5258,7 +5258,7 @@ msgstr "絵文字を更新"
 msgid "Update Role"
 msgstr "ロールを更新"
 
-#: src/pages/admin/emojis.tsx:692
+#: src/pages/admin/emojis.tsx:648
 msgid "Updated {totalUpdated} emojis"
 msgstr "{totalUpdated}個の絵文字を更新しました"
 
@@ -5266,7 +5266,7 @@ msgstr "{totalUpdated}個の絵文字を更新しました"
 msgid "Upload"
 msgstr "アップロード"
 
-#: src/pages/admin/emojis.tsx:1436
+#: src/components/admin/emojis/ImportTab.tsx:52
 msgid "Upload a ZIP file containing emoji images. You can optionally include a meta.json file to specify emoji names, categories, and other metadata."
 msgstr "絵文字画像を含むZIPファイルをアップロードしてください。オプションでmeta.jsonファイルを含めて、絵文字名、カテゴリ、その他のメタデータを指定できます。"
 
@@ -5282,7 +5282,7 @@ msgstr "バナーをアップロード"
 msgid "Upload files to see them here"
 msgstr "ファイルをアップロードするとここに表示されます"
 
-#: src/pages/admin/settings.tsx:804
+#: src/components/admin/settings/AssetsSettingsSection.tsx:46
 msgid "Upload images for your instance branding. Files are automatically converted to WebP format."
 msgstr "インスタンスのブランディング用画像をアップロードしてください。ファイルは自動的にWebP形式に変換されます。"
 
@@ -5290,14 +5290,14 @@ msgstr "インスタンスのブランディング用画像をアップロード
 msgid "Uploaded media files metadata"
 msgstr "アップロードしたメディアファイルのメタデータ"
 
-#: src/components/note/NoteComposer.tsx:1072
+#: src/components/note/NoteComposer.tsx:624
 msgid "Uploading files..."
 msgstr "ファイルをアップロード中..."
 
-#: src/components/note/NoteComposer.tsx:1248
+#: src/components/admin/emojis/EmojiForm.tsx:134
+#: src/components/note/NoteComposer.tsx:775
 #: src/components/settings/ProfileImageSection.tsx:260
 #: src/components/settings/ProfileImageSection.tsx:332
-#: src/pages/admin/emojis.tsx:886
 msgid "Uploading..."
 msgstr "アップロード中..."
 
@@ -5305,7 +5305,7 @@ msgstr "アップロード中..."
 msgid "Use default"
 msgstr "デフォルトを使用"
 
-#: src/pages/admin/settings.tsx:718
+#: src/components/admin/settings/ThemeSettingsSection.tsx:225
 msgid "Use different color"
 msgstr "別の色を使用"
 
@@ -5314,7 +5314,7 @@ msgstr "別の色を使用"
 msgid "Used"
 msgstr "使用済み"
 
-#: src/pages/admin/settings.tsx:814
+#: src/components/admin/settings/AssetsSettingsSection.tsx:55
 msgid "Used for push notifications and instance branding (max 2MB)"
 msgstr "プッシュ通知やインスタンスのブランディングに使用（最大2MB）"
 
@@ -5415,7 +5415,7 @@ msgstr "ユーザー名は3文字以上必要です"
 msgid "Users"
 msgstr "ユーザー"
 
-#: src/pages/admin/settings.tsx:684
+#: src/components/admin/settings/ThemeSettingsSection.tsx:191
 msgid "Users can still override this with their own preference"
 msgstr "ユーザーは自分の設定で上書きできます"
 
@@ -5444,7 +5444,7 @@ msgstr "検証に失敗しました"
 msgid "Version"
 msgstr "バージョン"
 
-#: src/components/note/NoteCard.tsx:615
+#: src/components/note/NoteCard.tsx:622
 msgid "View"
 msgstr "表示"
 
@@ -5460,11 +5460,11 @@ msgstr "すべての通知を見る"
 msgid "View and restore deleted notes"
 msgstr "削除されたノートを表示・復元"
 
-#: src/pages/admin/settings.tsx:1060
+#: src/components/admin/settings/LegalSettingsSection.tsx:156
 msgid "View Default Privacy Policy"
 msgstr "デフォルトのプライバシーポリシーを表示"
 
-#: src/pages/admin/settings.tsx:1052
+#: src/components/admin/settings/LegalSettingsSection.tsx:148
 msgid "View Default Terms"
 msgstr "デフォルトの利用規約を表示"
 
@@ -5472,7 +5472,7 @@ msgstr "デフォルトの利用規約を表示"
 msgid "View Documentation"
 msgstr ""
 
-#: src/pages/admin/settings.tsx:1068
+#: src/components/admin/settings/LegalSettingsSection.tsx:164
 msgid "View Open Source Licenses"
 msgstr "オープンソースライセンスを表示"
 
@@ -5726,7 +5726,7 @@ msgstr "お問い合わせを管理する権限がありません。"
 msgid "You have already reported this"
 msgstr "既に報告済みです"
 
-#: src/components/note/NoteComposer.tsx:719
+#: src/components/note/NoteComposerDraftBanner.tsx:42
 msgid "You have an unsaved draft"
 msgstr "未保存の下書きがあります"
 
@@ -5840,6 +5840,6 @@ msgstr "ストレージがいっぱいです。アップロードするにはフ
 msgid "your@email.com"
 msgstr "your@email.com"
 
-#: src/pages/admin/emojis.tsx:1445
+#: src/components/admin/emojis/ImportTab.tsx:61
 msgid "ZIP Format"
 msgstr "ZIPフォーマット"
