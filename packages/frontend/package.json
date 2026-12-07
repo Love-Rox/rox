@@ -46,7 +46,7 @@
     "@lingui/babel-plugin-lingui-macro": "^6.12.0",
     "@lingui/cli": "^6.12.0",
     "@lingui/vite-plugin": "^6.12.0",
-    "@storybook/addon-a11y": "^10.6.10",
+    "@storybook/addon-a11y": "^11.0.2",
     "@storybook/react": "^10.6.10",
     "@storybook/react-vite": "^10.6.10",
     "@tailwindcss/vite": "^4.3.5",
