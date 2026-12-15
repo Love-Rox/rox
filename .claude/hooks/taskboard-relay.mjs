@@ -35,6 +35,9 @@ try {
   const project = projectSlug();
   if (project) event.taskboard_project = project;
   if (process.env.TASKBOARD_RUN) event.taskboard_run = true;
+  // The board only tracks who is doing what: never send it tool output, prompts or replies.
+  delete event.tool_response; delete event.prompt; delete event.last_assistant_message;
+  if (!HELD.has(event.hook_event_name)) delete event.tool_input;
   const res = await fetch(`${base}/api/hooks`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
