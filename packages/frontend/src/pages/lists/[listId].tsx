@@ -9,7 +9,7 @@ import { ListDetailPageClient } from "../../components/pages/ListDetailPageClien
  *
  * @module pages/lists/[listId]
  */
-export default function ListDetailPage({ listId }: PageProps<"/lists/[listId]">) {
+export default function ListDetailPage({ params: { listId } }: PageProps<"/lists/[listId]">) {
   if (!listId) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-2xl">

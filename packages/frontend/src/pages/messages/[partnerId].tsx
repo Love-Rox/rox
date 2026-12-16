@@ -5,7 +5,9 @@ import { MessageThreadPageClient } from "../../components/pages/MessageThreadPag
  * Message thread page (Server Component)
  * Renders the client component with dynamic routing configuration
  */
-export default function MessageThreadPage({ partnerId }: PageProps<"/messages/[partnerId]">) {
+export default function MessageThreadPage({
+  params: { partnerId },
+}: PageProps<"/messages/[partnerId]">) {
   if (!partnerId) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-2xl">

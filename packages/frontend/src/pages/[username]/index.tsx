@@ -34,7 +34,9 @@ function parseUserParam(param: string): { username: string; host: string | null 
  * /@alice - Shows alice's profile (local)
  * /@alice@mastodon.social - Shows alice's profile from mastodon.social (remote)
  */
-export default async function UserPage({ username: usernameParam }: PageProps<"/[username]">) {
+export default async function UserPage({
+  params: { username: usernameParam },
+}: PageProps<"/[username]">) {
   if (!usernameParam) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-2xl">
