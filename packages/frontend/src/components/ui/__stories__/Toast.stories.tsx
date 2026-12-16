@@ -1,5 +1,5 @@
 import type React from "react";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Provider, createStore } from "jotai";
 import { useAtom } from "jotai";
 import { ToastContainer } from "../Toast";

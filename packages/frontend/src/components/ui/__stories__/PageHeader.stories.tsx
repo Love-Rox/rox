@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search, Settings, Plus, Globe } from "lucide-react";
 import { PageHeader, type PageHeaderTab, type PageHeaderAction } from "../PageHeader";
 
