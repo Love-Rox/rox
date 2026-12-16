@@ -6,13 +6,15 @@
  *
  * Supports multiple timeline channels:
  * - home: Notes from followed users (per-user channel)
- * - local: All local public notes (global channel)
+ * - local: All local public notes (shared channel)
+ * - global: Local and remote public notes, excluding local-only notes (shared channel)
  * - social: Local + followed users' public notes (per-user channel)
  *
  * @module services/TimelineStreamService
  */
 
 import { EventEmitter } from "events";
+import { isPubliclyVisible } from "../lib/noteVisibility.js";
 
 /**
  * Timeline event types
@@ -22,7 +24,7 @@ export type TimelineEventType = "note" | "noteDeleted" | "noteUpdated" | "noteRe
 /**
  * Timeline channel types
  */
-export type TimelineChannel = "home" | "local" | "social" | "list";
+export type TimelineChannel = "home" | "local" | "global" | "social" | "list";
 
 /**
  * Timeline event payload
@@ -35,6 +37,23 @@ export interface TimelineEvent {
 }
 
 /**
+ * Audience of a reaction event, derived from the reacted note's visibility.
+ */
+export interface ReactionAudience {
+  /** Note author's user ID (always allowed), or null if unknown */
+  authorId: string | null;
+  /** Note visibility (public, home, followers, specified) */
+  visibility: string;
+  /** Whether the note is local-only (excluded from the global channel) */
+  localOnly: boolean;
+  /**
+   * Connected users (besides the author) allowed to see a non-public note.
+   * Ignored for `public` / `home` notes.
+   */
+  allowedUserIds?: ReadonlySet<string>;
+}
+
+/**
  * Connection metrics for monitoring
  */
 export interface TimelineConnectionMetrics {
@@ -44,6 +63,8 @@ export interface TimelineConnectionMetrics {
   uniqueHomeUsers: number;
   /** Number of connections to local timeline */
   localTimelineConnections: number;
+  /** Number of connections to global timeline */
+  globalTimelineConnections: number;
   /** Number of unique users connected to social timeline */
   uniqueSocialUsers: number;
   /** Number of list timeline subscriptions */
@@ -66,7 +87,8 @@ export interface TimelineConnectionMetrics {
  *
  * Channel naming:
  * - `home:{userId}` - Home timeline for specific user
- * - `local` - Local public timeline (global)
+ * - `local` - Local public timeline (shared)
+ * - `global` - Local and remote public timeline (shared)
  * - `social:{userId}` - Social timeline for specific user
  */
 export class TimelineStreamService {
@@ -76,6 +98,7 @@ export class TimelineStreamService {
   // Connection tracking
   private homeUsers: Map<string, number> = new Map(); // userId -> connection count
   private localConnections = 0;
+  private globalConnections = 0;
   private socialUsers: Map<string, number> = new Map(); // userId -> connection count
   private listConnections: Map<string, number> = new Map(); // listId -> connection count
 
@@ -144,6 +167,28 @@ export class TimelineStreamService {
     return () => {
       this.emitter.off(channel, callback);
       this.localConnections = Math.max(0, this.localConnections - 1);
+    };
+  }
+
+  /**
+   * Subscribe to global timeline
+   *
+   * Receives public notes from both local and remote users.
+   * Local-only notes are not delivered, matching the global timeline REST endpoint.
+   *
+   * @param callback - Callback to receive timeline events
+   * @returns Unsubscribe function
+   */
+  subscribeGlobal(callback: (event: TimelineEvent) => void): () => void {
+    const channel = "global";
+    this.emitter.on(channel, callback);
+
+    this.globalConnections++;
+    this.updatePeakConnections();
+
+    return () => {
+      this.emitter.off(channel, callback);
+      this.globalConnections = Math.max(0, this.globalConnections - 1);
     };
   }
 
@@ -237,6 +282,26 @@ export class TimelineStreamService {
   }
 
   /**
+   * Push a new note to global timeline
+   *
+   * Callers must only pass public, non-local-only notes (local or remote),
+   * since the global channel is shared with anonymous subscribers.
+   *
+   * @param note - Note data to push
+   */
+  pushToGlobalTimeline(note: unknown): void {
+    if (this.emitter.listenerCount("global") === 0) {
+      return;
+    }
+    const event: TimelineEvent = {
+      type: "note",
+      data: note,
+    };
+    this.emitter.emit("global", event);
+    this.totalNotesPushed++;
+  }
+
+  /**
    * Push a new note to social timelines
    *
    * @param followerIds - Array of follower user IDs (note author's followers)
@@ -292,8 +357,9 @@ export class TimelineStreamService {
       data: { noteId },
     };
 
-    // Push to local timeline
+    // Push to local and global timelines
     this.emitter.emit("local", event);
+    this.emitter.emit("global", event);
 
     // Push to home/social timelines of affected users
     for (const userId of affectedUserIds) {
@@ -308,8 +374,18 @@ export class TimelineStreamService {
    * Notifies connected clients that a note's reactions have changed.
    * This allows real-time updates of reaction counts without polling.
    *
+   * Delivery is scoped by the note's visibility so that reaction activity on
+   * `followers` / `specified` notes never reaches anonymous or unauthorized
+   * subscribers. Notes viewable by anyone (`public` / `home`, see
+   * {@link isPubliclyVisible}) are delivered to the shared channels too, so that
+   * e.g. a `home` note embedded in a quote card on the global timeline updates:
+   * - shared `local` channel: `public` / `home` notes
+   * - shared `global` channel: `public` / `home` notes that are not local-only
+   * - per-user home/social channels: everyone for `public` / `home` notes;
+   *   otherwise only the author and `audience.allowedUserIds`
+   *
    * @param noteId - ID of the note that was reacted to
-   * @param noteAuthorId - User ID of the note author (for home/social timelines)
+   * @param audience - Who may receive the event (derived from the note's visibility)
    * @param reaction - The reaction emoji that was added/removed
    * @param action - Whether the reaction was added or removed
    * @param counts - Updated reaction counts for the note
@@ -317,7 +393,7 @@ export class TimelineStreamService {
    */
   pushNoteReacted(
     noteId: string,
-    noteAuthorId: string | null,
+    audience: ReactionAudience,
     reaction: string,
     action: "add" | "remove",
     counts: Record<string, number>,
@@ -328,34 +404,48 @@ export class TimelineStreamService {
       data: { noteId, reaction, action, counts, emojis },
     };
 
-    // Push to local timeline (all local notes)
-    this.emitter.emit("local", event);
+    const { authorId, visibility, localOnly, allowedUserIds } = audience;
+    const isLinkVisible = isPubliclyVisible({ visibility });
 
-    // Push to home/social timelines of note author's followers
-    if (noteAuthorId) {
-      // Note author sees their own note's reactions in their timeline
-      this.emitter.emit(`home:${noteAuthorId}`, event);
-      this.emitter.emit(`social:${noteAuthorId}`, event);
+    // Shared channels are anonymous: only notes anyone can view (public / home)
+    if (isLinkVisible) {
+      this.emitter.emit("local", event);
+      if (!localOnly) {
+        this.emitter.emit("global", event);
+      }
     }
 
-    // Also broadcast to all connected users (they may have the note in their timeline)
+    const canReceive = (userId: string): boolean =>
+      isLinkVisible || userId === authorId || (allowedUserIds?.has(userId) ?? false);
+
     for (const userId of this.homeUsers.keys()) {
-      if (userId !== noteAuthorId) {
+      if (canReceive(userId)) {
         this.emitter.emit(`home:${userId}`, event);
       }
     }
     for (const userId of this.socialUsers.keys()) {
-      if (userId !== noteAuthorId) {
+      if (canReceive(userId)) {
         this.emitter.emit(`social:${userId}`, event);
       }
     }
   }
 
   /**
+   * Get IDs of users with at least one open home or social timeline connection.
+   *
+   * Used to resolve which connected users may receive events for non-public notes.
+   *
+   * @returns Unique user IDs
+   */
+  getConnectedUserIds(): string[] {
+    return [...new Set([...this.homeUsers.keys(), ...this.socialUsers.keys()])];
+  }
+
+  /**
    * Get total number of active connections
    */
   getTotalConnections(): number {
-    let total = this.localConnections;
+    let total = this.localConnections + this.globalConnections;
     for (const count of this.homeUsers.values()) {
       total += count;
     }
@@ -393,6 +483,7 @@ export class TimelineStreamService {
       totalConnections: this.getTotalConnections(),
       uniqueHomeUsers: this.homeUsers.size,
       localTimelineConnections: this.localConnections,
+      globalTimelineConnections: this.globalConnections,
       uniqueSocialUsers: this.socialUsers.size,
       listTimelineConnections: listConnectionCount,
       totalNotesPushed: this.totalNotesPushed,

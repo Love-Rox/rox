@@ -11,6 +11,7 @@ import type { Context } from "hono";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { userRateLimit, RateLimitPresets } from "../middleware/rateLimit.js";
 import { ReactionService } from "../services/ReactionService.js";
+import { RemoteLikesService } from "../services/ap/RemoteLikesService.js";
 import { isNoteVisibleTo } from "../lib/noteVisibility.js";
 
 const reactions = new Hono();
@@ -67,9 +68,10 @@ reactions.post(
       deliveryService,
       notificationService,
       customEmojiRepository,
+      c.get("followRepository"),
     );
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ noteId?: string; reaction?: string }>();
 
     if (!body.noteId) {
       return c.json({ error: "noteId is required" }, 400);
@@ -89,6 +91,9 @@ reactions.post(
         noteId: body.noteId,
         reaction: body.reaction,
       });
+
+      // Cached remote counts were captured before this reaction
+      await RemoteLikesService.invalidateCache(c.get("cacheService"), body.noteId);
 
       return c.json(reaction, 201);
     } catch (error) {
@@ -124,9 +129,12 @@ reactions.post(
       noteRepository,
       userRepository,
       deliveryService,
+      undefined,
+      undefined,
+      c.get("followRepository"),
     );
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ noteId?: string; reaction?: string }>();
 
     if (!body.noteId) {
       return c.json({ error: "noteId is required" }, 400);
@@ -138,6 +146,8 @@ reactions.post(
 
     try {
       await reactionService.delete(user.id, body.noteId, body.reaction);
+      // Cached remote counts may still include the removed reaction
+      await RemoteLikesService.invalidateCache(c.get("cacheService"), body.noteId);
       return c.json({ success: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to delete reaction";
@@ -275,13 +285,15 @@ reactions.get("/counts-with-emojis", optionalAuth(), async (c: Context) => {
       const note = await noteRepository.findById(noteId);
       if (note?.uri) {
         // This is a remote note - try to fetch reactions from remote server
-        const { RemoteLikesService } = await import("../services/ap/RemoteLikesService.js");
+        // (results are cached per note; see RemoteLikesService)
         const customEmojiRepository = c.get("customEmojiRepository");
         const remoteLikesService = new RemoteLikesService(
           reactionRepository,
           noteRepository,
           userRepository,
           customEmojiRepository,
+          undefined,
+          c.get("cacheService"),
         );
 
         // Configure HTTP Signature for authenticated requests

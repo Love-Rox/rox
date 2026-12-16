@@ -5,7 +5,7 @@
  * Uses VAPID for authentication with push services
  */
 
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { eq, and } from "drizzle-orm";
 import { generateId } from "shared";
 import { logger } from "../lib/logger.js";

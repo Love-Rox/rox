@@ -41,6 +41,7 @@ function getListService(c: Context): ListService {
     undefined, // notificationService
     undefined, // listRepository
     eventBus,
+    c.get("reactionRepository"),
   );
 
   return new ListService(
@@ -66,7 +67,7 @@ lists.post("/create", requireAuth(), userRateLimit(RateLimitPresets.write), asyn
   const user = c.get("user")!;
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ name?: string; isPublic?: boolean }>();
 
   if (!body.name) {
     return c.json({ error: "name is required" }, 400);
@@ -94,7 +95,7 @@ lists.post("/delete", requireAuth(), userRateLimit(RateLimitPresets.write), asyn
   const user = c.get("user")!;
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ listId?: string }>();
 
   if (!body.listId) {
     return c.json({ error: "listId is required" }, 400);
@@ -125,7 +126,12 @@ lists.post("/update", requireAuth(), userRateLimit(RateLimitPresets.write), asyn
   const user = c.get("user")!;
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{
+    listId?: string;
+    name?: string;
+    isPublic?: boolean;
+    notifyLevel?: "none" | "all" | "original";
+  }>();
 
   if (!body.listId) {
     return c.json({ error: "listId is required" }, 400);
@@ -175,7 +181,7 @@ lists.post("/show", optionalAuth(), async (c: Context) => {
   const listService = getListService(c);
   const listRepository = c.get("listRepository");
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ listId?: string }>();
 
   if (!body.listId) {
     return c.json({ error: "listId is required" }, 400);
@@ -209,7 +215,7 @@ lists.post("/list", optionalAuth(), async (c: Context) => {
   const user = c.get("user");
   const listService = getListService(c);
 
-  const body = await c.req.json().catch(() => ({}));
+  const body = await c.req.json<{ userId?: string }>().catch((): { userId?: string } => ({}));
   const targetUserId = body.userId || user?.id;
 
   if (!targetUserId) {
@@ -240,7 +246,7 @@ lists.post("/push", requireAuth(), userRateLimit(RateLimitPresets.write), async 
   const user = c.get("user")!;
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ listId?: string; userId?: string; withReplies?: boolean }>();
 
   if (!body.listId) {
     return c.json({ error: "listId is required" }, 400);
@@ -277,7 +283,7 @@ lists.post("/pull", requireAuth(), userRateLimit(RateLimitPresets.write), async 
   const user = c.get("user")!;
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ listId?: string; userId?: string }>();
 
   if (!body.listId) {
     return c.json({ error: "listId is required" }, 400);
@@ -310,7 +316,7 @@ lists.post("/get-memberships", optionalAuth(), async (c: Context) => {
   const user = c.get("user");
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ listId?: string; limit?: number; offset?: number }>();
 
   if (!body.listId) {
     return c.json({ error: "listId is required" }, 400);
@@ -347,7 +353,7 @@ lists.post(
     const user = c.get("user")!;
     const listService = getListService(c);
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ listId?: string; userId?: string; withReplies?: boolean }>();
 
     if (!body.listId) {
       return c.json({ error: "listId is required" }, 400);
@@ -424,7 +430,7 @@ lists.post("/get-containing", requireAuth(), async (c: Context) => {
   const user = c.get("user")!;
   const listService = getListService(c);
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ userId?: string }>();
 
   if (!body.userId) {
     return c.json({ error: "userId is required" }, 400);

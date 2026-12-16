@@ -39,14 +39,14 @@ import oembedRoute from "./routes/oembed.js";
 import profileRoute from "./routes/profile.js";
 import proxyRoute from "./routes/proxy.js";
 import healthRoute from "./routes/health.js";
-import adminRoute from "./routes/admin.js";
+import adminRoute from "./routes/admin/index.js";
 import reportsRoute from "./routes/reports.js";
 import invitationsRoute from "./routes/invitations.js";
 import instanceRoute from "./routes/instance.js";
 import startupImageRoute from "./routes/startup-image.js";
-import emojisRoute from "./routes/emojis.js";
+import emojisRoute from "./routes/emojis/index.js";
 import migrationRoute from "./routes/migration.js";
-import moderatorRoute from "./routes/moderator.js";
+import moderatorRoute from "./routes/moderator/index.js";
 import notificationsRoute from "./routes/notifications.js";
 import pushRoute from "./routes/push.js";
 import scheduledNotesRoute from "./routes/scheduled-notes.js";
@@ -201,6 +201,7 @@ const noteService = new NoteService(
   container.notificationService,
   container.listRepository,
   container.eventBus,
+  container.reactionRepository,
 );
 const scheduledNoteService = new ScheduledNoteService(
   container.scheduledNoteRepository,

@@ -29,7 +29,7 @@ msgid "{0} / {1} MB ({2}%)"
 msgstr "{0} / {1} MB ({2}%)"
 
 #. placeholder {0}: categories.length
-#: src/pages/admin/emojis.tsx:1281
+#: src/components/admin/emojis/LocalEmojisTab.tsx:170
 msgid "{0} categories"
 msgstr "{0} categories"
 
@@ -70,7 +70,7 @@ msgstr "{0} reports against this user"
 
 #. placeholder {0}: selectedEmojis.size
 #. placeholder {0}: selectedIds.size
-#: src/pages/admin/emojis.tsx:1031
+#: src/components/admin/emojis/BulkActionsBar.tsx:65
 #: src/pages/admin/gone-users.tsx:228
 msgid "{0} selected"
 msgstr "{0} selected"
@@ -95,11 +95,11 @@ msgstr "{0} uploaded by you"
 msgid "{0} used (Unlimited)"
 msgstr "{0} used (Unlimited)"
 
-#: src/pages/admin/settings.tsx:277
+#: src/pages/admin/settings.tsx:242
 msgid "{assetType} removed"
 msgstr "{assetType} removed"
 
-#: src/pages/admin/settings.tsx:249
+#: src/pages/admin/settings.tsx:214
 msgid "{assetType} uploaded successfully"
 msgstr "{assetType} uploaded successfully"
 
@@ -300,8 +300,8 @@ msgstr "Account Migration"
 msgid "Action Log"
 msgstr "Action Log"
 
-#: src/pages/admin/emojis.tsx:1174
-#: src/pages/admin/emojis.tsx:1373
+#: src/components/admin/emojis/LocalEmojiTable.tsx:75
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:111
 #: src/pages/mod/users.tsx:452
 msgid "Actions"
 msgstr "Actions"
@@ -331,13 +331,13 @@ msgstr "Add aliases to link this account with your accounts on other servers. Th
 msgid "Add Column"
 msgstr "Add Column"
 
-#: src/pages/admin/emojis.tsx:787
-#: src/pages/admin/emojis.tsx:1012
+#: src/components/admin/emojis/EmojiForm.tsx:258
+#: src/pages/admin/emojis.tsx:743
 msgid "Add Emoji"
 msgstr "Add Emoji"
 
-#: src/components/note/NoteComposer.tsx:1089
-#: src/components/note/NoteComposer.tsx:1090
+#: src/components/note/NoteComposer.tsx:641
+#: src/components/note/NoteComposer.tsx:642
 msgid "Add images"
 msgstr "Add images"
 
@@ -350,7 +350,7 @@ msgstr "Add member"
 msgid "Add member to \"{0}\""
 msgstr "Add member to \"{0}\""
 
-#: src/pages/admin/emojis.tsx:827
+#: src/components/admin/emojis/EmojiForm.tsx:83
 msgid "Add New Emoji"
 msgstr "Add New Emoji"
 
@@ -375,7 +375,7 @@ msgstr "Add Passkey"
 msgid "Add Pattern"
 msgstr "Add Pattern"
 
-#: src/components/note/NoteComposer.tsx:870
+#: src/components/note/NoteComposerRecipientPicker.tsx:158
 msgid "Add recipient"
 msgstr "Add recipient"
 
@@ -383,13 +383,13 @@ msgstr "Add recipient"
 msgid "Add users to this list from their profile"
 msgstr "Add users to this list from their profile"
 
-#: src/pages/admin/emojis.tsx:1136
+#: src/components/admin/emojis/LocalEmojisTab.tsx:140
 msgid "Add your first custom emoji to get started"
 msgstr "Add your first custom emoji to get started"
 
+#: src/components/admin/emojis/ImportResults.tsx:35
 #: src/components/list/AddMemberModal.tsx:102
 #: src/pages/admin/blocked-usernames.tsx:417
-#: src/pages/admin/emojis.tsx:1538
 msgid "Added"
 msgstr "Added"
 
@@ -440,11 +440,11 @@ msgstr "Admin users cannot be suspended"
 msgid "admin@example.com"
 msgstr "admin@example.com"
 
-#: src/pages/admin/emojis.tsx:1408
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:146
 msgid "Adopt"
 msgstr "Adopt"
 
-#: src/pages/admin/emojis.tsx:1401
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:139
 msgid "Adopt as local emoji"
 msgstr "Adopt as local emoji"
 
@@ -460,8 +460,8 @@ msgstr "Alias added successfully"
 msgid "Alias removed successfully"
 msgstr "Alias removed successfully"
 
-#: src/pages/admin/emojis.tsx:941
-#: src/pages/admin/emojis.tsx:1164
+#: src/components/admin/emojis/EmojiForm.tsx:189
+#: src/components/admin/emojis/LocalEmojiTable.tsx:65
 msgid "Aliases"
 msgstr "Aliases"
 
@@ -478,7 +478,7 @@ msgstr "All"
 msgid "All Actions"
 msgstr "All Actions"
 
-#: src/pages/admin/emojis.tsx:1118
+#: src/components/admin/emojis/LocalEmojisTab.tsx:122
 msgid "All Categories"
 msgstr "All Categories"
 
@@ -494,7 +494,7 @@ msgstr "All instances can federate with this server"
 msgid "All posts"
 msgstr "All posts"
 
-#: src/pages/admin/emojis.tsx:1329
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:68
 msgid "All Servers"
 msgstr "All Servers"
 
@@ -506,7 +506,7 @@ msgstr "All Types"
 msgid "All your notes and their visibility settings"
 msgstr "All your notes and their visibility settings"
 
-#: src/pages/admin/settings.tsx:479
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:64
 msgid "Allow new users to register accounts"
 msgstr "Allow new users to register accounts"
 
@@ -540,7 +540,7 @@ msgstr "Anyone can see this list"
 msgid "API"
 msgstr "API"
 
-#: src/pages/admin/emojis.tsx:1675
+#: src/components/admin/emojis/BulkCategoryModal.tsx:97
 msgid "Apply"
 msgstr "Apply"
 
@@ -553,7 +553,7 @@ msgid "Are you absolutely sure?"
 msgstr "Are you absolutely sure?"
 
 #. placeholder {0}: emoji.name
-#: src/pages/admin/emojis.tsx:520
+#: src/pages/admin/emojis.tsx:476
 msgid "Are you sure you want to delete \":{0}:\"?"
 msgstr "Are you sure you want to delete \":{0}:\"?"
 
@@ -563,7 +563,7 @@ msgid "Are you sure you want to delete \"{0}\"? This will remove all columns and
 msgstr "Are you sure you want to delete \"{0}\"? This will remove all columns and settings for this profile. This action cannot be undone."
 
 #. placeholder {0}: selectedEmojis.size
-#: src/pages/admin/emojis.tsx:619
+#: src/pages/admin/emojis.tsx:575
 msgid "Are you sure you want to delete {0} emojis? This action cannot be undone."
 msgstr "Are you sure you want to delete {0} emojis? This action cannot be undone."
 
@@ -572,7 +572,7 @@ msgstr "Are you sure you want to delete {0} emojis? This action cannot be undone
 msgid "Are you sure you want to delete <0>@{0}</0>? This action will:"
 msgstr "Are you sure you want to delete <0>@{0}</0>? This action will:"
 
-#: src/components/note/NoteCard.tsx:756
+#: src/components/note/NoteCard.tsx:764
 msgid "Are you sure you want to delete this note? This action cannot be undone."
 msgstr "Are you sure you want to delete this note? This action cannot be undone."
 
@@ -602,7 +602,7 @@ msgstr "Attempt to gain unauthorized access to systems"
 msgid "Audit Logs"
 msgstr "Audit Logs"
 
-#: src/components/note/NoteComposer.tsx:544
+#: src/components/note/NoteComposer.tsx:353
 msgid "Authentication required"
 msgstr "Authentication required"
 
@@ -673,7 +673,7 @@ msgstr "Banner removed"
 msgid "Banner updated successfully"
 msgstr "Banner updated successfully"
 
-#: src/pages/admin/settings.tsx:399
+#: src/components/admin/settings/InstanceSettingsSection.tsx:121
 msgid "Banner URL"
 msgstr "Banner URL"
 
@@ -756,15 +756,15 @@ msgstr "Bot"
 msgid "Brief description of your inquiry"
 msgstr "Brief description of your inquiry"
 
-#: src/pages/admin/settings.tsx:435
+#: src/components/admin/settings/InstanceSettingsSection.tsx:157
 msgid "Browser tab icon (recommended: 32x32 PNG or ICO)"
 msgstr "Browser tab icon (recommended: 32x32 PNG or ICO)"
 
-#: src/pages/admin/settings.tsx:850
+#: src/components/admin/settings/AssetsSettingsSection.tsx:90
 msgid "Browser tab icon, recommended 32x32 or 64x64 (max 512KB)"
 msgstr "Browser tab icon, recommended 32x32 or 64x64 (max 512KB)"
 
-#: src/pages/admin/emojis.tsx:772
+#: src/pages/admin/emojis.tsx:728
 msgid "Bulk Edit"
 msgstr "Bulk Edit"
 
@@ -772,7 +772,7 @@ msgstr "Bulk Edit"
 msgid "Bulk Import"
 msgstr "Bulk Import"
 
-#: src/pages/admin/emojis.tsx:1433
+#: src/components/admin/emojis/ImportTab.tsx:49
 msgid "Bulk Import Emojis"
 msgstr "Bulk Import Emojis"
 
@@ -809,6 +809,8 @@ msgstr "Can manage reports"
 msgid "Can suspend users"
 msgstr "Can suspend users"
 
+#: src/components/admin/emojis/BulkCategoryModal.tsx:94
+#: src/components/admin/emojis/EmojiForm.tsx:262
 #: src/components/deck/AddColumnDialog.tsx:425
 #: src/components/deck/DeckProfileSwitcher.tsx:342
 #: src/components/deck/DeckProfileSwitcher.tsx:431
@@ -822,8 +824,6 @@ msgstr "Can suspend users"
 #: src/components/settings/AccountDeletionSection.tsx:177
 #: src/components/settings/PasskeySection.tsx:333
 #: src/components/ui/ConfirmDialog.tsx:65
-#: src/pages/admin/emojis.tsx:1016
-#: src/pages/admin/emojis.tsx:1668
 #: src/pages/admin/roles.tsx:560
 #: src/pages/admin/storage.tsx:535
 #: src/pages/admin/system-follows.tsx:638
@@ -835,12 +835,12 @@ msgstr "Can suspend users"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/components/note/NoteComposer.tsx:289
+#: src/hooks/useNoteDraft.ts:118
 msgid "Cannot save empty draft"
 msgstr "Cannot save empty draft"
 
-#: src/pages/admin/emojis.tsx:922
-#: src/pages/admin/emojis.tsx:1635
+#: src/components/admin/emojis/BulkCategoryModal.tsx:67
+#: src/components/admin/emojis/EmojiForm.tsx:170
 #: src/pages/contact/index.tsx:211
 msgid "Category"
 msgstr "Category"
@@ -882,15 +882,15 @@ msgstr "Clear Status"
 msgid "Cleared failure status for {0} users"
 msgstr "Cleared failure status for {0} users"
 
-#: src/pages/admin/emojis.tsx:1033
+#: src/components/admin/emojis/BulkActionsBar.tsx:67
 msgid "Click emojis to select"
 msgstr "Click emojis to select"
 
-#: src/pages/admin/emojis.tsx:1519
+#: src/components/admin/emojis/ImportTab.tsx:133
 msgid "Click to select a ZIP file or drag and drop"
 msgstr "Click to select a ZIP file or drag and drop"
 
-#: src/pages/admin/emojis.tsx:902
+#: src/components/admin/emojis/EmojiForm.tsx:150
 msgid "Click to upload (PNG, GIF, WebP, max 256KB)"
 msgstr "Click to upload (PNG, GIF, WebP, max 256KB)"
 
@@ -925,7 +925,7 @@ msgstr "Column"
 msgid "Column settings"
 msgstr "Column settings"
 
-#: src/pages/admin/emojis.tsx:947
+#: src/components/admin/emojis/EmojiForm.tsx:195
 msgid "comma, separated, aliases"
 msgstr "comma, separated, aliases"
 
@@ -937,11 +937,11 @@ msgstr "Complete Setup"
 msgid "Comply with legal obligations"
 msgstr "Comply with legal obligations"
 
-#: src/pages/admin/settings.tsx:951
+#: src/components/admin/settings/LegalSettingsSection.tsx:47
 msgid "Configure links to your Terms of Service and Privacy Policy pages. These links will be displayed in the site footer and during registration."
 msgstr "Configure links to your Terms of Service and Privacy Policy pages. These links will be displayed in the site footer and during registration."
 
-#: src/pages/admin/settings.tsx:311
+#: src/pages/admin/settings.tsx:276
 msgid "Configure your instance settings"
 msgstr "Configure your instance settings"
 
@@ -987,7 +987,7 @@ msgstr "Contacts"
 msgid "Content"
 msgstr "Content"
 
-#: src/components/note/NoteCard.tsx:434
+#: src/components/note/NoteCard.tsx:441
 msgid "Content Warning"
 msgstr "Content Warning"
 
@@ -1024,8 +1024,8 @@ msgstr "Copy address"
 msgid "Copy code"
 msgstr "Copy code"
 
-#: src/components/note/NoteCardMenu.tsx:175
 #: src/components/note/NoteCardMenu.tsx:178
+#: src/components/note/NoteCardMenu.tsx:181
 #: src/components/user/UserQRCodeModal.tsx:214
 msgid "Copy link"
 msgstr "Copy link"
@@ -1146,9 +1146,9 @@ msgstr "Custom CSS for your profile page (max 10KB)"
 
 #: src/components/ui/EmojiPicker.tsx:508
 #: src/components/ui/EmojiPicker.tsx:588
-#: src/pages/admin/emojis.tsx:745
-#: src/pages/admin/emojis.tsx:759
-#: src/pages/admin/emojis.tsx:809
+#: src/pages/admin/emojis.tsx:701
+#: src/pages/admin/emojis.tsx:715
+#: src/pages/admin/emojis.tsx:765
 msgid "Custom Emojis"
 msgstr "Custom Emojis"
 
@@ -1168,11 +1168,11 @@ msgstr "Customize sounds per notification type"
 msgid "Danger Zone"
 msgstr "Danger Zone"
 
-#: src/pages/admin/settings.tsx:679
+#: src/components/admin/settings/ThemeSettingsSection.tsx:186
 msgid "Dark"
 msgstr "Dark"
 
-#: src/pages/admin/settings.tsx:825
+#: src/components/admin/settings/AssetsSettingsSection.tsx:65
 msgid "Dark Mode Icon"
 msgstr "Dark Mode Icon"
 
@@ -1211,11 +1211,11 @@ msgstr "Default"
 msgid "Default (auto-assign to new users)"
 msgstr "Default (auto-assign to new users)"
 
-#: src/pages/admin/settings.tsx:622
+#: src/components/admin/settings/ThemeSettingsSection.tsx:129
 msgid "Default Color Mode"
 msgstr "Default Color Mode"
 
-#: src/pages/admin/settings.tsx:1040
+#: src/components/admin/settings/LegalSettingsSection.tsx:136
 msgid "Default Legal Pages"
 msgstr "Default Legal Pages"
 
@@ -1227,19 +1227,19 @@ msgstr "Default reserved"
 msgid "Default Roles"
 msgstr "Default Roles"
 
-#: src/pages/admin/settings.tsx:1031
+#: src/components/admin/settings/LegalSettingsSection.tsx:127
 msgid "Default: https://github.com/Love-Rox/rox. Change this if you are running a modified version."
 msgstr "Default: https://github.com/Love-Rox/rox. Change this if you are running a modified version."
 
+#: src/components/admin/emojis/BulkActionsBar.tsx:115
+#: src/components/admin/emojis/LocalEmojiTable.tsx:146
 #: src/components/deck/DeckProfileSwitcher.tsx:352
 #: src/components/list/ListCard.tsx:161
 #: src/components/list/ListDeleteConfirmDialog.tsx:142
-#: src/components/note/NoteCard.tsx:758
-#: src/components/note/NoteCardMenu.tsx:220
+#: src/components/note/NoteCard.tsx:766
+#: src/components/note/NoteCardMenu.tsx:223
 #: src/components/pages/ListDetailPageClient.tsx:193
 #: src/components/settings/PasskeySection.tsx:353
-#: src/pages/admin/emojis.tsx:1090
-#: src/pages/admin/emojis.tsx:1251
 #: src/pages/admin/users.tsx:614
 msgid "Delete"
 msgstr "Delete"
@@ -1261,11 +1261,11 @@ msgstr "Delete code"
 msgid "Delete draft"
 msgstr "Delete draft"
 
-#: src/components/note/NoteCardMenu.tsx:217
+#: src/components/note/NoteCardMenu.tsx:220
 msgid "Delete note"
 msgstr "Delete note"
 
-#: src/components/note/NoteCard.tsx:754
+#: src/components/note/NoteCard.tsx:762
 #: src/pages/mod/audit-logs.tsx:241
 msgid "Delete Note"
 msgstr "Delete Note"
@@ -1313,7 +1313,7 @@ msgstr "Deleted"
 msgid "Deleted {0}"
 msgstr "Deleted {0}"
 
-#: src/pages/admin/emojis.tsx:646
+#: src/pages/admin/emojis.tsx:602
 msgid "Deleted {totalDeleted} emojis"
 msgstr "Deleted {totalDeleted} emojis"
 
@@ -1328,7 +1328,7 @@ msgid "Deleted: {0}"
 msgstr "Deleted: {0}"
 
 #: src/components/list/ListDeleteConfirmDialog.tsx:139
-#: src/components/note/NoteCard.tsx:761
+#: src/components/note/NoteCard.tsx:769
 #: src/components/settings/AccountDeletionSection.tsx:169
 msgid "Deleting..."
 msgstr "Deleting..."
@@ -1337,26 +1337,26 @@ msgstr "Deleting..."
 msgid "Describe the reason for this warning..."
 msgstr "Describe the reason for this warning..."
 
+#: src/components/admin/settings/InstanceSettingsSection.tsx:66
 #: src/pages/admin/roles.tsx:380
-#: src/pages/admin/settings.tsx:344
 #: src/pages/onboarding.tsx:317
 msgid "Description"
 msgstr "Description"
 
-#: src/pages/admin/emojis.tsx:1069
+#: src/components/admin/emojis/BulkActionsBar.tsx:103
 msgid "Deselect"
 msgstr "Deselect"
 
-#: src/components/note/NoteCard.tsx:407
-#: src/components/note/NoteComposer.tsx:681
+#: src/components/note/NoteCard.tsx:414
+#: src/components/note/NoteComposerVisibilitySelect.tsx:38
 msgid "Direct"
 msgstr "Direct"
 
-#: src/components/note/NoteCard.tsx:404
+#: src/components/note/NoteCard.tsx:411
 msgid "Direct message - Only visible to specified recipients"
 msgstr "Direct message - Only visible to specified recipients"
 
-#: src/components/note/NoteComposer.tsx:768
+#: src/components/note/NoteComposerRecipientPicker.tsx:58
 msgid "Direct Message Recipients"
 msgstr "Direct Message Recipients"
 
@@ -1379,7 +1379,7 @@ msgstr "Disabled"
 msgid "Disabled - Standard single-column view"
 msgstr "Disabled - Standard single-column view"
 
-#: src/components/note/NoteComposer.tsx:737
+#: src/components/note/NoteComposerDraftBanner.tsx:60
 msgid "Discard"
 msgstr "Discard"
 
@@ -1413,23 +1413,23 @@ msgstr "Don't have an account?"
 msgid "Download My Data"
 msgstr "Download My Data"
 
-#: src/components/note/NoteComposer.tsx:328
+#: src/hooks/useNoteDraft.ts:157
 msgid "Draft deleted"
 msgstr "Draft deleted"
 
-#: src/components/note/NoteComposer.tsx:281
+#: src/hooks/useNoteDraft.ts:110
 msgid "Draft discarded"
 msgstr "Draft discarded"
 
-#: src/components/note/NoteComposer.tsx:318
+#: src/hooks/useNoteDraft.ts:147
 msgid "Draft loaded"
 msgstr "Draft loaded"
 
-#: src/components/note/NoteComposer.tsx:271
+#: src/hooks/useNoteDraft.ts:100
 msgid "Draft restored"
 msgstr "Draft restored"
 
-#: src/components/note/NoteComposer.tsx:297
+#: src/hooks/useNoteDraft.ts:126
 msgid "Draft saved"
 msgstr "Draft saved"
 
@@ -1438,7 +1438,7 @@ msgstr "Draft saved"
 msgid "Drafts"
 msgstr "Drafts"
 
-#: src/pages/admin/emojis.tsx:1512
+#: src/components/admin/emojis/ImportTab.tsx:126
 msgid "Drop ZIP file here"
 msgstr "Drop ZIP file here"
 
@@ -1450,7 +1450,7 @@ msgstr "e.g., bad.*word"
 msgid "e.g., badword"
 msgstr "e.g., badword"
 
-#: src/pages/admin/emojis.tsx:960
+#: src/components/admin/emojis/EmojiForm.tsx:208
 msgid "e.g., CC BY 4.0"
 msgstr "e.g., CC BY 4.0"
 
@@ -1458,17 +1458,17 @@ msgstr "e.g., CC BY 4.0"
 msgid "e.g., Inappropriate content"
 msgstr "e.g., Inappropriate content"
 
-#: src/pages/admin/emojis.tsx:928
+#: src/components/admin/emojis/EmojiForm.tsx:176
 msgid "e.g., reactions, animals"
 msgstr "e.g., reactions, animals"
 
+#: src/components/admin/emojis/LocalEmojiTable.tsx:136
 #: src/components/list/ListCard.tsx:154
 #: src/components/pages/ListDetailPageClient.tsx:186
-#: src/pages/admin/emojis.tsx:1241
 msgid "Edit"
 msgstr "Edit"
 
-#: src/pages/admin/emojis.tsx:827
+#: src/components/admin/emojis/EmojiForm.tsx:83
 msgid "Edit Emoji"
 msgstr "Edit Emoji"
 
@@ -1502,29 +1502,29 @@ msgstr "Email is required"
 msgid "Email:"
 msgstr "Email:"
 
-#: src/pages/admin/emojis.tsx:1566
+#: src/components/admin/emojis/ImportResults.tsx:63
 msgid "Emoji"
 msgstr "Emoji"
 
 #. placeholder {0}: emoji.name
-#: src/pages/admin/emojis.tsx:211
+#: src/pages/admin/emojis.tsx:167
 msgid "Emoji \":{0}:\" adopted as local emoji"
 msgstr "Emoji \":{0}:\" adopted as local emoji"
 
 #. placeholder {0}: emoji.name
-#: src/pages/admin/emojis.tsx:527
+#: src/pages/admin/emojis.tsx:483
 msgid "Emoji \":{0}:\" deleted"
 msgstr "Emoji \":{0}:\" deleted"
 
-#: src/pages/admin/emojis.tsx:471
+#: src/pages/admin/emojis.tsx:427
 msgid "Emoji \":{name}:\" added successfully"
 msgstr "Emoji \":{name}:\" added successfully"
 
-#: src/pages/admin/emojis.tsx:817
+#: src/pages/admin/emojis.tsx:773
 msgid "Emoji Management"
 msgstr "Emoji Management"
 
-#: src/pages/admin/emojis.tsx:1458
+#: src/components/admin/emojis/ImportTab.tsx:74
 msgid "Emoji names are derived from filenames if no meta.json is provided"
 msgstr "Emoji names are derived from filenames if no meta.json is provided"
 
@@ -1532,11 +1532,11 @@ msgstr "Emoji names are derived from filenames if no meta.json is provided"
 msgid "Emoji Picker"
 msgstr "Emoji Picker"
 
-#: src/pages/admin/emojis.tsx:502
+#: src/pages/admin/emojis.tsx:458
 msgid "Emoji updated successfully"
 msgstr "Emoji updated successfully"
 
-#: src/pages/admin/emojis.tsx:848
+#: src/components/admin/emojis/EmojiForm.tsx:102
 msgid "emoji_name"
 msgstr "emoji_name"
 
@@ -1561,7 +1561,7 @@ msgstr "Enable"
 msgid "Enable if the pattern is a regex (case-insensitive)"
 msgstr "Enable if the pattern is a regex (case-insensitive)"
 
-#: src/pages/admin/settings.tsx:476
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:61
 msgid "Enable Registration"
 msgstr "Enable Registration"
 
@@ -1595,11 +1595,11 @@ msgstr "End of timeline"
 msgid "Ensure security and prevent abuse"
 msgstr "Ensure security and prevent abuse"
 
-#: src/pages/admin/settings.tsx:1000
+#: src/components/admin/settings/LegalSettingsSection.tsx:96
 msgid "Enter a URL to your Privacy Policy page, or leave empty to use the default template at /legal/privacy"
 msgstr "Enter a URL to your Privacy Policy page, or leave empty to use the default template at /legal/privacy"
 
-#: src/pages/admin/settings.tsx:975
+#: src/components/admin/settings/LegalSettingsSection.tsx:71
 msgid "Enter a URL to your Terms of Service page, or leave empty to use the default template at /legal/terms"
 msgstr "Enter a URL to your Terms of Service page, or leave empty to use the default template at /legal/terms"
 
@@ -1678,7 +1678,7 @@ msgstr "Essential only"
 msgid "example.com"
 msgstr "example.com"
 
-#: src/pages/admin/emojis.tsx:772
+#: src/pages/admin/emojis.tsx:728
 msgid "Exit Bulk Mode"
 msgstr "Exit Bulk Mode"
 
@@ -1713,11 +1713,11 @@ msgstr "Export your data in a portable format"
 msgid "Exporting..."
 msgstr "Exporting..."
 
-#: src/pages/admin/settings.tsx:691
+#: src/components/admin/settings/ThemeSettingsSection.tsx:198
 msgid "External Theme Color"
 msgstr "External Theme Color"
 
-#: src/pages/admin/emojis.tsx:1554
+#: src/components/admin/emojis/ImportResults.tsx:51
 #: src/pages/admin/queue.tsx:267
 #: src/pages/admin/queue.tsx:419
 msgid "Failed"
@@ -1727,15 +1727,15 @@ msgstr "Failed"
 msgid "Failed to add alias"
 msgstr "Failed to add alias"
 
-#: src/pages/admin/emojis.tsx:480
+#: src/pages/admin/emojis.tsx:436
 msgid "Failed to add emoji"
 msgstr "Failed to add emoji"
 
-#: src/components/note/NoteCard.tsx:235
+#: src/components/note/NoteCard.tsx:242
 msgid "Failed to add reaction"
 msgstr "Failed to add reaction"
 
-#: src/pages/admin/emojis.tsx:220
+#: src/pages/admin/emojis.tsx:176
 msgid "Failed to adopt emoji"
 msgstr "Failed to adopt emoji"
 
@@ -1760,7 +1760,7 @@ msgstr "Failed to clear failure status"
 msgid "Failed to complete setup. Please try again."
 msgstr "Failed to complete setup. Please try again."
 
-#: src/components/note/NoteCardMenu.tsx:87
+#: src/components/note/NoteCardMenu.tsx:90
 msgid "Failed to copy link"
 msgstr "Failed to copy link"
 
@@ -1778,11 +1778,11 @@ msgstr "Failed to create invitation code"
 msgid "Failed to delete account"
 msgstr "Failed to delete account"
 
-#: src/pages/admin/emojis.tsx:535
+#: src/pages/admin/emojis.tsx:491
 msgid "Failed to delete emoji"
 msgstr "Failed to delete emoji"
 
-#: src/pages/admin/emojis.tsx:658
+#: src/pages/admin/emojis.tsx:614
 msgid "Failed to delete emojis"
 msgstr "Failed to delete emojis"
 
@@ -1796,7 +1796,7 @@ msgstr "Failed to delete file"
 msgid "Failed to delete invitation code"
 msgstr "Failed to delete invitation code"
 
-#: src/components/note/NoteCard.tsx:275
+#: src/components/note/NoteCard.tsx:282
 msgid "Failed to delete note"
 msgstr "Failed to delete note"
 
@@ -1824,7 +1824,7 @@ msgstr "Failed to export data"
 msgid "Failed to find user"
 msgstr "Failed to find user"
 
-#: src/pages/admin/emojis.tsx:294
+#: src/pages/admin/emojis.tsx:250
 msgid "Failed to import emojis"
 msgstr "Failed to import emojis"
 
@@ -1836,7 +1836,7 @@ msgstr "Failed to initiate migration"
 msgid "Failed to issue warning"
 msgstr "Failed to issue warning"
 
-#: src/pages/admin/emojis.tsx:600
+#: src/pages/admin/emojis.tsx:556
 msgid "Failed to load all emojis"
 msgstr "Failed to load all emojis"
 
@@ -1862,7 +1862,7 @@ msgstr "Failed to load note"
 msgid "Failed to load passkeys"
 msgstr "Failed to load passkeys"
 
-#: src/pages/admin/emojis.tsx:193
+#: src/pages/admin/emojis.tsx:149
 msgid "Failed to load remote emojis"
 msgstr "Failed to load remote emojis"
 
@@ -1928,7 +1928,7 @@ msgstr "Failed to remove instance"
 msgid "Failed to rename passkey"
 msgstr "Failed to rename passkey"
 
-#: src/components/note/NoteCard.tsx:253
+#: src/components/note/NoteCard.tsx:260
 msgid "Failed to renote"
 msgstr "Failed to renote"
 
@@ -1969,11 +1969,11 @@ msgstr "Failed to unfollow user"
 msgid "Failed to unsuspend user"
 msgstr "Failed to unsuspend user"
 
-#: src/pages/admin/emojis.tsx:511
+#: src/pages/admin/emojis.tsx:467
 msgid "Failed to update emoji"
 msgstr "Failed to update emoji"
 
-#: src/pages/admin/emojis.tsx:710
+#: src/pages/admin/emojis.tsx:666
 msgid "Failed to update emojis"
 msgstr "Failed to update emojis"
 
@@ -1991,7 +1991,7 @@ msgid "Failed to update user"
 msgstr "Failed to update user"
 
 #. placeholder {0}: file.name
-#: src/components/note/NoteComposer.tsx:587
+#: src/components/note/NoteComposer.tsx:396
 msgid "Failed to upload {0}"
 msgstr "Failed to upload {0}"
 
@@ -2003,7 +2003,7 @@ msgstr "Failed to upload avatar"
 msgid "Failed to upload banner"
 msgstr "Failed to upload banner"
 
-#: src/pages/admin/emojis.tsx:447
+#: src/pages/admin/emojis.tsx:403
 msgid "Failed to upload file"
 msgstr "Failed to upload file"
 
@@ -2015,11 +2015,11 @@ msgstr "Failures"
 msgid "Fast and efficient with minimal resource usage"
 msgstr "Fast and efficient with minimal resource usage"
 
-#: src/pages/admin/settings.tsx:849
+#: src/components/admin/settings/AssetsSettingsSection.tsx:89
 msgid "Favicon"
 msgstr "Favicon"
 
-#: src/pages/admin/settings.tsx:419
+#: src/components/admin/settings/InstanceSettingsSection.tsx:141
 msgid "Favicon URL"
 msgstr "Favicon URL"
 
@@ -2043,15 +2043,15 @@ msgstr "Fetch errors"
 msgid "File deleted"
 msgstr "File deleted"
 
-#: src/pages/admin/emojis.tsx:410
+#: src/pages/admin/emojis.tsx:366
 msgid "File too large. Maximum size: 256KB"
 msgstr "File too large. Maximum size: 256KB"
 
-#: src/pages/admin/emojis.tsx:243
+#: src/pages/admin/emojis.tsx:199
 msgid "File too large. Maximum size: 50MB"
 msgstr "File too large. Maximum size: 50MB"
 
-#: src/pages/admin/emojis.tsx:441
+#: src/pages/admin/emojis.tsx:397
 msgid "File uploaded successfully"
 msgstr "File uploaded successfully"
 
@@ -2107,7 +2107,7 @@ msgstr "Followed {0}"
 msgid "followed you"
 msgstr "followed you"
 
-#: src/components/note/NoteComposer.tsx:680
+#: src/components/note/NoteComposerVisibilitySelect.tsx:37
 #: src/components/user/UserProfile.tsx:682
 msgid "Followers"
 msgstr "Followers"
@@ -2226,7 +2226,7 @@ msgstr "Harass, abuse, or threaten other users"
 msgid "Have a question or need help? We're here to assist you."
 msgstr "Have a question or need help? We're here to assist you."
 
-#: src/pages/admin/settings.tsx:839
+#: src/components/admin/settings/AssetsSettingsSection.tsx:79
 msgid "Header image for your instance (max 5MB)"
 msgstr "Header image for your instance (max 5MB)"
 
@@ -2247,23 +2247,23 @@ msgstr "Help us understand how you use the service to improve it."
 msgid "Hide per-type settings"
 msgstr "Hide per-type settings"
 
-#: src/pages/admin/settings.tsx:878
+#: src/components/admin/settings/AssetsSettingsSection.tsx:118
 msgid "High-res icon for PWA splash screen, 512x512 pixels (max 2MB). Falls back to instance icon if not set."
 msgstr "High-res icon for PWA splash screen, 512x512 pixels (max 2MB). Falls back to instance icon if not set."
 
-#: src/pages/admin/settings.tsx:924
+#: src/components/admin/settings/AssetsSettingsSection.tsx:163
 msgid "High-res maskable icon for PWA with safe zone padding, 512x512 pixels (max 2MB)."
 msgstr "High-res maskable icon for PWA with safe zone padding, 512x512 pixels (max 2MB)."
 
 #: src/components/deck/AddColumnDialog.tsx:121
 #: src/components/deck/DeckColumn.tsx:144
 #: src/components/layout/Sidebar.tsx:119
-#: src/components/note/NoteComposer.tsx:679
+#: src/components/note/NoteComposerVisibilitySelect.tsx:36
 #: src/pages/timeline.tsx:128
 msgid "Home"
 msgstr "Home"
 
-#: src/pages/admin/emojis.tsx:1370
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:108
 msgid "Host"
 msgstr "Host"
 
@@ -2275,25 +2275,25 @@ msgstr "https://example.com/users/username"
 msgid "https://newserver.com/users/newusername"
 msgstr "https://newserver.com/users/newusername"
 
-#: src/pages/admin/settings.tsx:827
+#: src/components/admin/settings/AssetsSettingsSection.tsx:67
 msgid "Icon for dark mode. Falls back to standard icon if not set (max 2MB)"
 msgstr "Icon for dark mode. Falls back to standard icon if not set (max 2MB)"
 
-#: src/pages/admin/settings.tsx:862
+#: src/components/admin/settings/AssetsSettingsSection.tsx:102
 msgid "Icon for Progressive Web App, 192x192 pixels (max 1MB). Falls back to instance icon if not set."
 msgstr "Icon for Progressive Web App, 192x192 pixels (max 1MB). Falls back to instance icon if not set."
 
-#: src/pages/admin/settings.tsx:381
+#: src/components/admin/settings/InstanceSettingsSection.tsx:103
 msgid "Icon URL"
 msgstr "Icon URL"
 
-#: src/pages/admin/settings.tsx:1043
+#: src/components/admin/settings/LegalSettingsSection.tsx:139
 msgid "If no custom URLs are set, visitors will see the default legal pages:"
 msgstr "If no custom URLs are set, visitors will see the default legal pages:"
 
-#: src/pages/admin/emojis.tsx:859
-#: src/pages/admin/emojis.tsx:1158
-#: src/pages/admin/emojis.tsx:1364
+#: src/components/admin/emojis/EmojiForm.tsx:113
+#: src/components/admin/emojis/LocalEmojiTable.tsx:59
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:102
 msgid "Image"
 msgstr "Image"
 
@@ -2312,19 +2312,19 @@ msgstr "Impersonate others or spread misinformation"
 #. placeholder {0}: result.success
 #. placeholder {1}: result.skipped
 #. placeholder {2}: result.failed
-#: src/pages/admin/emojis.tsx:287
+#: src/pages/admin/emojis.tsx:243
 msgid "Import complete: {0} added, {1} skipped, {2} failed"
 msgstr "Import complete: {0} added, {1} skipped, {2} failed"
 
-#: src/pages/admin/emojis.tsx:1530
+#: src/components/admin/emojis/ImportResults.tsx:27
 msgid "Import Results"
 msgstr "Import Results"
 
-#: src/pages/admin/emojis.tsx:297
+#: src/pages/admin/emojis.tsx:253
 msgid "Import timed out. The server may still be processing. Please check back later."
 msgstr "Import timed out. The server may still be processing. Please check back later."
 
-#: src/pages/admin/emojis.tsx:1505
+#: src/components/admin/emojis/ImportTab.tsx:119
 msgid "Importing emojis..."
 msgstr "Importing emojis..."
 
@@ -2336,7 +2336,7 @@ msgstr "In Lists"
 msgid "In Lists (loaded)"
 msgstr "In Lists (loaded)"
 
-#: src/components/note/NoteCard.tsx:567
+#: src/components/note/NoteCard.tsx:574
 msgid "In reply to"
 msgstr "In reply to"
 
@@ -2353,7 +2353,7 @@ msgstr "Instance"
 msgid "Instance administrators and moderators reserve the right to remove content, suspend accounts, or take other actions to maintain a safe community. Moderation decisions are made at the discretion of the moderation team."
 msgstr "Instance administrators and moderators reserve the right to remove content, suspend accounts, or take other actions to maintain a safe community. Moderation decisions are made at the discretion of the moderation team."
 
-#: src/pages/admin/settings.tsx:838
+#: src/components/admin/settings/AssetsSettingsSection.tsx:78
 msgid "Instance Banner"
 msgstr "Instance Banner"
 
@@ -2384,16 +2384,16 @@ msgstr "Instance Domain"
 msgid "Instance Hostname"
 msgstr "Instance Hostname"
 
-#: src/pages/admin/settings.tsx:812
+#: src/components/admin/settings/AssetsSettingsSection.tsx:54
 msgid "Instance Icon"
 msgstr "Instance Icon"
 
+#: src/components/admin/settings/InstanceSettingsSection.tsx:42
 #: src/components/settings/AboutSection.tsx:101
-#: src/pages/admin/settings.tsx:320
 msgid "Instance Information"
 msgstr "Instance Information"
 
-#: src/pages/admin/settings.tsx:326
+#: src/components/admin/settings/InstanceSettingsSection.tsx:48
 #: src/pages/onboarding.tsx:309
 msgid "Instance Name"
 msgstr "Instance Name"
@@ -2420,7 +2420,7 @@ msgstr "Instance removed from cache"
 msgid "Instance Settings"
 msgstr "Instance Settings"
 
-#: src/pages/admin/settings.tsx:163
+#: src/pages/admin/settings.tsx:128
 msgid "Instance settings saved"
 msgstr "Instance settings saved"
 
@@ -2436,7 +2436,7 @@ msgstr "Instance unblocked successfully"
 msgid "Internal Notes"
 msgstr "Internal Notes"
 
-#: src/pages/admin/emojis.tsx:401
+#: src/pages/admin/emojis.tsx:357
 msgid "Invalid file type. Allowed: PNG, GIF, WebP, APNG"
 msgstr "Invalid file type. Allowed: PNG, GIF, WebP, APNG"
 
@@ -2493,8 +2493,8 @@ msgstr "Invite limit:"
 msgid "Invite only"
 msgstr "Invite only"
 
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:84
 #: src/components/LandingPage.tsx:93
-#: src/pages/admin/settings.tsx:499
 #: src/pages/signup.tsx:138
 msgid "Invite Only"
 msgstr "Invite Only"
@@ -2567,12 +2567,12 @@ msgstr "Leave empty for auto-generated code"
 msgid "Legal"
 msgstr "Legal"
 
-#: src/pages/admin/settings.tsx:946
+#: src/components/admin/settings/LegalSettingsSection.tsx:42
 msgid "Legal Documents"
 msgstr "Legal Documents"
 
-#: src/pages/admin/emojis.tsx:954
-#: src/pages/admin/emojis.tsx:1167
+#: src/components/admin/emojis/EmojiForm.tsx:202
+#: src/components/admin/emojis/LocalEmojiTable.tsx:68
 #: src/pages/legal/licenses.tsx:224
 msgid "License"
 msgstr "License"
@@ -2582,7 +2582,7 @@ msgstr "License"
 msgid "Licenses"
 msgstr "Licenses"
 
-#: src/pages/admin/settings.tsx:660
+#: src/components/admin/settings/ThemeSettingsSection.tsx:167
 msgid "Light"
 msgstr "Light"
 
@@ -2594,7 +2594,7 @@ msgstr "Lightweight"
 msgid "Line Height"
 msgstr "Line Height"
 
-#: src/components/note/NoteCardMenu.tsx:85
+#: src/components/note/NoteCardMenu.tsx:88
 msgid "Link copied to clipboard"
 msgstr "Link copied to clipboard"
 
@@ -2621,7 +2621,7 @@ msgid "Lists"
 msgstr "Lists"
 
 #. placeholder {0}: totalEmojis - emojis.length
-#: src/pages/admin/emojis.tsx:1300
+#: src/components/admin/emojis/LocalEmojisTab.tsx:184
 msgid "Load All ({0} more)"
 msgstr "Load All ({0} more)"
 
@@ -2671,14 +2671,14 @@ msgstr "Loading posts..."
 msgid "Loading profiles..."
 msgstr "Loading profiles..."
 
+#: src/components/admin/emojis/LocalEmojisTab.tsx:180
 #: src/components/drive/DrivePickerDialog.tsx:475
 #: src/components/list/ListMembersModal.tsx:210
-#: src/components/note/NoteComposer.tsx:959
-#: src/components/note/NoteComposer.tsx:1006
+#: src/components/note/NoteComposerEmojiSuggestions.tsx:39
+#: src/components/note/NoteComposerMentionSuggestions.tsx:40
 #: src/components/settings/AboutSection.tsx:48
 #: src/components/user/FollowListModal.tsx:199
 #: src/components/user/UserProfile.tsx:741
-#: src/pages/admin/emojis.tsx:1296
 #: src/pages/admin/system-follows.tsx:564
 msgid "Loading..."
 msgstr "Loading..."
@@ -2717,7 +2717,7 @@ msgid "Log In"
 msgstr "Log In"
 
 #: src/components/layout/Sidebar.tsx:284
-#: src/components/layout/Sidebar.tsx:446
+#: src/components/layout/Sidebar.tsx:456
 #: src/pages/settings.tsx:348
 msgid "Logging out..."
 msgstr "Logging out..."
@@ -2727,7 +2727,7 @@ msgid "Login failed. Please check your credentials."
 msgstr "Login failed. Please check your credentials."
 
 #: src/components/layout/Sidebar.tsx:284
-#: src/components/layout/Sidebar.tsx:446
+#: src/components/layout/Sidebar.tsx:456
 #: src/pages/settings.tsx:352
 msgid "Logout"
 msgstr "Logout"
@@ -2736,11 +2736,11 @@ msgstr "Logout"
 msgid "Looking up remote user..."
 msgstr "Looking up remote user..."
 
-#: src/pages/admin/emojis.tsx:853
+#: src/components/admin/emojis/EmojiForm.tsx:107
 msgid "Lowercase letters, numbers, underscores, and hyphens only"
 msgstr "Lowercase letters, numbers, underscores, and hyphens only"
 
-#: src/pages/admin/settings.tsx:362
+#: src/components/admin/settings/InstanceSettingsSection.tsx:84
 #: src/pages/onboarding.tsx:324
 msgid "Maintainer Email"
 msgstr "Maintainer Email"
@@ -2757,9 +2757,9 @@ msgstr "Manage accounts followed by the system account"
 msgid "Manage blocked instances"
 msgstr "Manage blocked instances"
 
-#: src/pages/admin/emojis.tsx:746
-#: src/pages/admin/emojis.tsx:760
-#: src/pages/admin/emojis.tsx:810
+#: src/pages/admin/emojis.tsx:702
+#: src/pages/admin/emojis.tsx:716
+#: src/pages/admin/emojis.tsx:766
 msgid "Manage custom emojis for your instance"
 msgstr "Manage custom emojis for your instance"
 
@@ -2830,15 +2830,15 @@ msgstr "Mark the account as deleted"
 msgid "Marked {0} users as deleted"
 msgstr "Marked {0} users as deleted"
 
-#: src/pages/admin/settings.tsx:909
+#: src/components/admin/settings/AssetsSettingsSection.tsx:148
 msgid "Maskable icon for PWA with safe zone padding, 192x192 pixels (max 1MB)."
 msgstr "Maskable icon for PWA with safe zone padding, 192x192 pixels (max 1MB)."
 
-#: src/pages/admin/settings.tsx:893
+#: src/components/admin/settings/AssetsSettingsSection.tsx:133
 msgid "Maskable Icons (Optional)"
 msgstr "Maskable Icons (Optional)"
 
-#: src/pages/admin/settings.tsx:896
+#: src/components/admin/settings/AssetsSettingsSection.tsx:136
 msgid "Maskable icons are designed to be cropped by the OS into different shapes (circles, rounded squares, etc.). These should have important content within a \"safe zone\" (centered 80% of the icon). If not set, only standard icons will be used."
 msgstr "Maskable icons are designed to be cropped by the OS into different shapes (circles, rounded squares, etc.). These should have important content within a \"safe zone\" (centered 80% of the icon). If not set, only standard icons will be used."
 
@@ -2850,11 +2850,11 @@ msgstr "Matched pattern"
 msgid "Max Uses"
 msgstr "Max Uses"
 
-#: src/pages/admin/emojis.tsx:1452
+#: src/components/admin/emojis/ImportTab.tsx:68
 msgid "Maximum file size per emoji: 256KB"
 msgstr "Maximum file size per emoji: 256KB"
 
-#: src/pages/admin/emojis.tsx:1455
+#: src/components/admin/emojis/ImportTab.tsx:71
 msgid "Maximum ZIP size: 50MB"
 msgstr "Maximum ZIP size: 50MB"
 
@@ -2958,7 +2958,7 @@ msgstr "Moderator Role"
 msgid "Monitor ActivityPub delivery queue status"
 msgstr "Monitor ActivityPub delivery queue status"
 
-#: src/components/note/NoteCardMenu.tsx:142
+#: src/components/note/NoteCardMenu.tsx:145
 msgid "More options"
 msgstr "More options"
 
@@ -2974,10 +2974,10 @@ msgstr "My Lists"
 msgid "My Rox Server"
 msgstr "My Rox Server"
 
+#: src/components/admin/emojis/EmojiForm.tsx:96
+#: src/components/admin/emojis/LocalEmojiTable.tsx:62
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:105
 #: src/components/settings/AboutSection.tsx:108
-#: src/pages/admin/emojis.tsx:840
-#: src/pages/admin/emojis.tsx:1161
-#: src/pages/admin/emojis.tsx:1367
 #: src/pages/admin/roles.tsx:354
 msgid "Name"
 msgstr "Name"
@@ -2995,7 +2995,7 @@ msgstr "Never"
 msgid "New"
 msgstr "New"
 
-#: src/pages/admin/settings.tsx:525
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:110
 msgid "New accounts require admin approval"
 msgstr "New accounts require admin approval"
 
@@ -3055,11 +3055,11 @@ msgstr "No audit logs found"
 msgid "No blocked instances"
 msgstr "No blocked instances"
 
-#: src/components/deck/DeckLayout.tsx:298
+#: src/components/deck/DeckLayout.tsx:269
 msgid "No columns yet. Add your first column to get started."
 msgstr "No columns yet. Add your first column to get started."
 
-#: src/pages/admin/emojis.tsx:1133
+#: src/components/admin/emojis/LocalEmojisTab.tsx:137
 msgid "No custom emojis yet"
 msgstr "No custom emojis yet"
 
@@ -3083,12 +3083,12 @@ msgstr "No deliveries recorded yet"
 msgid "No drafts saved"
 msgstr "No drafts saved"
 
-#: src/components/note/NoteComposer.tsx:1010
+#: src/components/note/NoteComposerEmojiSuggestions.tsx:43
 #: src/components/ui/EmojiPicker.tsx:567
 msgid "No emojis found"
 msgstr "No emojis found"
 
-#: src/pages/admin/emojis.tsx:1141
+#: src/components/admin/emojis/LocalEmojisTab.tsx:145
 msgid "No emojis match your search"
 msgstr "No emojis match your search"
 
@@ -3197,7 +3197,7 @@ msgstr "No plugins installed"
 msgid "No posts yet"
 msgstr "No posts yet"
 
-#: src/pages/admin/emojis.tsx:1348
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:87
 msgid "No remote emojis collected yet"
 msgstr "No remote emojis collected yet"
 
@@ -3229,7 +3229,7 @@ msgid "No text content"
 msgstr "No text content"
 
 #: src/components/list/AddMemberModal.tsx:331
-#: src/components/note/NoteComposer.tsx:963
+#: src/components/note/NoteComposerMentionSuggestions.tsx:44
 #: src/pages/admin/storage.tsx:490
 #: src/pages/admin/system-follows.tsx:482
 #: src/pages/admin/users.tsx:416
@@ -3265,11 +3265,11 @@ msgstr "Note"
 #~ msgid "Note by @{0}"
 #~ msgstr "Note by @{0}"
 
-#: src/components/note/NoteCardMenu.tsx:108
+#: src/components/note/NoteCardMenu.tsx:111
 msgid "Note by @{authorUsername}"
 msgstr "Note by @{authorUsername}"
 
-#: src/components/note/NoteCard.tsx:265
+#: src/components/note/NoteCard.tsx:272
 #: src/components/pages/NoteDetailPageClient.tsx:66
 msgid "Note deleted"
 msgstr "Note deleted"
@@ -3282,11 +3282,11 @@ msgstr "Note Moderation"
 msgid "Note not found"
 msgstr "Note not found"
 
-#: src/components/note/NoteComposer.tsx:630
+#: src/components/note/NoteComposer.tsx:439
 msgid "Note posted successfully"
 msgstr "Note posted successfully"
 
-#: src/components/note/NoteCard.tsx:247
+#: src/components/note/NoteCard.tsx:254
 msgid "Note renoted"
 msgstr "Note renoted"
 
@@ -3299,7 +3299,7 @@ msgstr "Note Report"
 msgid "Note restored successfully"
 msgstr "Note restored successfully"
 
-#: src/components/note/NoteComposer.tsx:612
+#: src/components/note/NoteComposer.tsx:421
 msgid "Note scheduled successfully"
 msgstr "Note scheduled successfully"
 
@@ -3358,7 +3358,7 @@ msgstr "Notifications"
 msgid "Notifications are blocked"
 msgstr "Notifications are blocked"
 
-#: src/pages/admin/emojis.tsx:1170
+#: src/components/admin/emojis/LocalEmojiTable.tsx:71
 msgid "NSFW"
 msgstr "NSFW"
 
@@ -3386,8 +3386,8 @@ msgstr "Only visible to staff"
 msgid "Open"
 msgstr "Open"
 
-#: src/components/note/NoteCardMenu.tsx:184
 #: src/components/note/NoteCardMenu.tsx:187
+#: src/components/note/NoteCardMenu.tsx:190
 msgid "Open in new tab"
 msgstr "Open in new tab"
 
@@ -3420,7 +3420,7 @@ msgstr "Or continue with password"
 msgid "Or copy the address"
 msgstr "Or copy the address"
 
-#: src/pages/admin/emojis.tsx:1654
+#: src/components/admin/emojis/BulkCategoryModal.tsx:86
 msgid "Or enter new category"
 msgstr "Or enter new category"
 
@@ -3564,7 +3564,7 @@ msgstr "Please enable notifications in your browser settings to receive push not
 msgid "Please enter a valid email address"
 msgstr "Please enter a valid email address"
 
-#: src/components/note/NoteComposer.tsx:534
+#: src/components/note/NoteComposer.tsx:343
 msgid "Please enter text or attach files"
 msgstr "Please enter text or attach files"
 
@@ -3576,7 +3576,7 @@ msgstr "Please enter your password"
 msgid "Please log in to update your profile"
 msgstr "Please log in to update your profile"
 
-#: src/components/deck/DeckLayout.tsx:215
+#: src/components/deck/DeckLayout.tsx:173
 msgid "Please log in to use the deck."
 msgstr "Please log in to use the deck."
 
@@ -3596,7 +3596,7 @@ msgstr "Please log in to view notifications"
 msgid "Please log in to view your inquiries."
 msgstr "Please log in to view your inquiries."
 
-#: src/pages/admin/emojis.tsx:234
+#: src/pages/admin/emojis.tsx:190
 msgid "Please select a ZIP file"
 msgstr "Please select a ZIP file"
 
@@ -3605,7 +3605,7 @@ msgstr "Please select a ZIP file"
 msgid "Please select an image file"
 msgstr "Please select an image file"
 
-#: src/components/note/NoteComposer.tsx:550
+#: src/components/note/NoteComposer.tsx:359
 msgid "Please select at least one recipient for direct message"
 msgstr "Please select at least one recipient for direct message"
 
@@ -3634,8 +3634,8 @@ msgid "Plugins"
 msgstr "Plugins"
 
 #: src/components/layout/Sidebar.tsx:223
-#: src/components/layout/Sidebar.tsx:365
-#: src/components/note/NoteComposer.tsx:1254
+#: src/components/layout/Sidebar.tsx:375
+#: src/components/note/NoteComposer.tsx:781
 msgid "Post"
 msgstr "Post"
 
@@ -3643,7 +3643,7 @@ msgstr "Post"
 msgid "Post illegal content or engage in illegal activities"
 msgstr "Post illegal content or engage in illegal activities"
 
-#: src/components/note/NoteComposer.tsx:1250
+#: src/components/note/NoteComposer.tsx:777
 msgid "Posting..."
 msgstr "Posting..."
 
@@ -3661,10 +3661,10 @@ msgstr "Powered by"
 msgid "Powered by Rox - Lightweight ActivityPub Server"
 msgstr "Powered by Rox - Lightweight ActivityPub Server"
 
-#: src/components/note/NoteComposer.tsx:1051
+#: src/components/admin/emojis/EmojiForm.tsx:231
+#: src/components/admin/settings/ThemeSettingsSection.tsx:267
+#: src/components/note/NoteComposer.tsx:603
 #: src/components/settings/UISettingsSection.tsx:556
-#: src/pages/admin/emojis.tsx:983
-#: src/pages/admin/settings.tsx:760
 msgid "Preview"
 msgstr "Preview"
 
@@ -3673,11 +3673,11 @@ msgstr "Preview"
 msgid "Previous"
 msgstr "Previous"
 
-#: src/pages/admin/settings.tsx:767
+#: src/components/admin/settings/ThemeSettingsSection.tsx:274
 msgid "Primary Button"
 msgstr "Primary Button"
 
-#: src/pages/admin/settings.tsx:554
+#: src/components/admin/settings/ThemeSettingsSection.tsx:62
 msgid "Primary Color"
 msgstr "Primary Color"
 
@@ -3700,7 +3700,7 @@ msgstr "Privacy First"
 msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
-#: src/pages/admin/settings.tsx:984
+#: src/components/admin/settings/LegalSettingsSection.tsx:80
 msgid "Privacy Policy URL"
 msgstr "Privacy Policy URL"
 
@@ -3743,7 +3743,7 @@ msgstr "Provide more context about your report..."
 
 #: src/components/list/ListCreateModal.tsx:134
 #: src/components/list/ListEditModal.tsx:175
-#: src/components/note/NoteComposer.tsx:678
+#: src/components/note/NoteComposerVisibilitySelect.tsx:35
 #: src/components/pages/ListDetailPageClient.tsx:213
 #: src/pages/admin/roles.tsx:608
 msgid "Public"
@@ -3779,19 +3779,19 @@ msgstr "Push notifications disabled"
 msgid "Push notifications enabled"
 msgstr "Push notifications enabled"
 
-#: src/pages/admin/settings.tsx:860
+#: src/components/admin/settings/AssetsSettingsSection.tsx:100
 msgid "PWA Icon (192x192)"
 msgstr "PWA Icon (192x192)"
 
-#: src/pages/admin/settings.tsx:876
+#: src/components/admin/settings/AssetsSettingsSection.tsx:116
 msgid "PWA Icon (512x512)"
 msgstr "PWA Icon (512x512)"
 
-#: src/pages/admin/settings.tsx:907
+#: src/components/admin/settings/AssetsSettingsSection.tsx:146
 msgid "PWA Maskable Icon (192x192)"
 msgstr "PWA Maskable Icon (192x192)"
 
-#: src/pages/admin/settings.tsx:922
+#: src/components/admin/settings/AssetsSettingsSection.tsx:161
 msgid "PWA Maskable Icon (512x512)"
 msgstr "PWA Maskable Icon (512x512)"
 
@@ -3844,7 +3844,7 @@ msgstr "reacted with"
 msgid "Reaction"
 msgstr "Reaction"
 
-#: src/components/note/NoteCard.tsx:228
+#: src/components/note/NoteCard.tsx:235
 msgid "Reaction added"
 msgstr "Reaction added"
 
@@ -3860,9 +3860,9 @@ msgstr "Read"
 msgid "Read Full License"
 msgstr "Read Full License"
 
+#: src/components/admin/emojis/ImportResults.tsx:69
 #: src/components/report/ReportDialog.tsx:138
 #: src/pages/admin/blocked-usernames.tsx:293
-#: src/pages/admin/emojis.tsx:1572
 msgid "Reason"
 msgstr "Reason"
 
@@ -3909,8 +3909,8 @@ msgstr "Redirecting..."
 
 #: src/components/settings/AccountMigrationSection.tsx:245
 #: src/components/settings/InvitationCodeSection.tsx:175
-#: src/pages/admin/emojis.tsx:779
-#: src/pages/admin/emojis.tsx:799
+#: src/pages/admin/emojis.tsx:735
+#: src/pages/admin/emojis.tsx:755
 #: src/pages/admin/federation.tsx:434
 #: src/pages/admin/plugins.tsx:132
 msgid "Refresh"
@@ -3960,12 +3960,12 @@ msgstr "Registration Closed"
 msgid "Registration failed. Please try again."
 msgstr "Registration failed. Please try again."
 
-#: src/pages/admin/settings.tsx:457
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:42
 #: src/pages/onboarding.tsx:337
 msgid "Registration Settings"
 msgstr "Registration Settings"
 
-#: src/pages/admin/settings.tsx:182
+#: src/pages/admin/settings.tsx:147
 msgid "Registration settings saved"
 msgstr "Registration settings saved"
 
@@ -4013,11 +4013,11 @@ msgstr "Remote (loaded)"
 msgid "Remote Emojis"
 msgstr "Remote Emojis"
 
-#: src/pages/admin/emojis.tsx:1313
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:52
 msgid "Remote emojis are collected from reactions received from other servers. You can adopt them as local emojis to use on your instance."
 msgstr "Remote emojis are collected from reactions received from other servers. You can adopt them as local emojis to use on your instance."
 
-#: src/pages/admin/emojis.tsx:1351
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:90
 msgid "Remote emojis will appear here when users from other servers react with custom emojis"
 msgstr "Remote emojis will appear here when users from other servers react with custom emojis"
 
@@ -4036,8 +4036,8 @@ msgstr "Remove"
 
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.username
-#: src/components/note/NoteComposer.tsx:793
 #: src/components/note/NoteComposerAttachments.tsx:91
+#: src/components/note/NoteComposerRecipientPicker.tsx:81
 msgid "Remove {0}"
 msgstr "Remove {0}"
 
@@ -4083,7 +4083,7 @@ msgstr "Rename Profile"
 msgid "Renote"
 msgstr "Renote"
 
-#: src/components/note/NoteCard.tsx:425
+#: src/components/note/NoteCard.tsx:432
 msgid "Renoted"
 msgstr "Renoted"
 
@@ -4109,16 +4109,16 @@ msgstr "Replies"
 msgid "Replies ({0})"
 msgstr "Replies ({0})"
 
-#: src/components/note/NoteComposer.tsx:1252
+#: src/components/note/NoteComposer.tsx:779
 #: src/pages/notifications.tsx:232
 msgid "Reply"
 msgstr "Reply"
 
-#: src/components/note/NoteComposer.tsx:756
+#: src/components/note/NoteComposer.tsx:519
 msgid "Replying to"
 msgstr "Replying to"
 
-#: src/components/note/NoteCardMenu.tsx:237
+#: src/components/note/NoteCardMenu.tsx:240
 msgid "Report"
 msgstr "Report"
 
@@ -4136,7 +4136,7 @@ msgstr "Report Details"
 msgid "Report List"
 msgstr "Report List"
 
-#: src/components/note/NoteCardMenu.tsx:234
+#: src/components/note/NoteCardMenu.tsx:237
 msgid "Report note"
 msgstr "Report note"
 
@@ -4207,11 +4207,11 @@ msgstr "Repository"
 msgid "Require admin approval"
 msgstr "Require admin approval"
 
-#: src/pages/admin/settings.tsx:502
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:87
 msgid "Require an invitation code to register"
 msgstr "Require an invitation code to register"
 
-#: src/pages/admin/settings.tsx:522
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:107
 msgid "Require Approval"
 msgstr "Require Approval"
 
@@ -4270,7 +4270,7 @@ msgstr "Resolved"
 msgid "Resolved: {0}"
 msgstr "Resolved: {0}"
 
-#: src/components/note/NoteComposer.tsx:729
+#: src/components/note/NoteComposerDraftBanner.tsx:52
 #: src/pages/mod/notes.tsx:273
 msgid "Restore"
 msgstr "Restore"
@@ -4357,16 +4357,16 @@ msgstr "Save"
 msgid "Save Changes"
 msgstr "Save Changes"
 
-#: src/components/note/NoteComposer.tsx:1158
-#: src/components/note/NoteComposer.tsx:1159
+#: src/components/note/NoteComposer.tsx:710
+#: src/components/note/NoteComposer.tsx:711
 msgid "Save draft"
 msgstr "Save draft"
 
-#: src/pages/admin/settings.tsx:444
+#: src/components/admin/settings/InstanceSettingsSection.tsx:166
 msgid "Save Instance Settings"
 msgstr "Save Instance Settings"
 
-#: src/pages/admin/settings.tsx:1078
+#: src/components/admin/settings/LegalSettingsSection.tsx:171
 msgid "Save Legal Settings"
 msgstr "Save Legal Settings"
 
@@ -4378,7 +4378,7 @@ msgstr "Save Notes"
 msgid "Save preferences"
 msgstr "Save preferences"
 
-#: src/pages/admin/settings.tsx:535
+#: src/components/admin/settings/RegistrationSettingsSection.tsx:120
 msgid "Save Registration Settings"
 msgstr "Save Registration Settings"
 
@@ -4386,7 +4386,7 @@ msgstr "Save Registration Settings"
 msgid "Save Settings"
 msgstr "Save Settings"
 
-#: src/pages/admin/settings.tsx:786
+#: src/components/admin/settings/ThemeSettingsSection.tsx:290
 msgid "Save Theme Settings"
 msgstr "Save Theme Settings"
 
@@ -4413,7 +4413,7 @@ msgstr "Schedule date and time"
 msgid "Schedule post"
 msgstr "Schedule post"
 
-#: src/components/note/NoteComposer.tsx:558
+#: src/components/note/NoteComposer.tsx:367
 msgid "Scheduled time must be in the future"
 msgstr "Scheduled time must be in the future"
 
@@ -4438,7 +4438,7 @@ msgstr "Search emoji"
 msgid "Search emoji..."
 msgstr "Search emoji..."
 
-#: src/pages/admin/emojis.tsx:1108
+#: src/components/admin/emojis/LocalEmojisTab.tsx:112
 msgid "Search emojis..."
 msgstr "Search emojis..."
 
@@ -4467,7 +4467,7 @@ msgstr "Search User"
 msgid "Search users"
 msgstr "Search users"
 
-#: src/components/note/NoteComposer.tsx:812
+#: src/components/note/NoteComposerRecipientPicker.tsx:100
 #: src/pages/admin/storage.tsx:456
 #: src/pages/admin/system-follows.tsx:394
 #: src/pages/admin/users.tsx:365
@@ -4478,11 +4478,11 @@ msgstr "Search users..."
 msgid "Search users... (e.g., alice or alice@mastodon.social)"
 msgstr "Search users... (e.g., alice or alice@mastodon.social)"
 
-#: src/components/note/NoteComposer.tsx:823
+#: src/components/note/NoteComposerRecipientPicker.tsx:111
 msgid "Searching..."
 msgstr "Searching..."
 
-#: src/pages/admin/settings.tsx:776
+#: src/components/admin/settings/ThemeSettingsSection.tsx:283
 msgid "Secondary"
 msgstr "Secondary"
 
@@ -4502,17 +4502,17 @@ msgstr "Select a column type to add:"
 msgid "Select a list:"
 msgstr "Select a list:"
 
-#: src/pages/admin/emojis.tsx:1062
+#: src/components/admin/emojis/BulkActionsBar.tsx:96
 #: src/pages/admin/gone-users.tsx:225
 msgid "Select All"
 msgstr "Select All"
 
-#: src/pages/admin/emojis.tsx:1054
+#: src/components/admin/emojis/BulkActionsBar.tsx:88
 msgid "Select All ({totalEmojis})"
 msgstr "Select All ({totalEmojis})"
 
-#: src/components/note/NoteComposer.tsx:1109
-#: src/components/note/NoteComposer.tsx:1110
+#: src/components/note/NoteComposer.tsx:661
+#: src/components/note/NoteComposer.tsx:662
 msgid "Select from drive"
 msgstr "Select from drive"
 
@@ -4529,7 +4529,7 @@ msgid "Select timeline type:"
 msgstr "Select timeline type:"
 
 #. placeholder {0}: filteredEmojis.length
-#: src/pages/admin/emojis.tsx:1041
+#: src/components/admin/emojis/BulkActionsBar.tsx:75
 msgid "Select Visible ({0})"
 msgstr "Select Visible ({0})"
 
@@ -4574,7 +4574,7 @@ msgstr "Send test"
 #~ msgid "Sending..."
 #~ msgstr "Sending..."
 
-#: src/pages/admin/emojis.tsx:974
+#: src/components/admin/emojis/EmojiForm.tsx:222
 msgid "Sensitive content (NSFW)"
 msgstr "Sensitive content (NSFW)"
 
@@ -4582,7 +4582,7 @@ msgstr "Sensitive content (NSFW)"
 msgid "Server"
 msgstr "Server"
 
-#: src/pages/admin/settings.tsx:799
+#: src/components/admin/settings/AssetsSettingsSection.tsx:41
 msgid "Server Assets"
 msgstr "Server Assets"
 
@@ -4606,18 +4606,18 @@ msgstr "Service Unavailable"
 msgid "Session"
 msgstr "Session"
 
-#: src/pages/admin/emojis.tsx:1077
-#: src/pages/admin/emojis.tsx:1616
+#: src/components/admin/emojis/BulkActionsBar.tsx:107
+#: src/components/admin/emojis/BulkCategoryModal.tsx:51
 msgid "Set Category"
 msgstr "Set Category"
 
 #. placeholder {0}: selectedEmojis.size
-#: src/pages/admin/emojis.tsx:1630
+#: src/components/admin/emojis/BulkCategoryModal.tsx:62
 msgid "Set category for {0} selected emojis"
 msgstr "Set category for {0} selected emojis"
 
 #: src/components/layout/Sidebar.tsx:161
-#: src/pages/admin/settings.tsx:310
+#: src/pages/admin/settings.tsx:275
 #: src/pages/settings.tsx:162
 msgid "Settings"
 msgstr "Settings"
@@ -4626,15 +4626,15 @@ msgstr "Settings"
 msgid "Setup Complete"
 msgstr "Setup Complete"
 
-#: src/components/note/NoteCardMenu.tsx:160
+#: src/components/note/NoteCardMenu.tsx:163
 msgid "Share"
 msgstr "Share"
 
-#: src/components/note/NoteCardMenu.tsx:194
+#: src/components/note/NoteCardMenu.tsx:197
 msgid "Share via"
 msgstr "Share via"
 
-#: src/components/note/NoteCardMenu.tsx:197
+#: src/components/note/NoteCardMenu.tsx:200
 msgid "Share via..."
 msgstr "Share via..."
 
@@ -4647,7 +4647,7 @@ msgstr "Share your thoughts, connect with friends, and join conversations across
 msgid "Show all {0} files"
 msgstr "Show all {0} files"
 
-#: src/components/note/NoteCard.tsx:444
+#: src/components/note/NoteCard.tsx:451
 msgid "Show content"
 msgstr "Show content"
 
@@ -4667,7 +4667,7 @@ msgid "Showing {0} - {1} of {total}"
 msgstr "Showing {0} - {1} of {total}"
 
 #. placeholder {0}: emojis.length
-#: src/pages/admin/emojis.tsx:1273
+#: src/components/admin/emojis/LocalEmojisTab.tsx:162
 msgid "Showing {0} of {totalEmojis} emojis"
 msgstr "Showing {0} of {totalEmojis} emojis"
 
@@ -4702,7 +4702,7 @@ msgstr "Sign up"
 msgid "Signing in..."
 msgstr "Signing in..."
 
-#: src/pages/admin/emojis.tsx:1546
+#: src/components/admin/emojis/ImportResults.tsx:43
 msgid "Skipped"
 msgstr "Skipped"
 
@@ -4729,7 +4729,7 @@ msgstr "Something went wrong on our end. Please try again later or contact suppo
 msgid "Source"
 msgstr "Source"
 
-#: src/pages/admin/settings.tsx:1009
+#: src/components/admin/settings/LegalSettingsSection.tsx:105
 msgid "Source Code URL (AGPL-3.0 Compliance)"
 msgstr "Source Code URL (AGPL-3.0 Compliance)"
 
@@ -4749,7 +4749,7 @@ msgstr "Start a conversation by composing a direct message"
 msgid "Statistics collection is disabled"
 msgstr "Statistics collection is disabled"
 
-#: src/pages/admin/emojis.tsx:1569
+#: src/components/admin/emojis/ImportResults.tsx:66
 msgid "Status"
 msgstr "Status"
 
@@ -4804,7 +4804,7 @@ msgstr "Success Rate"
 msgid "Successful"
 msgstr "Successful"
 
-#: src/pages/admin/emojis.tsx:1449
+#: src/components/admin/emojis/ImportTab.tsx:65
 msgid "Supported formats: PNG, GIF, WebP, APNG"
 msgstr "Supported formats: PNG, GIF, WebP, APNG"
 
@@ -4827,7 +4827,7 @@ msgstr "Suspend Users"
 msgid "Suspended"
 msgstr "Suspended"
 
-#: src/components/deck/DeckLayout.tsx:335
+#: src/components/deck/DeckLayout.tsx:306
 msgid "Swipe to navigate"
 msgstr "Swipe to navigate"
 
@@ -4836,7 +4836,7 @@ msgid "Synced"
 msgstr "Synced"
 
 #: src/components/admin/AdminLayout.tsx:112
-#: src/pages/admin/settings.tsx:641
+#: src/components/admin/settings/ThemeSettingsSection.tsx:148
 msgid "System"
 msgstr "System"
 
@@ -4884,7 +4884,7 @@ msgstr "Terms of Service"
 msgid "Terms of Service Agreement"
 msgstr "Terms of Service Agreement"
 
-#: src/pages/admin/settings.tsx:959
+#: src/components/admin/settings/LegalSettingsSection.tsx:55
 msgid "Terms of Service URL"
 msgstr "Terms of Service URL"
 
@@ -4901,7 +4901,7 @@ msgstr "Test notification"
 msgid "Test Username"
 msgstr "Test Username"
 
-#: src/components/note/NoteComposer.tsx:539
+#: src/components/note/NoteComposer.tsx:348
 msgid "Text exceeds {maxLength} characters"
 msgstr "Text exceeds {maxLength} characters"
 
@@ -4942,11 +4942,11 @@ msgstr "The user @{username} doesn't exist or may have been deleted."
 msgid "Theme"
 msgstr "Theme"
 
-#: src/pages/admin/settings.tsx:548
+#: src/components/admin/settings/ThemeSettingsSection.tsx:56
 msgid "Theme Settings"
 msgstr "Theme Settings"
 
-#: src/pages/admin/settings.tsx:201
+#: src/pages/admin/settings.tsx:166
 msgid "Theme settings saved"
 msgstr "Theme settings saved"
 
@@ -4970,11 +4970,11 @@ msgstr "This action cannot be undone. All members will be removed from the list.
 msgid "This action cannot be undone. This will permanently delete your account and remove all your data from our servers."
 msgstr "This action cannot be undone. This will permanently delete your account and remove all your data from our servers."
 
-#: src/pages/admin/settings.tsx:694
+#: src/components/admin/settings/ThemeSettingsSection.tsx:201
 msgid "This color is shown on external services like Misskey when displaying your instance info. Leave empty to use the primary color."
 msgstr "This color is shown on external services like Misskey when displaying your instance info. Leave empty to use the primary color."
 
-#: src/pages/admin/settings.tsx:557
+#: src/components/admin/settings/ThemeSettingsSection.tsx:65
 msgid "This color represents your server's brand identity. It will be used for buttons, links, and UI accents across the instance, and shared with other federated servers."
 msgstr "This color represents your server's brand identity. It will be used for buttons, links, and UI accents across the instance, and shared with other federated servers."
 
@@ -5130,11 +5130,11 @@ msgstr "Total Users"
 
 #. placeholder {0}: remoteEmojis.length
 #. placeholder {1}: remoteHosts.length
-#: src/pages/admin/emojis.tsx:1419
+#: src/components/admin/emojis/RemoteEmojisTab.tsx:157
 msgid "Total: {0} remote emojis from {1} servers"
 msgstr "Total: {0} remote emojis from {1} servers"
 
-#: src/pages/admin/emojis.tsx:1277
+#: src/components/admin/emojis/LocalEmojisTab.tsx:166
 msgid "Total: {totalEmojis} emojis"
 msgstr "Total: {totalEmojis} emojis"
 
@@ -5201,8 +5201,8 @@ msgstr "Unblock"
 msgid "Unblock instance"
 msgstr "Unblock instance"
 
+#: src/components/admin/emojis/BulkCategoryModal.tsx:75
 #: src/components/ui/EmojiPicker.tsx:50
-#: src/pages/admin/emojis.tsx:1643
 msgid "Uncategorized"
 msgstr "Uncategorized"
 
@@ -5210,7 +5210,7 @@ msgstr "Uncategorized"
 #~ msgid "Uncategorized emojis"
 #~ msgstr "Uncategorized emojis"
 
-#: src/pages/admin/settings.tsx:1012
+#: src/components/admin/settings/LegalSettingsSection.tsx:108
 msgid "Under the AGPL-3.0 license, you must provide access to the source code of this instance. If you have modified the code, enter the URL to your fork."
 msgstr "Under the AGPL-3.0 license, you must provide access to the source code of this instance. If you have modified the code, enter the URL to your fork."
 
@@ -5250,7 +5250,7 @@ msgstr "Unsuspend"
 msgid "Unsuspend User"
 msgstr "Unsuspend User"
 
-#: src/pages/admin/emojis.tsx:1010
+#: src/components/admin/emojis/EmojiForm.tsx:256
 msgid "Update Emoji"
 msgstr "Update Emoji"
 
@@ -5258,7 +5258,7 @@ msgstr "Update Emoji"
 msgid "Update Role"
 msgstr "Update Role"
 
-#: src/pages/admin/emojis.tsx:692
+#: src/pages/admin/emojis.tsx:648
 msgid "Updated {totalUpdated} emojis"
 msgstr "Updated {totalUpdated} emojis"
 
@@ -5266,7 +5266,7 @@ msgstr "Updated {totalUpdated} emojis"
 msgid "Upload"
 msgstr "Upload"
 
-#: src/pages/admin/emojis.tsx:1436
+#: src/components/admin/emojis/ImportTab.tsx:52
 msgid "Upload a ZIP file containing emoji images. You can optionally include a meta.json file to specify emoji names, categories, and other metadata."
 msgstr "Upload a ZIP file containing emoji images. You can optionally include a meta.json file to specify emoji names, categories, and other metadata."
 
@@ -5282,7 +5282,7 @@ msgstr "Upload Banner"
 msgid "Upload files to see them here"
 msgstr "Upload files to see them here"
 
-#: src/pages/admin/settings.tsx:804
+#: src/components/admin/settings/AssetsSettingsSection.tsx:46
 msgid "Upload images for your instance branding. Files are automatically converted to WebP format."
 msgstr "Upload images for your instance branding. Files are automatically converted to WebP format."
 
@@ -5290,14 +5290,14 @@ msgstr "Upload images for your instance branding. Files are automatically conver
 msgid "Uploaded media files metadata"
 msgstr "Uploaded media files metadata"
 
-#: src/components/note/NoteComposer.tsx:1072
+#: src/components/note/NoteComposer.tsx:624
 msgid "Uploading files..."
 msgstr "Uploading files..."
 
-#: src/components/note/NoteComposer.tsx:1248
+#: src/components/admin/emojis/EmojiForm.tsx:134
+#: src/components/note/NoteComposer.tsx:775
 #: src/components/settings/ProfileImageSection.tsx:260
 #: src/components/settings/ProfileImageSection.tsx:332
-#: src/pages/admin/emojis.tsx:886
 msgid "Uploading..."
 msgstr "Uploading..."
 
@@ -5305,7 +5305,7 @@ msgstr "Uploading..."
 msgid "Use default"
 msgstr "Use default"
 
-#: src/pages/admin/settings.tsx:718
+#: src/components/admin/settings/ThemeSettingsSection.tsx:225
 msgid "Use different color"
 msgstr "Use different color"
 
@@ -5314,7 +5314,7 @@ msgstr "Use different color"
 msgid "Used"
 msgstr "Used"
 
-#: src/pages/admin/settings.tsx:814
+#: src/components/admin/settings/AssetsSettingsSection.tsx:55
 msgid "Used for push notifications and instance branding (max 2MB)"
 msgstr "Used for push notifications and instance branding (max 2MB)"
 
@@ -5415,7 +5415,7 @@ msgstr "Username must be at least 3 characters"
 msgid "Users"
 msgstr "Users"
 
-#: src/pages/admin/settings.tsx:684
+#: src/components/admin/settings/ThemeSettingsSection.tsx:191
 msgid "Users can still override this with their own preference"
 msgstr "Users can still override this with their own preference"
 
@@ -5444,7 +5444,7 @@ msgstr "Validation failed"
 msgid "Version"
 msgstr "Version"
 
-#: src/components/note/NoteCard.tsx:615
+#: src/components/note/NoteCard.tsx:622
 msgid "View"
 msgstr "View"
 
@@ -5460,11 +5460,11 @@ msgstr "View all notifications"
 msgid "View and restore deleted notes"
 msgstr "View and restore deleted notes"
 
-#: src/pages/admin/settings.tsx:1060
+#: src/components/admin/settings/LegalSettingsSection.tsx:156
 msgid "View Default Privacy Policy"
 msgstr "View Default Privacy Policy"
 
-#: src/pages/admin/settings.tsx:1052
+#: src/components/admin/settings/LegalSettingsSection.tsx:148
 msgid "View Default Terms"
 msgstr "View Default Terms"
 
@@ -5472,7 +5472,7 @@ msgstr "View Default Terms"
 msgid "View Documentation"
 msgstr "View Documentation"
 
-#: src/pages/admin/settings.tsx:1068
+#: src/components/admin/settings/LegalSettingsSection.tsx:164
 msgid "View Open Source Licenses"
 msgstr "View Open Source Licenses"
 
@@ -5726,7 +5726,7 @@ msgstr "You don't have permission to manage contact inquiries."
 msgid "You have already reported this"
 msgstr "You have already reported this"
 
-#: src/components/note/NoteComposer.tsx:719
+#: src/components/note/NoteComposerDraftBanner.tsx:42
 msgid "You have an unsaved draft"
 msgstr "You have an unsaved draft"
 
@@ -5840,6 +5840,6 @@ msgstr "Your storage is full. Delete some files to upload more."
 msgid "your@email.com"
 msgstr "your@email.com"
 
-#: src/pages/admin/emojis.tsx:1445
+#: src/components/admin/emojis/ImportTab.tsx:61
 msgid "ZIP Format"
 msgstr "ZIP Format"

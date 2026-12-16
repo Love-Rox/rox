@@ -6,6 +6,7 @@
 
 import { describe, test, expect, mock, beforeEach } from "bun:test";
 import { ReactionService } from "../../services/ReactionService";
+import { getTimelineStreamService, type TimelineEvent } from "../../services/TimelineStreamService";
 import type { IReactionRepository } from "../../interfaces/repositories/IReactionRepository";
 import type { INoteRepository } from "../../interfaces/repositories/INoteRepository";
 import type { IUserRepository } from "../../interfaces/repositories/IUserRepository";
@@ -321,5 +322,51 @@ describe("ReactionService", () => {
 
     expect(result).toEqual(counts);
     expect(mockReactionRepoWithCounts.countByNoteId).toHaveBeenCalledWith("note1");
+  });
+  test("scopes real-time reaction events on followers-only notes to viewers", async () => {
+    const followersNote: Note = { ...mockNote, visibility: "followers" };
+    mockNoteRepo.findById = mock(() => Promise.resolve(followersNote));
+    const reactionRepo = {
+      ...mockReactionRepo,
+      countByNoteIdWithEmojis: mock(() => Promise.resolve({ counts: { "👍": 1 }, emojis: {} })),
+    };
+    const followRepository = {
+      exists: mock((followerId: string, _followeeId: string) =>
+        Promise.resolve(followerId === "follower"),
+      ),
+    };
+
+    const stream = getTimelineStreamService();
+    const received: Record<string, TimelineEvent[]> = { local: [], follower: [], stranger: [] };
+    const unsubscribes = [
+      stream.subscribeLocal((e) => received.local!.push(e)),
+      stream.subscribeHome("follower", (e) => received.follower!.push(e)),
+      stream.subscribeHome("stranger", (e) => received.stranger!.push(e)),
+    ];
+
+    try {
+      const service = new ReactionService(
+        reactionRepo as unknown as IReactionRepository,
+        mockNoteRepo as INoteRepository,
+        mockUserRepo as IUserRepository,
+        mockDeliveryService as ActivityPubDeliveryService,
+        undefined,
+        undefined,
+        followRepository,
+      );
+
+      await service.create({ userId: "user1", noteId: "note1", reaction: "👍" });
+
+      // The stream push is fire-and-forget; wait for it to land
+      for (let i = 0; i < 50 && received.follower!.length === 0; i++) {
+        await new Promise((r) => setTimeout(r, 5));
+      }
+
+      expect(received.follower).toHaveLength(1);
+      expect(received.stranger).toEqual([]);
+      expect(received.local).toEqual([]);
+    } finally {
+      for (const unsubscribe of unsubscribes) unsubscribe();
+    }
   });
 });

@@ -231,14 +231,15 @@ export const resetColumnStateAtomFamily = atomFamily((columnId: string) =>
 );
 
 /**
- * Action atom family: Update a note in the column (e.g., reactions update)
+ * Action atom family: Transform every note in the column (e.g., realtime
+ * reaction updates that may target an embedded renote or reply)
  */
-export const updateColumnNoteAtomFamily = atomFamily((columnId: string) =>
-  atom(null, (get, set, { noteId, updates }: { noteId: string; updates: Partial<Note> }) => {
+export const mapColumnNotesAtomFamily = atomFamily((columnId: string) =>
+  atom(null, (get, set, mapper: (note: Note) => Note) => {
     const state = get(columnNotesStateAtomFamily(columnId));
     set(columnNotesStateAtomFamily(columnId), {
       ...state,
-      notes: state.notes.map((n) => (n.id === noteId ? { ...n, ...updates } : n)),
+      notes: state.notes.map(mapper),
     });
   }),
 );

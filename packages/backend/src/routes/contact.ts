@@ -55,7 +55,12 @@ app.post("/threads", optionalAuth(), rateLimit(RateLimitPresets.api), async (c) 
   const user = c.get("user");
   const contactRepository = c.get("contactRepository");
 
-  const body = await c.req.json();
+  const body = await c.req.json<{
+    subject?: string;
+    category: ContactCategory;
+    message?: string;
+    email?: string;
+  }>();
 
   // Validate required fields
   if (!body.subject || typeof body.subject !== "string" || body.subject.trim().length === 0) {
@@ -263,7 +268,7 @@ app.post(
       return c.json({ error: "This thread is closed" }, 400);
     }
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ message?: string }>();
 
     if (!body.message || typeof body.message !== "string" || body.message.trim().length === 0) {
       return c.json({ error: "Message is required" }, 400);
@@ -516,7 +521,7 @@ app.post(
       return c.json({ error: "Cannot reply to closed threads" }, 400);
     }
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ message?: string }>();
 
     if (!body.message || typeof body.message !== "string" || body.message.trim().length === 0) {
       return c.json({ error: "Message is required" }, 400);
@@ -577,7 +582,7 @@ app.patch(
       return c.json({ error: "Thread not found" }, 404);
     }
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ status?: "open" | "in_progress" | "resolved" | "closed" }>();
     const validStatuses = ["open", "in_progress", "resolved", "closed"] as const;
 
     if (!body.status || !validStatuses.includes(body.status)) {
@@ -615,7 +620,7 @@ app.patch(
       return c.json({ error: "Thread not found" }, 404);
     }
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ priority?: number }>();
 
     if (typeof body.priority !== "number" || body.priority < 0 || body.priority > 3) {
       return c.json({ error: "Priority must be a number between 0 and 3" }, 400);
@@ -651,7 +656,7 @@ app.patch(
       return c.json({ error: "Thread not found" }, 404);
     }
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ notes?: string }>();
 
     if (typeof body.notes !== "string") {
       return c.json({ error: "Notes must be a string" }, 400);

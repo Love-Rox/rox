@@ -26,6 +26,7 @@ import { notesApi } from "../../lib/api/notes";
 import { NoteComposer } from "./NoteComposer";
 import { NoteCardMenu } from "./NoteCardMenu";
 import { ReactionButton } from "./ReactionPicker";
+import { NoteReactionList } from "./NoteReactionList";
 import { UserDisplayName } from "../user/UserDisplayName";
 import { ReportDialog } from "../report/ReportDialog";
 import {
@@ -38,6 +39,8 @@ import { getProxiedImageUrl } from "../../lib/utils/imageProxy";
 import { tokenAtom, currentUserAtom } from "../../lib/atoms/auth";
 import { MfmRenderer } from "../mfm/MfmRenderer";
 import { addToastAtom } from "../../lib/atoms/toast";
+import { useEmbeddedNoteReactions } from "../../hooks/useEmbeddedNoteReactions";
+import { getReactionFetchPlan } from "../../lib/utils/noteReactions";
 
 /**
  * Props for the NoteCard component
@@ -68,13 +71,15 @@ function NoteCardComponent({
   note,
   onDelete: _onDelete,
   onNoteDeleted: _onNoteDeleted,
-  onReplyCreated: _onReplyCreated,
+  onReplyCreated,
   showDetailedTimestamp: _showDetailedTimestamp,
   isHighlighted = false,
 }: NoteCardProps) {
   const [showCw, setShowCw] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
   const [showReplyComposer, setShowReplyComposer] = useState(false);
+  // Displayed reply count: bumped locally after an inline reply, re-synced from note props
+  const [repliesCount, setRepliesCount] = useState(note.repliesCount || 0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showReportDialog, setShowReportDialog] = useState(false);
@@ -83,7 +88,7 @@ function NoteCardComponent({
   const token = useAtomValue(tokenAtom);
   const currentUser = useAtomValue(currentUserAtom);
   const addToast = useSetAtom(addToastAtom);
-  const [myReactions, setMyReactions] = useState<string[]>([]);
+  const [myReactions, setMyReactions] = useState<string[]>(note.myReactions ?? []);
   const [localReactions, setLocalReactions] = useState<Record<string, number>>(
     note.reactions || {},
   );
@@ -92,48 +97,90 @@ function NoteCardComponent({
   );
   const [remoteInstance, setRemoteInstance] = useState<PublicRemoteInstance | null>(null);
   const [remoteInstanceIconFailed, setRemoteInstanceIconFailed] = useState(false);
+  // Reactions on embedded notes (renoted/quoted note and reply preview)
+  const {
+    reactions: renoteReactions,
+    reactionEmojis: renoteReactionEmojis,
+    load: loadRenoteReactions,
+  } = useEmbeddedNoteReactions(note.renote);
+  const {
+    reactions: replyReactions,
+    reactionEmojis: replyReactionEmojis,
+    load: loadReplyReactions,
+  } = useEmbeddedNoteReactions(note.reply);
 
   // Refs for lazy loading with IntersectionObserver
   const cardRef = useRef<HTMLDivElement>(null);
   const hasLoadedReactionData = useRef(false);
   const hasLoadedInstanceInfo = useRef(false);
 
-  // Callback to load reaction data when card becomes visible
+  // Sync local reply count when the parent provides updated note data
+  useEffect(() => {
+    setRepliesCount(note.repliesCount || 0);
+  }, [note.repliesCount]);
+
+  // Whether the API already included reaction data for this note. Decided from
+  // the initial props only: a realtime update can add `reactions` later, but it
+  // carries counts only, not the viewer's own reactions. A missing
+  // `myReactions` (e.g., streamed new notes) means "not loaded yet".
+  const [hasIncludedReactions] = useState(() => note.reactions !== undefined);
+  const [hasIncludedMyReactions] = useState(() => note.myReactions !== undefined);
+  const includedMyReactions = note.myReactions;
+
+  // Callback to load reaction data when card becomes visible.
+  // Only fetches what the API did not include (see getReactionFetchPlan).
   const loadReactionData = useCallback(async () => {
     if (hasLoadedReactionData.current) return;
     hasLoadedReactionData.current = true;
 
+    const { fetchCounts, fetchMyReactions } = getReactionFetchPlan({
+      hasIncludedReactions,
+      hasIncludedMyReactions,
+      isRemoteNote: Boolean(note.user.host),
+      isSignedIn: Boolean(token),
+    });
+    if (!fetchCounts && !fetchMyReactions) return;
+
     try {
-      // Load user's own reactions first if logged in
-      let userReactions: string[] = [];
-      if (token) {
+      // Load user's own reactions first if logged in and not included
+      let userReactions: string[] = includedMyReactions ?? [];
+      if (fetchMyReactions && token) {
         const reactions = await getMyReactions(note.id, token);
         userReactions = reactions.map((r) => r.reaction);
         setMyReactions(userReactions);
       }
 
-      // Load custom emoji URLs
-      // For remote user notes, fetch reactions from remote server
-      const isRemoteNote = Boolean(note.user.host);
-      const reactionData = await getReactionCountsWithEmojis(note.id, isRemoteNote);
+      if (fetchCounts) {
+        // Load custom emoji URLs
+        // For remote user notes, fetch reactions from remote server
+        const isRemoteNote = Boolean(note.user.host);
+        const reactionData = await getReactionCountsWithEmojis(note.id, isRemoteNote);
 
-      if (Object.keys(reactionData.counts).length > 0) {
-        // Merge with user's own reactions to prevent count from jumping back
-        const merged = { ...reactionData.counts };
-        for (const reaction of userReactions) {
-          if (merged[reaction] === undefined || merged[reaction] < 1) {
-            merged[reaction] = Math.max(merged[reaction] || 0, 1);
+        if (Object.keys(reactionData.counts).length > 0) {
+          // Merge with user's own reactions to prevent count from jumping back
+          const merged = { ...reactionData.counts };
+          for (const reaction of userReactions) {
+            if (merged[reaction] === undefined || merged[reaction] < 1) {
+              merged[reaction] = Math.max(merged[reaction] || 0, 1);
+            }
           }
+          setLocalReactions(merged);
         }
-        setLocalReactions(merged);
-      }
-      if (Object.keys(reactionData.emojis).length > 0) {
-        setReactionEmojis(reactionData.emojis);
+        if (Object.keys(reactionData.emojis).length > 0) {
+          setReactionEmojis(reactionData.emojis);
+        }
       }
     } catch (error) {
       console.error("Failed to load reaction data:", error);
     }
-  }, [note.id, note.user.host, token]);
+  }, [
+    note.id,
+    note.user.host,
+    token,
+    hasIncludedReactions,
+    hasIncludedMyReactions,
+    includedMyReactions,
+  ]);
 
   // Callback to load remote instance info when card becomes visible
   const loadInstanceInfo = useCallback(async () => {
@@ -159,6 +206,12 @@ function NoteCardComponent({
     }
   }, [note.reactionEmojis]);
 
+  useEffect(() => {
+    if (note.myReactions) {
+      setMyReactions(note.myReactions);
+    }
+  }, [note.myReactions]);
+
   // Lazy load reaction data and instance info when card becomes visible
   useEffect(() => {
     const element = cardRef.current;
@@ -169,6 +222,8 @@ function NoteCardComponent({
         const entry = entries[0];
         if (entry?.isIntersecting) {
           loadReactionData();
+          loadRenoteReactions();
+          loadReplyReactions();
           loadInstanceInfo();
           observer.disconnect();
         }
@@ -178,7 +233,7 @@ function NoteCardComponent({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [loadReactionData, loadInstanceInfo]);
+  }, [loadReactionData, loadRenoteReactions, loadReplyReactions, loadInstanceInfo]);
 
   const handleReaction = async (reaction: string) => {
     if (isReacting || !token) return;
@@ -555,6 +610,15 @@ function NoteCardComponent({
                     <MfmRenderer text={note.renote.text} />
                   </div>
                 )}
+                {Object.keys(renoteReactions).length > 0 && (
+                  <div className="mt-2">
+                    <NoteReactionList
+                      reactions={renoteReactions}
+                      reactionEmojis={renoteReactionEmojis}
+                      compact
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -607,6 +671,15 @@ function NoteCardComponent({
                           <MfmRenderer text={note.reply.text} plain />
                         </div>
                       )}
+                      {Object.keys(replyReactions).length > 0 && (
+                        <div className="mt-2">
+                          <NoteReactionList
+                            reactions={replyReactions}
+                            reactionEmojis={replyReactionEmojis}
+                            compact
+                          />
+                        </div>
+                      )}
                     </div>
                     <SpaLink
                       to={`/notes/${note.reply.id}`}
@@ -632,11 +705,11 @@ function NoteCardComponent({
             size="sm"
             onPress={() => setShowReplyComposer(!showReplyComposer)}
             className="text-gray-600 dark:text-gray-400 hover:text-primary-600 min-w-15 flex items-center gap-1"
-            aria-label={`Reply to post. ${note.repliesCount || 0} ${note.repliesCount === 1 ? "reply" : "replies"}`}
+            aria-label={`Reply to post. ${repliesCount} ${repliesCount === 1 ? "reply" : "replies"}`}
             aria-expanded={showReplyComposer}
           >
             <MessageCircle className="w-4 h-4" />
-            <span>{note.repliesCount || 0}</span>
+            <span>{repliesCount}</span>
           </Button>
           <Button
             variant="ghost"
@@ -650,64 +723,14 @@ function NoteCardComponent({
           </Button>
           {/* Reaction button - always shown, allows adding new reactions */}
           <ReactionButton onReactionSelect={handleReaction} isDisabled={isReacting} />
-          {localReactions && Object.keys(localReactions).length > 0 && (
-            <div
-              className="flex items-center gap-1.5 flex-wrap text-sm text-gray-600 dark:text-gray-400"
-              role="group"
-              aria-label="Reactions"
-            >
-              {Object.entries(localReactions).map(([emoji, count]) => {
-                // Check if this is a custom emoji (format: :emoji_name:)
-                const isCustomEmoji = emoji.startsWith(":") && emoji.endsWith(":");
-                const customEmojiUrl = reactionEmojis[emoji];
-                const isRemoteNote = Boolean(note.user.host);
-
-                // For remote notes, use div (display-only); for local notes, use button (interactive)
-                const ReactionElement = isRemoteNote ? "div" : "button";
-
-                return (
-                  <ReactionElement
-                    key={emoji}
-                    onClick={isRemoteNote ? undefined : () => handleReaction(emoji)}
-                    disabled={isRemoteNote ? undefined : isReacting}
-                    className={`
-                      flex items-center gap-1.5 px-2.5 py-1 rounded-full
-                      transition-all
-                      ${
-                        isRemoteNote
-                          ? "bg-gray-50 dark:bg-gray-800 border border-dashed border-gray-300 dark:border-gray-500 cursor-default opacity-80"
-                          : myReactions.includes(emoji)
-                            ? "border border-solid bg-primary-100 dark:bg-primary-900/30 border-primary-400 dark:border-primary-600 cursor-pointer"
-                            : "border border-solid bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 cursor-pointer"
-                      }
-                    `}
-                    aria-label={
-                      isRemoteNote
-                        ? `${emoji} reaction. ${count} ${count === 1 ? "reaction" : "reactions"}`
-                        : `${myReactions.includes(emoji) ? "Remove" : "Add"} ${emoji} reaction. ${count} ${count === 1 ? "reaction" : "reactions"}`
-                    }
-                    aria-pressed={isRemoteNote ? undefined : myReactions.includes(emoji)}
-                  >
-                    {isCustomEmoji && customEmojiUrl ? (
-                      <img
-                        src={getProxiedImageUrl(customEmojiUrl) || ""}
-                        alt={emoji}
-                        className="h-6 max-w-16 object-contain"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="text-2xl leading-none" aria-hidden="true">
-                        {emoji}
-                      </span>
-                    )}
-                    <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                      {count}
-                    </span>
-                  </ReactionElement>
-                );
-              })}
-            </div>
-          )}
+          <NoteReactionList
+            reactions={localReactions}
+            reactionEmojis={reactionEmojis}
+            isRemoteNote={Boolean(note.user.host)}
+            myReactions={myReactions}
+            isReacting={isReacting}
+            onReact={handleReaction}
+          />
           {/* More menu with share/delete/report options */}
           <NoteCardMenu
             noteId={note.id}
@@ -730,7 +753,8 @@ function NoteCardComponent({
               replyTo={`@${note.user.username}`}
               onNoteCreated={() => {
                 setShowReplyComposer(false);
-                // TODO: Refresh note to show new reply count
+                setRepliesCount((prev) => prev + 1);
+                void onReplyCreated?.();
               }}
             />
           </div>

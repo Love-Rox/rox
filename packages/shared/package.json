@@ -1,6 +1,6 @@
 {
   "name": "shared",
-  "version": "1.10.2",
+  "version": "1.11.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "vite-plus": "^1.1.0"
+    "vite-plus": "^1.11.0"
   },
   "devDependencies": {
-    "bun-types": "^1.4.3",
+    "bun-types": "^1.4.5",
     "typescript": "7.0.2"
   }
 }

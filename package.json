@@ -1,14 +1,14 @@
 {
   "name": "rox",
-  "version": "2026.10.2",
+  "version": "2026.12.0",
   "license": "AGPL-3.0-only",
   "devDependencies": {
-    "@playwright/test": "^1.64.0",
-    "@types/bun": "^1.4.3",
-    "bun-types": "^1.4.3",
-    "playwright": "^1.64.0",
+    "@playwright/test": "^1.66.0",
+    "@types/bun": "^1.4.5",
+    "bun-types": "^1.4.5",
+    "playwright": "^1.66.0",
     "typescript": "7.0.2",
-    "vite-plus": "^1.1.0"
+    "vite-plus": "^1.11.0"
   },
   "description": "Lightweight ActivityPub server & client with Misskey API compatibility",
   "engines": {
@@ -53,6 +53,6 @@
     "packages/*"
   ],
   "dependencies": {
-    "waku": "^1.0.0-rc.3"
+    "waku": "^1.0.0-rc.7"
   }
 }

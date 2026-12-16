@@ -108,7 +108,7 @@ notifications.post(
 
     const notificationService = new NotificationService(notificationRepository, userRepository);
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ notificationId?: string }>();
 
     if (!body.notificationId) {
       return c.json({ error: "notificationId is required" }, 400);
@@ -180,7 +180,7 @@ notifications.post(
 
     const notificationService = new NotificationService(notificationRepository, userRepository);
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ untilId?: string }>();
 
     if (!body.untilId) {
       return c.json({ error: "untilId is required" }, 400);
@@ -217,7 +217,7 @@ notifications.post(
 
     const notificationService = new NotificationService(notificationRepository, userRepository);
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ notificationId?: string }>();
 
     if (!body.notificationId) {
       return c.json({ error: "notificationId is required" }, 400);

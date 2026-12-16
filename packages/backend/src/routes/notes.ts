@@ -12,6 +12,7 @@ import { streamSSE } from "hono/streaming";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { userRateLimit, RateLimitPresets } from "../middleware/rateLimit.js";
 import { NoteService } from "../services/NoteService.js";
+import type { Visibility } from "shared";
 import { getTimelineStreamService } from "../services/TimelineStreamService.js";
 
 const notes = new Hono();
@@ -33,6 +34,7 @@ function createNoteService(c: Context, includeNotification = false): NoteService
   const deliveryService = c.get("activityPubDeliveryService");
   const cacheService = c.get("cacheService");
   const eventBus = c.get("eventBus");
+  const reactionRepository = c.get("reactionRepository");
 
   if (includeNotification) {
     const notificationService = c.get("notificationService");
@@ -47,6 +49,7 @@ function createNoteService(c: Context, includeNotification = false): NoteService
       notificationService,
       listRepository,
       eventBus,
+      reactionRepository,
     );
   }
 
@@ -60,6 +63,7 @@ function createNoteService(c: Context, includeNotification = false): NoteService
     undefined, // notificationService
     undefined, // listRepository
     eventBus,
+    reactionRepository,
   );
 }
 
@@ -86,7 +90,16 @@ notes.post(
   async (c: Context) => {
     const user = c.get("user")!;
     const noteService = createNoteService(c, true);
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      text?: string | null;
+      cw?: string | null;
+      visibility?: Visibility | "direct";
+      localOnly?: boolean;
+      replyId?: string | null;
+      renoteId?: string | null;
+      fileIds?: string[];
+      visibleUserIds?: string[];
+    }>();
 
     try {
       // Map "direct" to "specified" for Misskey compatibility
@@ -128,7 +141,7 @@ notes.post(
 notes.post("/show", optionalAuth(), async (c: Context) => {
   const user = c.get("user");
   const noteService = createNoteService(c);
-  const body = await c.req.json();
+  const body = await c.req.json<{ noteId?: string }>();
   const noteId = body.noteId;
 
   if (!noteId) {
@@ -157,7 +170,7 @@ notes.post("/show", optionalAuth(), async (c: Context) => {
 notes.post("/delete", requireAuth(), userRateLimit(RateLimitPresets.write), async (c: Context) => {
   const user = c.get("user")!;
   const noteService = createNoteService(c);
-  const body = await c.req.json();
+  const body = await c.req.json<{ noteId?: string }>();
 
   if (!body.noteId) {
     return c.json({ error: "noteId is required" }, 400);
@@ -186,6 +199,7 @@ notes.post("/delete", requireAuth(), userRateLimit(RateLimitPresets.write), asyn
  * @returns {Note[]} List of notes
  */
 notes.get("/local-timeline", optionalAuth(), async (c: Context) => {
+  const user = c.get("user");
   const noteService = createNoteService(c);
   const limit = c.req.query("limit") ? Number.parseInt(c.req.query("limit")!, 10) : undefined;
   const sinceId = c.req.query("sinceId");
@@ -195,6 +209,7 @@ notes.get("/local-timeline", optionalAuth(), async (c: Context) => {
     limit,
     sinceId,
     untilId,
+    viewerId: user?.id ?? null,
   });
 
   return c.json(timeline);
@@ -272,6 +287,7 @@ notes.get("/social-timeline", optionalAuth(), async (c: Context) => {
  * @returns {Note[]} List of notes
  */
 notes.get("/global-timeline", optionalAuth(), async (c: Context) => {
+  const user = c.get("user");
   const noteService = createNoteService(c);
   const limit = c.req.query("limit") ? Number.parseInt(c.req.query("limit")!, 10) : undefined;
   const sinceId = c.req.query("sinceId");
@@ -281,6 +297,7 @@ notes.get("/global-timeline", optionalAuth(), async (c: Context) => {
     limit,
     sinceId,
     untilId,
+    viewerId: user?.id ?? null,
   });
 
   return c.json(timeline);
