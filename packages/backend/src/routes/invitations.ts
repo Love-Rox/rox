@@ -9,20 +9,9 @@
 
 import { Hono } from "hono";
 import { requirePermission, requireAuth } from "../middleware/auth.js";
+import { generateInvitationCode } from "../utils/invitationCode.js";
 
 const app = new Hono();
-
-/**
- * Generate a random invitation code
- */
-const generateInvitationCode = (): string => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Avoid confusing characters
-  let code = "";
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-};
 
 /**
  * Get My Invitations
