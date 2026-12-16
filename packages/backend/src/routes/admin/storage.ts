@@ -241,7 +241,7 @@ app.patch("/storage/users/:userId/quota", async (c) => {
     return errorResponse(c, "Cannot modify remote user storage quota");
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ quotaMB?: number }>();
   if (typeof body.quotaMB !== "number") {
     return errorResponse(c, "quotaMB must be a number");
   }

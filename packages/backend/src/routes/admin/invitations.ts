@@ -47,6 +47,8 @@ app.get("/invitations", async (c) => {
   return c.json({ codes, total, unused });
 });
 
+type CreateInvitationBody = { code?: string; expiresAt?: string; maxUses?: number };
+
 /**
  * Create Invitation Code
  *
@@ -67,7 +69,7 @@ app.post("/invitations", async (c) => {
   const invitationCodeRepository = c.get("invitationCodeRepository");
   const admin = c.get("user");
 
-  const body = await c.req.json().catch(() => ({}));
+  const body = await c.req.json<CreateInvitationBody>().catch((): CreateInvitationBody => ({}));
 
   const code = body.code?.toUpperCase() || generateInvitationCode();
 

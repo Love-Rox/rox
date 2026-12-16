@@ -8,7 +8,7 @@
  */
 
 import { Hono } from "hono";
-import { createBunWebSocket } from "hono/bun";
+import { createBunWebSocket } from "@hono/bun";
 import type { ServerWebSocket } from "bun";
 import { AuthService } from "../services/AuthService.js";
 import { getTimelineStreamService } from "../services/TimelineStreamService.js";

@@ -71,7 +71,7 @@ reactions.post(
       c.get("followRepository"),
     );
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ noteId?: string; reaction?: string }>();
 
     if (!body.noteId) {
       return c.json({ error: "noteId is required" }, 400);
@@ -134,7 +134,7 @@ reactions.post(
       c.get("followRepository"),
     );
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ noteId?: string; reaction?: string }>();
 
     if (!body.noteId) {
       return c.json({ error: "noteId is required" }, 400);

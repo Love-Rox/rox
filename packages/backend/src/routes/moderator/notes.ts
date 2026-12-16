@@ -37,7 +37,7 @@ app.delete("/notes/:id", async (c) => {
   const moderator = c.get("user");
   const id = c.req.param("id");
 
-  const body = await c.req.json().catch(() => ({}));
+  const body: { reason?: string } = await c.req.json<{ reason?: string }>().catch(() => ({}));
   const reason = body.reason as string | undefined;
 
   const note = await noteRepository.findById(id);
@@ -95,7 +95,7 @@ app.post("/notes/:id/restore", async (c) => {
   const moderator = c.get("user");
   const id = c.req.param("id");
 
-  const body = await c.req.json().catch(() => ({}));
+  const body: { reason?: string } = await c.req.json<{ reason?: string }>().catch(() => ({}));
   const reason = body.reason as string | undefined;
 
   const note = await noteRepository.findById(id);

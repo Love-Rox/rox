@@ -97,7 +97,7 @@ app.post("/reports/:id/resolve", async (c) => {
   const moderator = c.get("user");
   const id = c.req.param("id");
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ status: "resolved" | "rejected"; resolution?: string }>();
 
   if (!["resolved", "rejected"].includes(body.status)) {
     return errorResponse(c, 'status must be "resolved" or "rejected"');

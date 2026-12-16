@@ -8,6 +8,11 @@
  */
 
 import { Hono } from "hono";
+import type {
+  InstanceMetadata,
+  RegistrationSettings,
+  ThemeSettings,
+} from "../../services/InstanceSettingsService.js";
 
 const app = new Hono();
 
@@ -56,7 +61,7 @@ app.patch("/settings/registration", async (c) => {
   const instanceSettingsService = c.get("instanceSettingsService");
   const admin = c.get("user");
 
-  const body = await c.req.json();
+  const body = await c.req.json<Partial<RegistrationSettings>>();
 
   await instanceSettingsService.updateRegistrationSettings(
     {
@@ -89,7 +94,7 @@ app.patch("/settings/instance", async (c) => {
   const instanceSettingsService = c.get("instanceSettingsService");
   const admin = c.get("user");
 
-  const body = await c.req.json();
+  const body = await c.req.json<Partial<InstanceMetadata>>();
 
   await instanceSettingsService.updateInstanceMetadata(
     {
@@ -129,7 +134,7 @@ app.patch("/settings/theme", async (c) => {
   const instanceSettingsService = c.get("instanceSettingsService");
   const admin = c.get("user");
 
-  const body = await c.req.json();
+  const body = await c.req.json<Partial<ThemeSettings>>();
 
   // Validate primaryColor is a valid hex color
   if (body.primaryColor !== undefined) {

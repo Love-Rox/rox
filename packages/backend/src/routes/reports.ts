@@ -49,7 +49,12 @@ app.post("/", requireAuth(), rateLimit(RateLimitPresets.api), async (c) => {
   const userRepository = c.get("userRepository");
   const noteRepository = c.get("noteRepository");
 
-  const body = await c.req.json();
+  const body = await c.req.json<{
+    targetUserId?: string;
+    targetNoteId?: string;
+    reason?: (typeof VALID_REASONS)[number];
+    comment?: string;
+  }>();
 
   // Validate reason
   if (!body.reason || !VALID_REASONS.includes(body.reason)) {

@@ -12,6 +12,7 @@ import { streamSSE } from "hono/streaming";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { userRateLimit, RateLimitPresets } from "../middleware/rateLimit.js";
 import { NoteService } from "../services/NoteService.js";
+import type { Visibility } from "shared";
 import { getTimelineStreamService } from "../services/TimelineStreamService.js";
 
 const notes = new Hono();
@@ -89,7 +90,16 @@ notes.post(
   async (c: Context) => {
     const user = c.get("user")!;
     const noteService = createNoteService(c, true);
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      text?: string | null;
+      cw?: string | null;
+      visibility?: Visibility | "direct";
+      localOnly?: boolean;
+      replyId?: string | null;
+      renoteId?: string | null;
+      fileIds?: string[];
+      visibleUserIds?: string[];
+    }>();
 
     try {
       // Map "direct" to "specified" for Misskey compatibility
@@ -131,7 +141,7 @@ notes.post(
 notes.post("/show", optionalAuth(), async (c: Context) => {
   const user = c.get("user");
   const noteService = createNoteService(c);
-  const body = await c.req.json();
+  const body = await c.req.json<{ noteId?: string }>();
   const noteId = body.noteId;
 
   if (!noteId) {
@@ -160,7 +170,7 @@ notes.post("/show", optionalAuth(), async (c: Context) => {
 notes.post("/delete", requireAuth(), userRateLimit(RateLimitPresets.write), async (c: Context) => {
   const user = c.get("user")!;
   const noteService = createNoteService(c);
-  const body = await c.req.json();
+  const body = await c.req.json<{ noteId?: string }>();
 
   if (!body.noteId) {
     return c.json({ error: "noteId is required" }, 400);

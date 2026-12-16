@@ -9,6 +9,7 @@
 
 import { Hono } from "hono";
 import { parsePagination, errorResponse } from "../../lib/routeUtils.js";
+import type { UpdateRoleInput } from "../../interfaces/repositories/IRoleRepository.js";
 
 const app = new Hono();
 
@@ -72,7 +73,7 @@ app.get("/roles/:id", async (c) => {
 app.post("/roles", async (c) => {
   const roleRepository = c.get("roleRepository");
 
-  const body = await c.req.json();
+  const body = await c.req.json<UpdateRoleInput>();
 
   if (!body.name || typeof body.name !== "string") {
     return errorResponse(c, "name is required");
@@ -114,7 +115,7 @@ app.patch("/roles/:id", async (c) => {
     return errorResponse(c, "Role not found", 404);
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<UpdateRoleInput>();
 
   // Check name uniqueness if changing name
   if (body.name && body.name !== role.name) {
@@ -188,7 +189,7 @@ app.post("/roles/:roleId/assign", async (c) => {
     return errorResponse(c, "Role not found", 404);
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ userId?: string; expiresAt?: string }>();
   if (!body.userId) {
     return errorResponse(c, "userId is required");
   }
@@ -222,7 +223,7 @@ app.post("/roles/:roleId/unassign", async (c) => {
     return errorResponse(c, "Role not found", 404);
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ userId?: string }>();
   if (!body.userId) {
     return errorResponse(c, "userId is required");
   }

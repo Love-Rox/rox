@@ -64,7 +64,11 @@ push.post("/subscribe", requireAuth(), async (c: Context) => {
   }
 
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      endpoint?: string;
+      keys?: { p256dh?: string; auth?: string };
+      language?: string;
+    }>();
 
     // Validate subscription data
     if (!body.endpoint || !body.keys?.p256dh || !body.keys?.auth) {
@@ -113,7 +117,7 @@ push.post("/unsubscribe", requireAuth(), async (c: Context) => {
   const { webPushService } = container;
 
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<{ endpoint?: string }>();
 
     if (!body.endpoint) {
       return c.json({ error: "Endpoint is required" }, 400);

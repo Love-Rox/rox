@@ -45,7 +45,7 @@ following.post(
       eventBus,
     );
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ userId?: string }>();
 
     if (!body.userId) {
       return c.json({ error: "userId is required" }, 400);
@@ -89,7 +89,7 @@ following.post(
       eventBus,
     );
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ userId?: string }>();
 
     if (!body.userId) {
       return c.json({ error: "userId is required" }, 400);

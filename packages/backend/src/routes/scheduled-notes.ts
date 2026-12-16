@@ -11,6 +11,7 @@ import type { Context } from "hono";
 import { requireAuth } from "../middleware/auth.js";
 import { userRateLimit, RateLimitPresets } from "../middleware/rateLimit.js";
 import { ScheduledNoteService } from "../services/ScheduledNoteService.js";
+import type { Visibility } from "shared";
 
 const scheduledNotes = new Hono();
 
@@ -51,6 +52,20 @@ function parseScheduledDate(dateStr: string | undefined): Date | null {
 }
 
 /**
+ * Note content fields accepted by the create and update request bodies.
+ * `"direct"` is accepted for Misskey compatibility and mapped to `"specified"`.
+ */
+type ScheduledNoteBody = {
+  text?: string | null;
+  cw?: string | null;
+  visibility?: Visibility | "direct";
+  localOnly?: boolean;
+  replyId?: string | null;
+  renoteId?: string | null;
+  fileIds?: string[];
+};
+
+/**
  * POST /api/scheduled-notes/create
  *
  * Create a new scheduled note
@@ -72,7 +87,7 @@ scheduledNotes.post(
   userRateLimit(RateLimitPresets.write),
   async (c: Context) => {
     const user = c.get("user")!;
-    const body = await c.req.json();
+    const body = await c.req.json<ScheduledNoteBody & { scheduledAt?: string }>();
 
     if (!body.scheduledAt) {
       return c.json({ error: "scheduledAt is required" }, 400);
@@ -193,7 +208,7 @@ scheduledNotes.post(
   userRateLimit(RateLimitPresets.write),
   async (c: Context) => {
     const user = c.get("user")!;
-    const body = await c.req.json();
+    const body = await c.req.json<ScheduledNoteBody & { id?: string; scheduledAt?: string }>();
 
     if (!body.id) {
       return c.json({ error: "id is required" }, 400);
@@ -245,7 +260,7 @@ scheduledNotes.post(
   userRateLimit(RateLimitPresets.write),
   async (c: Context) => {
     const user = c.get("user")!;
-    const body = await c.req.json();
+    const body = await c.req.json<{ id?: string }>();
 
     if (!body.id) {
       return c.json({ error: "id is required" }, 400);
@@ -277,7 +292,7 @@ scheduledNotes.post(
   userRateLimit(RateLimitPresets.write),
   async (c: Context) => {
     const user = c.get("user")!;
-    const body = await c.req.json();
+    const body = await c.req.json<{ id?: string }>();
 
     if (!body.id) {
       return c.json({ error: "id is required" }, 400);

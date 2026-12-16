@@ -360,6 +360,23 @@ app.get("/:id", async (c) => {
   return c.json(publicUser);
 });
 
+type UpdateProfileBody = {
+  name?: string;
+  description?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  customCss?: string;
+  uiSettings?: {
+    fontSize?: "small" | "medium" | "large" | "xlarge";
+    lineHeight?: "compact" | "normal" | "relaxed";
+    contentWidth?: "narrow" | "normal" | "wide";
+    theme?: "light" | "dark" | "system";
+    appCustomCss?: string;
+    disabledPushNotificationTypes?: string[];
+    deckEnabled?: boolean;
+  };
+};
+
 /**
  * Update User Information
  *
@@ -403,7 +420,7 @@ app.patch("/@me", requireAuth(), async (c) => {
     return c.json({ error: "Unauthorized" }, 401);
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<UpdateProfileBody>();
   const userRepository = c.get("userRepository");
   const deliveryService = c.get("activityPubDeliveryService");
   const cacheService = c.get("cacheService");

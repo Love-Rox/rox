@@ -81,7 +81,7 @@ app.post("/instance-blocks", async (c) => {
   const instanceBlockRepository = c.get("instanceBlockRepository");
   const admin = c.get("user");
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ host?: string; reason?: string }>();
 
   if (!body.host || typeof body.host !== "string") {
     return errorResponse(c, "host is required");

@@ -64,6 +64,12 @@ app.get("/status", async (c) => {
   });
 });
 
+type CompleteOnboardingBody = {
+  admin?: { username?: string; email?: string; password?: string; name?: string };
+  instance?: { name?: string; description?: string; maintainerEmail?: string };
+  registration?: { enabled?: boolean; inviteOnly?: boolean; approvalRequired?: boolean };
+};
+
 /**
  * Complete Onboarding
  *
@@ -93,7 +99,7 @@ app.get("/status", async (c) => {
  */
 app.post("/complete", requireOnboardingMode, async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<CompleteOnboardingBody>();
     const { admin, instance, registration } = body;
 
     // Validate required fields

@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1191.0",
+    "@hono/bun": "^1.0.2",
     "@hono/zod-validator": "^0.9.1",
     "@sentry/bun": "^11.27.0",
     "@sentry/core": "11.27.0",
@@ -29,7 +30,7 @@
     "bullmq": "^6.7.15",
     "drizzle-orm": "^0.45.4",
     "eventsource": "^5.1.7",
-    "hono": "^4.13.27",
+    "hono": "^5.0.3",
     "ioredis": "^6.2.0",
     "jszip": "^3.10.2",
     "mysql2": "^3.27.0",
