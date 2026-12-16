@@ -7,7 +7,9 @@ import { ContactThreadPageClient } from "../../components/pages/ContactThreadPag
  * Renders the client component with dynamic routing configuration.
  * This page displays a contact thread in a chat-style interface.
  */
-export default function ContactThreadPage({ threadId }: PageProps<"/contact/[threadId]">) {
+export default function ContactThreadPage({
+  params: { threadId },
+}: PageProps<"/contact/[threadId]">) {
   if (!threadId) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-2xl">

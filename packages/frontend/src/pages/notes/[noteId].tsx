@@ -8,7 +8,7 @@ import { getInstanceOgpMeta } from "../../lib/api/instanceOgp";
  * Note detail page (Server Component)
  * Renders the client component with dynamic routing configuration and OGP meta tags
  */
-export default async function NoteDetailPage({ noteId }: PageProps<"/notes/[noteId]">) {
+export default async function NoteDetailPage({ params: { noteId } }: PageProps<"/notes/[noteId]">) {
   if (!noteId) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-2xl">
