@@ -182,7 +182,11 @@ drive.post(
 
     const fileService = new FileService(driveFileRepository, fileStorage);
 
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      fileId?: string;
+      isSensitive?: boolean;
+      comment?: string | null;
+    }>();
     const { fileId, isSensitive, comment } = body;
 
     if (!fileId) {
@@ -226,7 +230,7 @@ drive.post(
 
     const fileService = new FileService(driveFileRepository, fileStorage);
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ fileId?: string }>();
     const { fileId } = body;
 
     if (!fileId) {
@@ -365,7 +369,7 @@ drive.post(
     const user = c.get("user")!;
     const driveFolderRepository = c.get("driveFolderRepository");
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ name?: string; parentId?: string }>();
     const { name, parentId } = body;
 
     if (!name || typeof name !== "string" || name.trim().length === 0) {
@@ -492,7 +496,7 @@ drive.post(
     const user = c.get("user")!;
     const driveFolderRepository = c.get("driveFolderRepository");
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ folderId?: string; name?: string; parentId?: string | null }>();
     const { folderId, name, parentId } = body;
 
     if (!folderId) {
@@ -575,7 +579,7 @@ drive.post(
     const user = c.get("user")!;
     const driveFolderRepository = c.get("driveFolderRepository");
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ folderId?: string }>();
     const { folderId } = body;
 
     if (!folderId) {
@@ -651,7 +655,7 @@ drive.post(
     const driveFileRepository = c.get("driveFileRepository");
     const driveFolderRepository = c.get("driveFolderRepository");
 
-    const body = await c.req.json();
+    const body = await c.req.json<{ fileId?: string; folderId?: string | null }>();
     const { fileId, folderId } = body;
 
     if (!fileId) {

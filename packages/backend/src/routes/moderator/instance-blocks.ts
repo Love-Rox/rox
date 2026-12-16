@@ -82,7 +82,7 @@ app.post("/instance-blocks", async (c) => {
   const moderationAuditLogRepository = c.get("moderationAuditLogRepository");
   const moderator = c.get("user");
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ host?: string; reason?: string }>();
 
   if (!body.host || typeof body.host !== "string") {
     return errorResponse(c, "host is required");
@@ -135,7 +135,7 @@ app.delete("/instance-blocks/:host", async (c) => {
   const moderator = c.get("user");
   const host = c.req.param("host");
 
-  const body = await c.req.json().catch(() => ({}));
+  const body = await c.req.json<{ reason?: string }>().catch((): { reason?: string } => ({}));
   const reason = body.reason as string | undefined;
 
   // Get block details before deletion for audit log

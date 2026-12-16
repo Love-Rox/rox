@@ -70,6 +70,8 @@ app.get("/permissions", requireAuth(), async (c) => {
   });
 });
 
+type CreateInvitationBody = { expiresAt?: string; maxUses?: number };
+
 /**
  * Create Invitation Code
  *
@@ -119,7 +121,7 @@ app.post("/", requirePermission("canInvite"), async (c) => {
     }
   }
 
-  const body = await c.req.json().catch(() => ({}));
+  const body = await c.req.json<CreateInvitationBody>().catch((): CreateInvitationBody => ({}));
   const code = generateInvitationCode();
 
   // Check if code already exists (very unlikely but possible)

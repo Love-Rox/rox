@@ -88,7 +88,13 @@ app.get("/register/settings", async (c) => {
  * - 409: Username or email already exists
  */
 app.post("/register", rateLimit(RateLimitPresets.register), async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<{
+    username?: string;
+    email?: string;
+    password?: string;
+    name?: string;
+    invitationCode?: string;
+  }>();
 
   // Check if registration is enabled
   const registrationEnabled = await checkIsRegistrationEnabled(c);
@@ -211,7 +217,7 @@ app.post("/register", rateLimit(RateLimitPresets.register), async (c) => {
  * - 403: Account is suspended
  */
 app.post("/session", rateLimit(RateLimitPresets.login), async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<{ username?: string; password?: string }>();
 
   // バリデーション
   if (!body.username || typeof body.username !== "string") {
@@ -404,7 +410,10 @@ app.post("/passkey/register/finish", requireAuth(), async (c) => {
   }
 
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      credential?: Parameters<PasskeyService["verifyRegistration"]>[1];
+      name?: string;
+    }>();
 
     if (!body.credential) {
       return c.json({ error: "Credential is required" }, 400);
@@ -442,7 +451,7 @@ app.post("/passkey/register/finish", requireAuth(), async (c) => {
  */
 app.post("/passkey/authenticate/begin", rateLimit(RateLimitPresets.login), async (c) => {
   try {
-    const body = await c.req.json().catch(() => ({}));
+    const body = await c.req.json<{ username?: string }>().catch((): { username?: string } => ({}));
 
     const passkeyService = getPasskeyService(c);
     const options = await passkeyService.generateAuthenticationOptions(body.username);
@@ -469,7 +478,9 @@ app.post("/passkey/authenticate/begin", rateLimit(RateLimitPresets.login), async
  */
 app.post("/passkey/authenticate/finish", rateLimit(RateLimitPresets.login), async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      credential?: Parameters<PasskeyService["verifyAuthentication"]>[0];
+    }>();
 
     if (!body.credential) {
       return c.json({ error: "Credential is required" }, 400);
@@ -580,7 +591,7 @@ app.patch("/passkey/:id", requireAuth(), async (c) => {
   }
 
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<{ name?: string }>();
 
     if (!body.name || typeof body.name !== "string") {
       return c.json({ error: "Name is required" }, 400);

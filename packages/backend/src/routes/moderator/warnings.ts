@@ -53,7 +53,7 @@ app.post("/users/:id/warn", async (c) => {
     return errorResponse(c, "Cannot warn an admin user");
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ reason?: string; expiresAt?: string }>();
 
   if (!body.reason || typeof body.reason !== "string" || body.reason.trim().length === 0) {
     return errorResponse(c, "reason is required");

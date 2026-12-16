@@ -182,7 +182,7 @@ app.post("/users/:id/admin", async (c) => {
     return errorResponse(c, "Cannot modify remote user admin status");
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ isAdmin?: boolean }>();
   if (typeof body.isAdmin !== "boolean") {
     return errorResponse(c, "isAdmin must be a boolean");
   }
@@ -226,7 +226,7 @@ app.post("/users/:id/suspend", async (c) => {
     return errorResponse(c, "Cannot suspend an admin user. Remove admin status first.");
   }
 
-  const body = await c.req.json();
+  const body = await c.req.json<{ isSuspended?: boolean }>();
   if (typeof body.isSuspended !== "boolean") {
     return errorResponse(c, "isSuspended must be a boolean");
   }

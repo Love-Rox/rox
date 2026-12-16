@@ -56,7 +56,7 @@ app.post("/users/:id/suspend", async (c) => {
     return errorResponse(c, "User is already suspended");
   }
 
-  const body = await c.req.json().catch(() => ({}));
+  const body: { reason?: string } = await c.req.json<{ reason?: string }>().catch(() => ({}));
   const reason = body.reason as string | undefined;
 
   const updatedUser = await userRepository.update(userId, { isSuspended: true });
@@ -107,7 +107,7 @@ app.post("/users/:id/unsuspend", async (c) => {
     return errorResponse(c, "User is not suspended");
   }
 
-  const body = await c.req.json().catch(() => ({}));
+  const body: { reason?: string } = await c.req.json<{ reason?: string }>().catch(() => ({}));
   const reason = body.reason as string | undefined;
 
   const updatedUser = await userRepository.update(userId, { isSuspended: false });
