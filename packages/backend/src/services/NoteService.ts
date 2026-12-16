@@ -1305,7 +1305,7 @@ export class NoteService {
     // Attach reaction counts to the note and its embedded reply/renote.
     // Stream channels are shared, so no per-viewer data (myReactions) is added.
     const [withReactions] = await this.attachReactions([noteWithUser as unknown as Note], null);
-    const streamNote = (withReactions ?? noteWithUser) as Record<string, unknown>;
+    const streamNote = withReactions ?? noteWithUser;
 
     // Push to local timeline (all local public notes)
     streamService.pushToLocalTimeline(streamNote);
