@@ -9,24 +9,13 @@
 
 import { Hono } from "hono";
 import { parsePagination, errorResponse } from "../../lib/routeUtils.js";
+import { generateInvitationCode } from "../../utils/invitationCode.js";
 
 const app = new Hono();
 
 // ============================================================================
 // Invitation Code Management Endpoints
 // ============================================================================
-
-/**
- * Generate a random invitation code
- */
-const generateInvitationCode = (): string => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Avoid confusing characters
-  let code = "";
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-};
 
 /**
  * List Invitation Codes
