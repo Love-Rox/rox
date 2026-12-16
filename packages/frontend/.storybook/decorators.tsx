@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Decorator } from "@storybook/react";
+import type { Decorator } from "@storybook/react-vite";
 import { Provider as JotaiProvider } from "jotai";
 import { I18nProvider } from "../src/components/I18nProvider";
 import { ThemeProvider } from "../src/components/ThemeProvider";

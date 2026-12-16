@@ -1,4 +1,4 @@
-import type { Preview } from "@storybook/react";
+import type { Preview } from "@storybook/react-vite";
 import { withProviders } from "./decorators";
 import "../src/styles/globals.css";
 
@@ -12,11 +12,14 @@ const preview: Preview = {
     layout: "centered",
     backgrounds: { disable: true },
   },
+  initialGlobals: {
+    colorMode: "light",
+    primaryColor: "#3b82f6",
+  },
   globalTypes: {
     colorMode: {
       name: "Color Mode",
       description: "Light or dark mode",
-      defaultValue: "light",
       toolbar: {
         icon: "mirror",
         items: [
@@ -29,7 +32,6 @@ const preview: Preview = {
     primaryColor: {
       name: "Primary Color",
       description: "Theme primary color",
-      defaultValue: "#3b82f6",
       toolbar: {
         icon: "paintbrush",
         items: [
