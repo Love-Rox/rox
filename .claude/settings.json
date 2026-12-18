@@ -18,6 +18,20 @@
       "Bash(gh pr create:*)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)"
+    ],
+    "ask": [
+      "Bash(git push *--force*)",
+      "Bash(git push *-f)",
+      "Bash(git push *-f *)",
+      "Bash(git push *+*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push *-d)",
+      "Bash(git push *-d *)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *--prune*)",
+      "Bash(git diff *--output*)",
+      "Bash(git worktree remove *--force*)",
+      "Bash(git worktree remove *-f*)"
     ]
   },
   "hooks": {
