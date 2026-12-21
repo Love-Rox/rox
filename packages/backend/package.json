@@ -24,7 +24,7 @@
     "@hono/bun": "^1.0.2",
     "@hono/zod-validator": "^0.9.1",
     "@sentry/bun": "^11.27.0",
-    "@sentry/core": "11.27.0",
+    "@sentry/core": "11.28.0",
     "@simplewebauthn/server": "^14.2.1",
     "blurhash": "^2.0.5",
     "bullmq": "^6.7.15",
