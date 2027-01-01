@@ -31,7 +31,10 @@ data:
         keepalive_timeout 65;
         types_hash_max_size 2048;
 
-        # Resolve service names for variable-based proxy_pass (/notes/, /@user).
+        # Not needed by /notes/ or /@user anymore: their maps resolve to upstream
+        # block names, so nginx does no runtime DNS lookup there. Kept as a
+        # safety net for any future variable-based proxy_pass that uses an FQDN
+        # (nginx's resolver ignores search domains, so short names won't work).
         resolver 10.43.0.10 valid=30s ipv6=off;
 
         gzip on;
