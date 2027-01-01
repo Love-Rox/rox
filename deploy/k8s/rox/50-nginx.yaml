@@ -31,7 +31,10 @@ data:
         keepalive_timeout 65;
         types_hash_max_size 2048;
 
-        # Resolve service names for variable-based proxy_pass (/notes/, /@user).
+        # Not needed by /notes/ or /@user anymore: their maps resolve to upstream
+        # block names, so nginx does no runtime DNS lookup there. Kept as a
+        # safety net for any future variable-based proxy_pass that uses an FQDN
+        # (nginx's resolver ignores search domains, so short names won't work).
         resolver 10.43.0.10 valid=30s ipv6=off;
 
         gzip on;
@@ -53,13 +56,13 @@ data:
         }
 
         map $is_activitypub_request $notes_upstream {
-            default                          rox-frontend:3001;
-            1                                rox-backend:3000;
+            default                          rox_frontend;
+            1                                rox_backend;
         }
 
         map $is_activitypub_request $user_profile_upstream {
-            default                          rox-frontend:3001;
-            1                                rox-backend:3000;
+            default                          rox_frontend;
+            1                                rox_backend;
         }
 
         include /etc/nginx/conf.d/*.conf;
@@ -203,8 +206,10 @@ data:
             proxy_buffering off;
         }
 
-        # Accept-header routing (ActivityPub vs HTML). Uses variable upstream,
-        # which requires the resolver configured in nginx.conf.
+        # Accept-header routing (ActivityPub vs HTML). The maps in nginx.conf
+        # resolve to the upstream block names (rox_frontend / rox_backend), so
+        # no runtime DNS lookup is needed. (nginx's resolver ignores the pod's
+        # search domains, so a short service name like rox-frontend would fail.)
         location /notes/ {
             proxy_pass http://$notes_upstream;
             proxy_http_version 1.1;

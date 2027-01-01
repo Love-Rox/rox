@@ -1,6 +1,6 @@
 {
   "name": "waku_rox",
-  "version": "1.11.2",
+  "version": "1.11.3",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -40,7 +40,7 @@
     "react-server-dom-webpack": "^19.3.1",
     "shared": "workspace:*",
     "vite": "^8.4.4",
-    "waku": "^1.0.0-rc.7"
+    "waku": "^1.0.0-rc.8"
   },
   "devDependencies": {
     "@lingui/babel-plugin-lingui-macro": "^6.13.0",
@@ -54,10 +54,9 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "1.0.0",
-    "react-docgen": "^8.0.5",
     "rollup-plugin-visualizer": "^7.3.0",
     "storybook": "^11.0.6",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
